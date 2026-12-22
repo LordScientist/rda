@@ -32,15 +32,28 @@ Each board is a single image, roughly 1600x1000px, containing:
 
 ### Rendering a board
 
-Write the board as a self-contained HTML file that loads its fonts from the libraries' CSS links, then screenshot it:
+Write each board as a self-contained HTML file in `.rda/directions/` (`a.html`, `b.html`, `c.html`) that loads its fonts from the libraries' CSS links. Then render and check it in one step with the audit script:
+
+```bash
+node scripts/audit_page.mjs .rda/directions/a.html --fonts "Zodiak,Switzer" --out .rda/directions/a
+```
+
+This saves the board image as `.rda/directions/a/desktop.png` (and a mobile view), and confirms two things you'd otherwise have to judge by eye:
+
+- **fonts**: the named fonts really loaded, so the image doesn't show a fallback. A FAIL here means a wrong font name or URL.
+- **contrast**: every piece of text on the board, including the hero mock-up, meets WCAG AA. A FAIL means the palette needs adjusting before the user sees it. Label each swatch in whichever of ink or white passes on it.
+
+Ignore WARNs about headings and the type scale on boards; a board isn't a page.
+
+Without Node, render with the browser directly and check the fonts by eye:
 
 ```bash
 chromium --headless --disable-gpu --hide-scrollbars \
   --window-size=1600,1000 --virtual-time-budget=5000 \
-  --screenshot=direction-a.png direction-a.html
+  --screenshot=.rda/directions/a.png .rda/directions/a.html
 ```
 
-`--virtual-time-budget` gives web fonts time to load; check the screenshot to make sure the real fonts rendered and not a fallback. Playwright or Puppeteer work just as well if the project already has them. Save boards somewhere the user can see them (for example `design/directions/`).
+(`--virtual-time-budget` gives web fonts time to load.)
 
 With a Figma connection, you can instead lay the boards out as frames in a Figma file, which suits users who want to tweak them by hand. Without any way to render, give the user the HTML files to open and say so.
 
@@ -126,4 +139,4 @@ If the DESIGN.md linter is available, validate the file (it also checks contrast
 npx @google/design.md lint DESIGN.md
 ```
 
-Keep the chosen board image next to it (for example `design/direction.png`). The self-check compares against both.
+Keep the chosen board in `.rda/directions/`. The self-check measures against DESIGN.md and compares screenshots with the board.

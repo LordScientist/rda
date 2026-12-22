@@ -1,93 +1,90 @@
 # Scouting companion skills
 
-The skills ecosystem changes every week: new skills appear, good ones improve, others are abandoned. So RDA doesn't rely on a fixed list. Every project starts by scouting for the best skills available **today** for the jobs this brief involves, and uses the strongest relevant ones.
+The skills ecosystem changes every week: new skills appear, good ones improve, others are abandoned. So RDA keeps no fixed list. Every project scouts for the best skills available **today** for this specific request, and uses the strongest ones that truly fit.
 
 The one fixed list in this file is a snapshot for when scouting is impossible (no internet, directory down). Treat it as out of date.
 
-## 1. Turn the brief into needs
-
-Name the specific jobs where outside expertise would help. Typical needs:
-
-- **Website**: `typography`, `landing page design` (or `portfolio`, `dashboard`, `ecommerce`), `design critique`, `accessibility`, the stack (`tailwind`, `react`, `astro`), `motion` if the brief wants it.
-- **Logo**: `logo design`, `svg`, `brand identity`.
-- **Anything else**: the medium and the technique (`email template`, `color palette`, `icon set`, `illustration`).
-
-Use short, specific queries. Words like "design" or "skill" on their own match everything.
-
-## 2. Check the scouting cache
-
-Scouting results are saved in the project at `.rda/scout.json`. If that file exists, is less than 30 days old, and covers the needs you just listed, reuse it. Otherwise scout again. Stale results are how a tool quietly falls behind.
-
-## 3. Scout
-
-Run the bundled script with one query per need:
+## 1. Run the scout
 
 ```bash
-python3 scripts/scout.py --save .rda/scout.json "typography" "landing page design" "design critique"
+python3 scripts/scout.py --brief "<the user's request, in their words>" --save .rda/scout.json
 ```
 
-It searches the skills.sh directory, looks up each skill's GitHub repository, drops archived or deleted ones, and ranks each need separately:
+Useful options:
 
-- **Relevance first**: skills named for the job (marked `*`) come before general-purpose ones.
-- **Popularity second**: within each group, higher installs and more GitHub stars rank higher, and a year without updates counts against a skill.
+- `--kind website|logo` when the kind isn't obvious from the brief (the default, `auto`, looks for words like "logo").
+- `--need "<word>"` for a need the defaults miss: a stack (`tailwind`, `astro`), a medium (`email template`), a technique (`scroll animation`). Repeatable.
+- `--max-picks N` to change how many skills it recommends (default 4).
 
-If **find-skills** (from `vercel-labs/skills`) is installed, use it alongside the script. It's the ecosystem's own search tool and knows about the skills.sh leaderboard. If it isn't installed, offer to install it (checkpoint 1) the first time you scout: `npx skills add vercel-labs/skills --skill find-skills`. With it in place, the agent can look out for new skills whenever a project needs one, not only at the start.
+Reuse `.rda/scout.json` instead of scouting again when it's less than 30 days old and was made for the same brief. Older results are how a tool quietly falls behind.
 
-If the script can't reach skills.sh, use `npx skills find <query>`, then a web search of skills.sh and GitHub, and only then the snapshot at the end of this file.
+A run takes one to three minutes. It prints progress figures ("Scouted 26 searches, saw 894 skills, read 83 in detail"), a ranked table per need, and a RECOMMENDED list.
 
-## 4. Choose, with relevance before popularity
+## 2. How the scout scores skills
 
-For each need, go down the ranked list:
+Knowing this lets you read its output critically.
 
-1. **Drop what doesn't fit.** Search results include popular skills that only brush against the query: a video-editing skill under "typography", a logo-animation skill under "logo design". Judge from the skill's name, its repository description and, for anything you might pick, its `SKILL.md`.
-2. **Among what fits, prefer the higher score.** More installs and stars mean more people rely on it, and problems get found and fixed. When two candidates are close, prefer the one updated more recently, with a clear licence.
-3. **Check what's already installed.** If the user already has a good skill for this need, use it rather than adding another. Look in the agent's skill folders (for example `~/.claude/skills`, `.claude/skills`, `.agents/skills`) and the skills the agent lists as available.
+**Volume.** The skills.sh directory returns nothing for long phrases, so the scout runs many short searches: a fixed set per kind of job (for a website: typography, visual design, layout, colour, critique, accessibility; for a logo: logo, vector, brand identity), optional ones the brief triggers (motion, design system, icons), and searches built from the brief's own words. Names in the brief ("Ember & Oak") are not searched.
 
-Pick at most one skill per need, and usually no more than three or four in total. Every skill adds instructions, and too many pull in different directions.
+**Reading.** For the most promising candidates per need, it reads the full description and the security-audit verdicts (Gen Agent Trust Hub, Socket, Snyk) from the skill's skills.sh page, and the repository's stars, last update and licence from GitHub. Re-uploaded copies of the same skill are dropped in favour of the most-installed one. Archived or deleted repositories are dropped.
 
-## 5. Verify before recommending
+**Relevance (0-1).** How well the skill's name and description match the need and the brief. A need word in the skill's name counts most. Skills about something else (video, audio, slides, mobile platforms for a website, animation or illustration for a logo, one company's "official brand") are cut down unless the brief asks for that.
 
-For each pick, open its `SKILL.md` and repository (the `page` and GitHub links in the scout output):
+**Quality (0-1).** Installs (1 million = full marks), GitHub stars (100,000 = full marks), minus a penalty for a year without updates or an audit warning, plus a little for passing every audit.
 
-- **It does what it claims**, at the depth this brief needs.
-- **Licence**: open source, or at least clearly free to use. Never copy another skill's text into a project.
-- **Nothing surprising**: install scripts that do more than install, network calls, hooks that run on every edit. Mention these when asking.
-- **It's the original**, not a re-upload. Many skills exist as forks; prefer the original author's repository.
+**Final** = 0.55 x relevance + 0.45 x quality. A skill is only eligible with relevance of at least 0.45 and no failed audit, and only recommended with a final score of at least 0.6. One skill that serves several needs is recommended once.
 
-## 6. Ask, install, use (checkpoint 1)
+## 3. Check the recommendations
 
-Present the picks in one message, with the numbers that justify them:
+Scores are evidence, not verdicts. For each recommended skill:
 
-> For this site I'd like to add two skills:
-> - **better-typography** (`jakubkrehel/skills`, 58k installs, 14k stars, MIT): focused type-setting rules, for stage 4.
-> - **impeccable** (`pbakaus/impeccable`, 506k installs, 130k stars, Apache-2.0): design critique and a detector for generic-looking UI, for stages 7-8.
+1. **Open its page and SKILL.md** (links are in the output). Confirm it does what this brief needs, at the depth it needs. A high score can still be the wrong kind of skill: a skill for applying one company's own brand is useless for a new brand.
+2. **Check what's already installed.** The scout marks skills it found installed. If the user already has a good skill for a need, use it rather than adding another.
+3. **Look for anything surprising**: install scripts that do more than install, network calls, hooks that run on every edit. Mention them when asking.
+4. **Keep the set small**: at most one skill per need and usually three or four in total. Every skill adds instructions, and too many pull in different directions.
+
+If a need has no recommendation, RDA's own guidance covers it.
+
+## 4. Ask once, install, use (checkpoint 1)
+
+Present all the picks in one message with the numbers that justify them:
+
+> For this site I'd like to add:
+> - **better-typography** (`jakubkrehel/skills`, 58k installs, 14k stars, 3/3 audits passed): type scale, spacing and font loading rules, for fonts and build.
+> - **frontend-design** (`anthropics/skills`, 1.3M installs, 211k stars, 3/3 audits): design direction, for the directions stage.
+> - **find-skills** (`vercel-labs/skills`): lets me look for new skills whenever a later step needs one.
 >
-> Install both? (`npx skills add jakubkrehel/skills --skill better-typography`, `npx impeccable install`)
+> Install them? (`npx skills add jakubkrehel/skills --skill better-typography`, ...)
 
-Use the `install` command from the scout output unless the skill's README gives its own installer, as impeccable does. If the user declines, carry on without it. Every stage of RDA works without companions.
+Use the install command from the scout output, unless the skill's README gives its own installer. If the user declines any, carry on without it. Every stage of RDA works without companions.
+
+**find-skills** is the ecosystem's own search and install tool (`npx skills add vercel-labs/skills --skill find-skills`). With it installed, the agent can look out for new skills at any point in a project, not only at the start. Offer it the first time you scout if it isn't installed.
 
 ## When skills disagree
 
-RDA owns the process: the stages and the three checkpoints. Companion skills supply craft knowledge inside those stages. When instructions conflict, follow this order:
+RDA owns the process: the stages and the three checkpoints. Companion skills supply craft inside those stages. When instructions conflict, follow this order:
 
 1. The user's own words.
 2. The chosen direction in `DESIGN.md`.
 3. RDA's stages and checkpoints.
 4. The companion skill's guidance.
 
-For example, if a companion skill wants to build straight away, still show directions and wait for the user to pick. If it recommends a font the user rejected, the user wins.
+For example, if a companion skill wants to build straight away, still show directions and wait for the user to pick. If it says never to propose new typefaces, remember that choosing type is part of what the user asked RDA to do.
 
-## Snapshot: strong picks as of December 2026
+## If scouting is impossible
 
-Use only when scouting is impossible, and tell the user the list may be out of date.
+If the scout reports it can't reach skills.sh, try in order: `npx skills find <query>` (or find-skills), a web search of skills.sh and GitHub, then this snapshot. Tell the user the picks may be out of date.
+
+### Snapshot: strong picks as of December 2026
 
 | Need | Skill | Why it stood out | Licence |
 |---|---|---|---|
 | Finding skills | `vercel-labs/skills` find-skills | The ecosystem's own search and install tool | MIT |
-| General design direction | `anthropics/skills` frontend-design | Most-installed design skill (1.2M+) | See its LICENSE.txt |
-| Design critique and polish | `pbakaus/impeccable` | 24 design commands and a 63-rule detector for generic UI; ~130k stars | Apache-2.0 |
-| Typography | `jakubkrehel/skills` better-typography | Highest-ranked dedicated typography skill: type scale, spacing, font loading, wrapping and punctuation rules | MIT |
-| Palettes, pairings, styles | `nextlevelbuilder/ui-ux-pro-max-skill` | Large searchable catalogue; treat results as candidates, not answers | MIT |
-| Logos | `kaankiziltug/logo-design-skill` logo-design | Highest-ranked dedicated logo skill: brief-to-files process with dependency-free test and export scripts | MIT |
+| Design direction | `anthropics/skills` frontend-design | Most-installed design skill (1.3M) | See its LICENSE.txt |
+| Typography | `jakubkrehel/skills` better-typography | Top dedicated typography skill: scale, spacing, font loading, punctuation | MIT |
+| Colour | `jakubkrehel/skills` better-colors | Palettes, semantic tokens, contrast measurement | MIT |
+| Layout | `pbakaus/impeccable` layout | Spacing, rhythm and hierarchy fixes, from the impeccable set | Apache-2.0 |
+| Critique and polish | `pbakaus/impeccable` | 24 design commands and a 63-rule detector for generic UI | Apache-2.0 |
+| Logos | `kaankiziltug/logo-design-skill` logo-design | Top dedicated logo skill: brief-to-files process with test and export scripts | MIT |
 | Recording the direction | Google DESIGN.md (`google-labs-code/design.md`) | Open format and linter for design tokens; not a skill | Apache-2.0 |
 | React component system | Meta Astryx (`meta/astryx`) | Agent-ready React design system; beta | MIT |

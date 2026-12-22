@@ -26,23 +26,39 @@
 
 The point of the self-check is to catch the gap between what was chosen and what was built before the user does. Be honest about differences; a self-check that always passes is useless.
 
+There are two layers. The audit script measures everything that can be measured, so it works for any model, including one that can't see images. The visual comparison catches what only eyes can judge: the signature move, the mood, the hierarchy.
+
 ### The loop
 
-1. **Screenshot** the built page at desktop (1440px wide) and mobile (390px wide), full page:
+1. **Audit** the running page against DESIGN.md:
    ```bash
-   chromium --headless --disable-gpu --hide-scrollbars \
-     --window-size=1440,900 --virtual-time-budget=5000 \
-     --screenshot=check-desktop.png http://localhost:3000
+   node scripts/audit_page.mjs http://localhost:3000 --design DESIGN.md --out .rda/audit
    ```
-   For a full-page capture, set a tall window height or use Playwright's `fullPage: true`.
-2. **Compare** the screenshots with the chosen direction board and DESIGN.md, side by side. Look at them; don't reason from the code.
-3. **List the differences that matter**, most visible first. For example: "headline renders in a fallback serif, not Zodiak", "hero is 30% shorter than the board, so the headline wraps to four lines", "accent used on six elements, board uses it only on the main button".
-4. **Fix them**, then screenshot again.
-5. **Stop** when the list contains only deliberate differences, or after three rounds. If something still can't be matched, tell the user what and why.
+   It loads the page at desktop (1440px) and mobile (390px) widths, saves full-page screenshots to `.rda/audit/`, and reports PASS, WARN or FAIL for:
+
+   | Check | FAIL or WARN when |
+   |---|---|
+   | fonts | a DESIGN.md font didn't load (FAIL), or text uses a font that wasn't loaded as a web font (WARN) |
+   | contrast | text is below WCAG AA: 4.5:1, or 3:1 for large text (FAIL); text over images or gradients can't be measured (WARN) |
+   | overflow | anything is wider than the screen (FAIL) |
+   | measure | body text runs over 85 characters per line, or under 35 on desktop (WARN) |
+   | scale | more than 9 font sizes, or a heading smaller than a lower-level one (WARN) |
+   | headings | not exactly one h1, or levels skip (WARN) |
+   | palette | text or background colours that aren't in DESIGN.md; pure white and black are allowed (WARN) |
+   | targets | on mobile, tap targets under 24px (FAIL) or under 44px (WARN); links inside sentences are exempt |
+   | images | missing alt text or width/height (WARN) |
+   | small text | text under 12px (WARN) |
+
+   Each finding names the element (for example `main > p.lede`) and the measured value, so you can fix it in code without seeing the page.
+2. **Fix** every FAIL. Fix every WARN too, or write down why it's deliberate (a WARN for a decorative 11px caption may be fine).
+3. **Compare** the screenshots in `.rda/audit/` with the chosen direction board, if you can see images. Work through the checklist below and list the differences that matter, most visible first. For example: "hero is 30% shorter than the board, so the headline wraps to four lines", "accent used on six elements, board uses it only on the main button".
+4. **Run the audit again** after fixing. **Stop** at 0 FAIL with every WARN fixed or justified and the visual list empty, or after three rounds. If something still can't be matched, tell the user what and why.
+
+If you can't see images, say so in your report and rely on the audit. Don't claim a visual match you couldn't check.
 
 ### Checklist
 
-Go through this on the screenshots, not from memory:
+For the visual comparison, go through this on the screenshots, not from memory (the audit already covers fonts, contrast, overflow, line length, palette and tap targets):
 
 - **Fonts**: the real display and body fonts render (no fallback), at the weights in DESIGN.md.
 - **Scale**: heading sizes and the gap between levels match the board. Mobile headings don't wrap into tall towers.
@@ -63,4 +79,4 @@ npx impeccable detect http://localhost:3000
 
 ### Reporting
 
-Show the user the final desktop and mobile screenshots next to the chosen board, list what you fixed during the check, and state plainly anything that still differs and why.
+Show the user the final desktop and mobile screenshots next to the chosen board, the final audit summary line (for example "0 FAIL, 1 WARN"), what you fixed during the check, and plainly anything that still differs and why.

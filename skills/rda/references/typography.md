@@ -66,7 +66,7 @@ Use few sizes. Five or six steps (small, body, large body, h3, h2, h1 or display
 
 ## Setting the text
 
-- **Line length**: 45-75 characters for body text (about `max-width: 65ch`). Long lines tire the eye; very short ones break the rhythm.
+- **Line length**: 45-75 characters for body text. Long lines tire the eye; very short ones break the rhythm. Don't trust `max-width: 65ch` to deliver this: `ch` is the width of the digit zero, which in many fonts is far wider than an average letter, so 65ch can give 100 characters per line. Start around `max-width: 32em` for body text, then measure with `scripts/audit_page.mjs`, which reports real characters per line.
 - **Line height**: 1.4-1.6 for body text (more for serifs and long lines), 1.0-1.2 for large headings. Big type with body line-height looks loose and broken.
 - **Tracking**: tighten large display type slightly (around -0.01 to -0.03em), leave body text at 0, and add tracking to small uppercase text if you use it at all.
 - **Weights**: two or three per page. Hierarchy comes from size and space first, weight second, colour last.
