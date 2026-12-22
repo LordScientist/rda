@@ -8,11 +8,18 @@ Usage:
 
 What it does, in order:
 
- 1. Builds many short searches: a fixed set for the kind of job (website or
-    logo) plus searches made from the brief's own words and any --need given.
-    The directory returns nothing for long phrases, so volume comes from many
-    short queries.
- 2. Collects every result from skills.sh (often several hundred skills).
+ 1. Builds many short searches: a set for the kind of job (website, 3d or
+    logo, defined in scout_needs.json) plus searches made from the brief's own
+    words and any --need given. The directory returns nothing for long phrases,
+    so volume comes from many short queries.
+ 2. Collects every result from skills.sh (often several hundred skills), plus
+    the skills.sh trending list, so new or suddenly popular skills are
+    considered even when no search names them.
+ 2b. Learns: words that the best skills for a need share but that are rare
+    elsewhere (a new library, a new name for a technique) are searched in a
+    second round, so skills described in vocabulary this script has never
+    seen still get found. The words are printed; recurring ones belong in
+    scout_needs.json.
  3. Reads the description and security-audit verdicts of the most promising
     candidates from their skills.sh pages, and GitHub stars and activity for
     their repositories.
@@ -20,17 +27,20 @@ What it does, in order:
         relevance (0-1): how well its name and description match the need and
                          the brief; off-topic skills (video, audio, slides...)
                          are cut down unless the brief asks for them
-        quality   (0-1): installs, GitHub stars, recent updates, audits
+        quality   (0-1): installs, GitHub stars, recent updates, audits; a skill
+                         under six months old has its installs annualised and
+                         fast weekly growth earns a bonus, so newcomers
+                         compete fairly with long-established skills
         final          = 0.55 * relevance + 0.45 * quality
     Only candidates with relevance >= 0.45 and no failed audit are eligible,
     and only eligible ones with a final score >= 0.6 are recommended.
- 5. Prints a ranked table per need and a RECOMMENDED list: the best eligible
-    skill per need, at most --max-picks in total, with install commands, and
-    marks skills that are already installed.
+ 5. Prints a ranked table per need, a RECOMMENDED list (the best eligible
+    skill per need, at most --max-picks, with install commands; installed
+    ones marked) and up to three NEW AND RISING skills worth a look.
 
 Scores are evidence, not verdicts: open the top picks' SKILL.md before use.
 
-The run stops making network calls after --budget seconds (default 180) and
+The run stops making network calls after --budget seconds (default 240) and
 reports what it skipped, so a slow network can't stall it. GitHub allows 60
 anonymous lookups an hour; set GITHUB_TOKEN or GH_TOKEN, or
 sign in to the GitHub CLI (`gh auth login`), which is used when the limit
@@ -60,65 +70,44 @@ PAGE_URL = "https://skills.sh/%s/%s"
 GITHUB_URL = "https://api.github.com/repos/%s"
 UA = "Mozilla/5.0 (compatible; rda-scout)"
 
-# Each need: the searches to run, and the words that show a skill serves it.
-NEEDS = {
-    "website": {
-        "typography": (["typography", "font pairing", "typeface", "web fonts"],
-                       {"typography", "typographic", "font", "fonts", "typeface", "type scale", "typesetting", "lettering"}),
-        "visual design": (["web design", "frontend design", "landing page", "ui design", "awwwards"],
-                          {"web design", "frontend", "landing", "ui design", "visual design", "website", "aesthetic", "interface"}),
-        "layout": (["layout", "responsive design", "spacing"],
-                   {"layout", "grid", "spacing", "responsive", "whitespace", "composition"}),
-        "color": (["color palette", "color theory"],
-                  {"color", "colour", "colors", "palette", "palettes", "color system"}),
-        "critique": (["design critique", "design review", "ui audit", "design polish"],
-                     {"critique", "review", "audit", "polish", "slop", "heuristic", "feedback"}),
-        "accessibility": (["accessibility", "wcag"],
-                          {"accessibility", "accessible", "a11y", "wcag", "contrast", "screen reader"}),
-    },
-    "logo": {
-        "logo": (["logo", "logo design", "logo designer"],
-                 {"logo", "logos", "logotype", "wordmark", "monogram", "brand mark", "lettermark"}),
-        "vector": (["svg", "vector graphics", "svg design"],
-                   {"svg", "vector", "paths", "bezier"}),
-        "brand identity": (["brand identity", "branding", "visual identity"],
-                           {"brand identity", "branding", "visual identity", "identity", "brand"}),
-    },
-}
-# Words that show a skill is about this kind of job at all (used for brief matches).
-KIND_TERMS = {
-    "website": {"website", "websites", "web", "site", "landing", "page", "frontend", "ui", "portfolio"},
-    "logo": {"logo", "logos", "brand", "branding", "mark", "identity", "wordmark", "monogram"},
-}
-OPTIONAL_NEEDS = {  # added only when the brief mentions them
-    "motion": (["motion design", "web animation", "scroll animation"],
-               {"motion", "animation", "animate", "transition", "scroll"},
-               {"motion", "animation", "animated", "animate", "scroll", "interactive"}),
-    "design system": (["design system", "design tokens"],
-                      {"design system", "tokens", "component library", "theme"},
-                      {"system", "tokens", "components", "component"}),
-    "icon": (["icon design", "favicon", "app icon"],
-             {"icon", "icons", "favicon", "app icon"},
-             {"icon", "icons", "favicon", "app"}),
-}
-STACKS = {"react", "nextjs", "next.js", "vue", "nuxt", "svelte", "astro", "tailwind", "shadcn",
-          "html", "css", "wordpress", "shopify", "webflow", "flutter", "swiftui", "figma"}
-OFF_TOPIC = {"video", "audio", "sound", "music", "podcast", "voice", "slides", "presentation",
-             "powerpoint", "pptx", "excel", "spreadsheet", "docx", "game", "games", "tiktok",
-             "youtube", "outro", "intro", "seo", "email", "newsletter", "database", "sql",
-             "trading", "finance", "resume", "3d", "lottie", "remotion", "code review",
-             "official brand", "blender"}
-LOGO_OFF_TOPIC = {"animation", "animated", "motion", "illustration", "illustrations", "cartoon",
-                  "ios", "xcode", "sf symbols", "android"}
-# Platforms a website brief doesn't want unless it names them.
-WEBSITE_OFF_TOPIC = {"flutter", "swiftui", "android", "ios", "kotlin", "react native",
-                     "jetpack compose", "unity", "wpf", "winui"}
+TRENDING_URL = "https://skills.sh/trending"
+
+# Vocabulary lives in scout_needs.json so it can grow without code changes.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "scout_needs.json"), encoding="utf-8") as _f:
+    VOCAB = json.load(_f)
+KINDS = VOCAB["kinds"]
+STACKS = set(VOCAB["stacks"])
+
+
+def kind_needs(kind):
+    """The needs of a kind, including those of the kind it extends."""
+    spec = KINDS[kind]
+    needs = dict(kind_needs(spec["extends"])) if spec.get("extends") else {}
+    needs.update(spec["needs"])
+    return needs
+
+
+def kind_off_topic(kind):
+    allow = set(VOCAB["off_topic"].get("allow", {}).get(kind, []))
+    return (set(VOCAB["off_topic"]["words"]) - allow) | set(KINDS[kind].get("off_topic", []))
+
+
 STOPWORDS = set("""a an the and or for with without of to in on at by from me my our we us you your
 i it its this that these those be is are was were make made build create design designs designed
 want need like some something cool nice good great best beautiful modern simple clean new site
 website web page pages app logo please can could would should will just really very also using use
 about into over more most so than then them they their thing stuff help give get one two three
 small big little large called named local company business brand our its own startup shop""".split())
+
+# Words too common in skill descriptions to be worth searching on their own.
+GENERIC = set("""skill skills agent agents claude codex cursor ai llm model use used uses using user users when what which while
+code coding create creates creating build builds building design designs designing guide guidelines guidance best practices
+practice rules rule tool tools tooling project projects work works workflow workflows help helps task tasks file files output
+based include includes including provide provides support supports apply applies review reviews write writes writing
+generate generates generating professional production quality high level style styles patterns pattern components component
+modern clean beautiful polished stunning premium visual visuals ui ux web app apps application applications interface interfaces
+page pages site sites frontend front end developer developers development react next js css html tailwind typescript javascript
+any all every each other new set full complete comprehensive various specific common simple advanced expert""".split())
 
 ELIGIBLE_RELEVANCE = 0.45
 RECOMMEND_MIN = 0.6  # below this, show the skill but do not recommend it
@@ -134,7 +123,7 @@ def remaining():
     return DEADLINE[0] - time.monotonic()
 
 
-def fetch(url, accept_json=True, headers=None):
+def fetch(url, accept_json=True, headers=None, timeout=12):
     """GET a URL. Each request waits at most 12 seconds, and none start once the
     run's time budget is spent, so a flaky network can't stall the run."""
     if remaining() <= 1:
@@ -142,7 +131,7 @@ def fetch(url, accept_json=True, headers=None):
         return 0, None
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=min(12, remaining())) as resp:
+        with urllib.request.urlopen(req, timeout=min(timeout, remaining())) as resp:
             body = resp.read().decode("utf-8", "replace")
             return resp.status, (json.loads(body) if accept_json else body)
     except urllib.error.HTTPError as err:
@@ -154,7 +143,8 @@ def fetch(url, accept_json=True, headers=None):
 def search(query, limit):
     """Results for one search, or None if the directory didn't answer (after one retry)."""
     for _ in range(2):
-        status, data = fetch(SEARCH_URL % (urllib.parse.quote(query), limit))
+        # Semantic search can take several seconds under load; allow it more time than page reads.
+        status, data = fetch(SEARCH_URL % (urllib.parse.quote(query), limit), timeout=25)
         if status == 200 and data:
             return data.get("skills", [])
     return None
@@ -185,6 +175,21 @@ def read_page(skill):
         m = re.search(r'<meta name="description" content="([^"]*)"', page)
         if m:
             out["description"] = html.unescape(m.group(1))
+    m = re.search(r'"userInteractionCount":\s*(\d+)', page)
+    if m:
+        out["installs"] = int(m.group(1))
+    m = re.search(r'Weekly installs:\s*([\d,\s]+?)"', page)
+    if m:
+        out["weekly"] = [int(x.replace(",", "")) for x in re.findall(r"[\d,]+", m.group(1)) if x.replace(",", "")]
+    j = page.find("First Seen")
+    if j != -1:
+        cells = [c.strip() for c in re.sub(r"<[^>]+>", "|", page[j:j + 600]).split("|") if c.strip()]
+        for c in cells[1:4]:
+            try:
+                out["first_seen"] = dt.datetime.strptime(c, "%b %d, %Y").date().isoformat()
+                break
+            except ValueError:
+                continue
     i = page.find("Security Audits")
     if i != -1:
         text = re.sub(r"<[^>]+>", "|", page[i:i + 4000])
@@ -228,7 +233,7 @@ def github_repo(source, token):
     if status != 200 or not data:
         return {"error": status, "rate_limited": status in (403, 429)}
     return {"stars": data.get("stargazers_count", 0), "pushed_at": data.get("pushed_at"),
-            "archived": data.get("archived", False),
+            "archived": data.get("archived", False), "created_at": data.get("created_at"),
             "licence": (data.get("license") or {}).get("spdx_id") or "none"}
 
 
@@ -256,7 +261,10 @@ def brief_keywords(brief):
 
 def guess_kind(brief):
     b = " " + brief.lower() + " "
-    return "logo" if re.search(r"\b(logo|logomark|wordmark|monogram|brand mark|emblem)\b", b) else "website"
+    for kind, spec in KINDS.items():
+        if spec.get("detect") and re.search(spec["detect"], b):
+            return kind
+    return "website"
 
 
 # ---------------------------------------------------------------- scoring
@@ -283,16 +291,42 @@ def relevance(text, need_terms, keywords, off_topic, brief_words, name=None, req
     return round(score, 3), hits, kw, off
 
 
+def age_days(skill, now):
+    """Days since the skill appeared: skills.sh first-seen date, else the repository's creation."""
+    if skill.get("first_seen"):
+        return (now.date() - dt.date.fromisoformat(skill["first_seen"])).days
+    created = (skill.get("github") or {}).get("created_at")
+    if created:
+        return (now - dt.datetime.fromisoformat(created.replace("Z", "+00:00"))).days
+    return None
+
+
 def quality(skill, now):
-    inst = min(1.0, math.log10((skill.get("installs") or 0) + 1) / 6.0)   # 1M installs = 1.0
-    gh = skill.get("github") or {}
     flags = []
+    installs = skill.get("installs") or 0
+    age = age_days(skill, now)
+    skill["age_days"] = age
+    # A skill a few months old can't have a veteran's totals yet: annualise its installs
+    # so a fast-growing newcomer competes fairly with long-established skills.
+    if age is not None and age < 180:
+        installs = installs * 365.0 / max(age, 30)
+        flags.append("new: %d days old, installs annualised" % age)
+    inst = min(1.0, math.log10(installs + 1) / 6.0)                      # 1M installs = 1.0
+    gh = skill.get("github") or {}
     if gh.get("stars") is not None:
         star = min(1.0, math.log10(gh["stars"] + 1) / 5.0)                # 100k stars = 1.0
         q = 0.6 * inst + 0.4 * star
     else:
         q = inst
         flags.append("stars unknown")
+    weekly = skill.get("weekly") or []
+    if len(weekly) >= 4:
+        half = weekly[: len(weekly) // 2]
+        base = sum(half) / len(half)
+        skill["growth"] = round(weekly[-1] / base, 2) if base else None
+        if weekly[-1] >= 200 and base and weekly[-1] >= 1.5 * base:
+            q += 0.05
+            flags.append("rising: %d installs last week, %.1fx its earlier rate" % (weekly[-1], weekly[-1] / base))
     if gh.get("pushed_at"):
         days = (now - dt.datetime.fromisoformat(gh["pushed_at"].replace("Z", "+00:00"))).days
         skill["days_since_update"] = days
@@ -310,6 +344,45 @@ def quality(skill, now):
     elif verdicts and all("pass" in v for v in verdicts):
         q += 0.05
     return round(max(0.0, min(1.0, q)), 3), flags
+
+
+def fetch_trending():
+    """Skill ids from the skills.sh trending list, or [] if it can't be read."""
+    status, page = fetch(TRENDING_URL, accept_json=False, timeout=25)
+    if status != 200 or not page:
+        return []
+    ids = []
+    for x in re.findall(r'href="/([\w.-]+/[\w.-]+/[\w.:-]+)"', page):
+        if x not in ids:
+            ids.append(x)
+    return ids
+
+
+def learn_terms(top_texts, all_texts, known):
+    """Words and two-word phrases that the best skills for a need share (at least two of
+    them) but that are rare across everything read: new vocabulary worth a search."""
+    def grams(text):
+        ws = [w.strip(".-+") for w in words(text)]
+        ws = [w for w in ws if len(w) > 2 and not w.isdigit()]
+        out = set(w for w in ws if w not in STOPWORDS and w not in GENERIC)
+        out |= {a + " " + b for a, b in zip(ws, ws[1:])
+                if a != b and a not in STOPWORDS and b not in STOPWORDS and a not in GENERIC and b not in GENERIC}
+        return out
+    df_all = {}
+    for text in all_texts:
+        for g in grams(text):
+            df_all[g] = df_all.get(g, 0) + 1
+    df_top = {}
+    for text in top_texts:
+        for g in grams(text):
+            df_top[g] = df_top.get(g, 0) + 1
+    n = max(1, len(all_texts))
+    known_words = {w for k in known for w in [k] + k.split()}
+    # Rare overall: in at most a fifth of everything read, or barely outside the top skills.
+    cands = [g for g, c in df_top.items() if c >= 2 and df_all.get(g, 0) <= max(c + 1, 0.2 * n)
+             and not all(w in known_words for w in g.split())]
+    cands.sort(key=lambda g: (-df_top[g], df_all.get(g, 0), -len(g)))
+    return cands
 
 
 def installed_skills(project_dir):
@@ -336,7 +409,8 @@ def installed_skills(project_dir):
 def main(argv):
     ap = argparse.ArgumentParser(description="Find, score and recommend skills for a design request.")
     ap.add_argument("--brief", required=True, help="the user's request, in their words")
-    ap.add_argument("--kind", choices=["website", "logo", "auto"], default="auto")
+    ap.add_argument("--kind", choices=["auto"] + list(KINDS), default="auto")
+    ap.add_argument("--learn", type=int, default=8, help="most second-round searches on learned words (default 8)")
     ap.add_argument("--need", action="append", default=[], help="extra need to search for (repeatable)")
     ap.add_argument("--per-query", type=int, default=50, help="results per search (default 50)")
     ap.add_argument("--enrich", type=int, default=12, help="candidates per need to read in detail (default 12)")
@@ -344,61 +418,139 @@ def main(argv):
     ap.add_argument("--max-picks", type=int, default=4, help="most skills to recommend (default 4)")
     ap.add_argument("--save", metavar="PATH", help="save full results as JSON, e.g. .rda/scout.json")
     ap.add_argument("--json", action="store_true", help="print JSON instead of tables")
-    ap.add_argument("--budget", type=int, default=180, help="seconds the whole run may take (default 180)")
+    ap.add_argument("--budget", type=int, default=240, help="seconds the whole run may take (default 240)")
     args = ap.parse_args(argv)
-    DEADLINE[0] = time.monotonic() + args.budget
+    started = time.monotonic()
+    # Time is split by phase so a slow network can't starve the later ones: the first round
+    # of searching and reading gets 60% of the budget, learning to 80%, GitHub the rest.
+    phase = lambda share: DEADLINE.__setitem__(0, started + args.budget * share)
+    phase(0.6)
 
     kind = guess_kind(args.brief) if args.kind == "auto" else args.kind
     keywords = brief_keywords(args.brief)
     brief_words = set(words(args.brief))
-    off_topic = OFF_TOPIC | (LOGO_OFF_TOPIC if kind == "logo" else WEBSITE_OFF_TOPIC)
+    off_topic = kind_off_topic(kind)
 
-    # 1. Needs and their searches.
-    needs = {name: (list(q), set(t)) for name, (q, t) in NEEDS[kind].items()}
-    for name, (queries, terms, triggers) in OPTIONAL_NEEDS.items():
-        if brief_words & triggers:
-            needs[name] = (list(queries), set(terms))
-    kind_word = "logo" if kind == "logo" else "website"
+    # 1. Needs and their searches. Each need: queries, terms, required words, extra off-topic words.
+    needs = {}
+    for name, spec in kind_needs(kind).items():
+        needs[name] = (list(spec["searches"]), set(spec["terms"]), set(spec.get("require", [])), set(spec.get("off_topic", [])))
+    for name, spec in VOCAB["optional"].items():
+        if brief_words & set(spec["triggers"]) and name not in needs:
+            needs[name] = (list(spec["searches"]), set(spec["terms"]), set(spec.get("require", [])), set(spec.get("off_topic", [])))
+    kind_word = {"logo": "logo", "3d": "3d"}.get(kind, "website")
     stack = [w for w in keywords if w in STACKS]
     subject = [w for w in keywords if w not in STACKS][:6]
-    needs["your brief"] = (["%s %s" % (w, kind_word) for w in subject] + stack, set(subject) | set(stack))
+    needs["your brief"] = (["%s %s" % (w, kind_word) for w in subject] + stack, set(subject) | set(stack),
+                           set(KINDS[kind]["kind_terms"]), set())
     for extra in args.need:
-        needs[extra] = ([extra], set(brief_keywords(extra)) or {extra.lower()})
+        needs[extra] = ([extra], set(brief_keywords(extra)) or {extra.lower()}, set(), set())
+    priority = {n for n, spec in kind_needs(kind).items() if spec.get("priority")}
 
-    queries = sorted({q for qs, _ in needs.values() for q in qs if q.strip()})
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        results = dict(zip(queries, pool.map(lambda q: search(q, args.per_query), queries)))
+    def run_searches(queries):
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            return dict(zip(queries, pool.map(lambda q: search(q, args.per_query), queries)))
+
+    queries = sorted({q for n in needs.values() for q in n[0] if q.strip()})
+    results = run_searches(queries)
+    retry = [q for q, r in results.items() if r is None]
+    if retry and len(retry) < len(results):
+        time.sleep(2)
+        results.update(run_searches(retry))
     if all(r is None for r in results.values()):
         print("Could not reach skills.sh. Fall back to `npx skills find <query>`, a web search, "
               "or the snapshot in references/companions.md.", file=sys.stderr)
         return 3
 
-    failed = [q for q, r in results.items() if r is None]
-
-    # 2. Pool every result, remembering which searches found it.
+    # 2. Pool every result, remembering which searches found it. Add the trending list, so
+    #    skills that are new or suddenly popular are considered even if no search names them.
     pool_ = {}
-    for q, batch in results.items():
-        for item in batch or []:
-            entry = pool_.setdefault(item["id"], dict(item, found_by=set()))
-            entry["found_by"].add(q)
+    def pool_add(results):
+        for q, batch in results.items():
+            for item in batch or []:
+                entry = pool_.setdefault(item["id"], dict(item, found_by=set()))
+                entry["found_by"].add(q)
+    pool_add(results)
+    trending = fetch_trending()
+    for tid in trending:
+        parts = tid.split("/")
+        entry = pool_.setdefault(tid, {"id": tid, "source": "/".join(parts[:2]), "skillId": parts[2],
+                                       "name": parts[2], "installs": None, "found_by": set()})
+        entry["trending"] = True
 
-    # 3. Pick the most promising per need, by name match and installs, and read them in detail.
     def name_text(s):
         return (s["skillId"] + " " + s.get("name", "")).replace("-", " ").lower()
 
-    shortlist = set()
-    for name, (qs, terms) in needs.items():
-        cands = [s for s in pool_.values() if s["found_by"] & set(qs)]
-        cands.sort(key=lambda s: (-relevance(name_text(s), terms, keywords, off_topic, brief_words)[0]
-                                  if name != "your brief" else -len(s["found_by"]),
-                                  -(s.get("installs") or 0)))
-        shortlist.update(s["id"] for s in cands[: args.enrich])
-    detail = [pool_[i] for i in shortlist]
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        for s, page in zip(detail, pool.map(read_page, detail)):
-            s.update(page)
+    def score(s, name, text=None):
+        qs, terms, require, extra_off = needs[name]
+        text = text if text is not None else name_text(s)
+        return relevance(text, terms, keywords, off_topic | extra_off, brief_words, name_text(s), require or None)
+
+    def full_text(s):
+        return name_text(s) + " " + (s.get("description") or "").lower().replace("-", " ")
+
+    # 3. Shortlist per need (by name match, then installs) and read those pages in detail.
+    read = {}
+    def read_details(ids):
+        todo = [pool_[i] for i in ids if i not in read]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for s, page in zip(todo, pool.map(read_page, todo)):
+                s.update(page)
+                read[s["id"]] = s
+
+    def shortlist(names, exclude=()):
+        ids = set()
+        for name in names:
+            qs = set(needs[name][0])
+            cands = [s for s in pool_.values() if s["found_by"] & qs and s["id"] not in exclude]
+            cands.sort(key=lambda s: (-score(s, name)[0] if name != "your brief" else -len(s["found_by"]),
+                                      -(s.get("installs") or 0)))
+            ids.update(s["id"] for s in cands[: args.enrich])
+        # Trending skills whose names fit a need.
+        for s in pool_.values():
+            if s.get("trending") and s["id"] not in exclude and any(
+                    score(s, n)[0] >= 0.3 for n in names if n != "your brief"):
+                ids.add(s["id"])
+        return ids
+    read_details(shortlist(list(needs)))
+
+    # 4. Learn: words the best skills for each need share but that are rare elsewhere are
+    #    likely new vocabulary (a new library, a new name for a technique). Search them too,
+    #    so skills described in words this script has never seen still get found.
+    learned = {}
+    all_texts = [full_text(s) for s in read.values()]
+    known_vocab = off_topic | brief_words | STACKS | {w for n in needs.values() for part in (n[0], n[1]) for p in part for w in [p] + p.split()}
+    for spec in list(VOCAB["optional"].values()) + [n for k in KINDS for n in KINDS[k]["needs"].values()]:
+        known_vocab |= {w for p in spec["searches"] + spec["terms"] for w in [p] + p.split()}
+    for name in needs:
+        if name == "your brief":
+            continue
+        ranked = sorted(read.values(), key=lambda s: -score(s, name, full_text(s))[0])
+        top = [s for s in ranked[:6] if score(s, name, full_text(s))[0] >= ELIGIBLE_RELEVANCE]
+        if len(top) < 2:
+            continue
+        # New vocabulary shows up in skill names (a library, a technique, a product): keep only
+        # words found in the names of at least two of the best skills, and none the scout knows.
+        terms = [g for g in learn_terms([full_text(s) for s in top], all_texts, known_vocab)
+                 if sum(has_term(name_text(s), g) for s in top) >= 2][:2]
+        if terms:
+            learned[name] = terms
+    round2 = []
+    for name, terms in learned.items():
+        for term in terms:
+            if len(round2) < args.learn and term not in queries and term not in round2:
+                round2.append(term)
+                needs[name][0].append(term)
+    phase(0.8)
+    if round2:
+        pool_add(run_searches(round2))
+        newly = [n for n in learned if set(learned[n]) & set(round2)]
+        read_details(shortlist(newly, exclude=set(read)))
+    queries = sorted(set(queries) | set(round2))
+    failed = [q for q, r in results.items() if r is None]
 
     # Copies: the same skill re-uploaded under other accounts. Keep the most-installed one.
+    detail = list(read.values())
     originals = {}
     for s in sorted(detail, key=lambda s: -(s.get("installs") or 0)):
         key = (s["skillId"], (s.get("description") or "")[:80])
@@ -406,16 +558,16 @@ def main(argv):
     copies = len(detail) - len(originals)
     detail = list(originals.values())
 
-    # 4. Relevance per need, then GitHub only for candidates that could be picked.
+    # 5. Relevance per need, then GitHub only for candidates that could be picked.
     now = dt.datetime.now(dt.timezone.utc)
     for s in detail:
-        text = name_text(s) + " " + s.get("description", "").lower().replace("-", " ")
+        text = full_text(s)
         s["relevance"] = {}
-        for name, (qs, terms) in needs.items():
-            rel, hits, kw, off = relevance(text, terms, keywords, off_topic, brief_words, name_text(s),
-                                           KIND_TERMS[kind] if name == "your brief" else None)
+        for name, (qs, _, _, _) in needs.items():
+            rel, hits, kw, off = score(s, name, text)
             if s["found_by"] & set(qs) or rel >= ELIGIBLE_RELEVANCE:
                 s["relevance"][name] = {"score": rel, "matched": hits + kw, "off_topic": off}
+    phase(1.0)
     hopeful = [s for s in detail if any(r["score"] >= ELIGIBLE_RELEVANCE for r in s["relevance"].values())]
     sources = sorted({s["source"] for s in hopeful}, key=lambda src: -max(
         (x.get("installs") or 0) for x in hopeful if x["source"] == src))[:40]
@@ -444,20 +596,38 @@ def main(argv):
     for rows in table.values():
         rows.sort(key=lambda row: (not row[1], -row[0]))
 
-    # 5. Recommend: best eligible per need, one skill covering several needs counts once.
+    # 6. Recommend: best eligible per need, one skill covering several needs counts once.
+    #    Priority needs (anti-slop) are filled first, so they always get a slot when a good skill exists.
     picks = {}
-    for name in needs:
+    for name in sorted(needs, key=lambda n: n not in priority):
         for final, eligible, s in table.get(name, []):
             if eligible and final >= RECOMMEND_MIN:
                 picks.setdefault(s["id"], {"skill": s, "needs": [], "final": final})
                 picks[s["id"]]["needs"].append(name)
                 picks[s["id"]]["final"] = max(picks[s["id"]]["final"], final)
                 break
-    recommended = sorted(picks.values(), key=lambda p: -p["final"])[: args.max_picks]
+    recommended = sorted(picks.values(), key=lambda p: (not set(p["needs"]) & priority, -p["final"]))[: args.max_picks]
+    recommended.sort(key=lambda p: -p["final"])
+    chosen = {p["skill"]["id"] for p in recommended}
+
+    # New and rising: relevant skills under six months old, or growing fast, that weren't
+    # picked. Less proven, so listed separately for the agent to consider, not installed blindly.
+    rising = []
+    for s in detail:
+        if s["id"] in chosen or "FAILED AUDIT" in s.get("flags", []) or "quality" not in s:
+            continue
+        young = s.get("age_days") is not None and s["age_days"] <= 180
+        growing = any(f.startswith("rising") for f in s["flags"])
+        best = max(((r["score"], n) for n, r in s["relevance"].items() if n != "your brief"), default=(0, None))
+        if (young or growing) and best[0] >= ELIGIBLE_RELEVANCE + 0.1:
+            rising.append({"skill": s, "need": best[1], "relevance": best[0]})
+    rising.sort(key=lambda r: -(r["relevance"] + 0.5 * r["skill"]["quality"]))
+    rising = rising[:3]
 
     def public(s):
         keep = ("id", "source", "skillId", "installs", "description", "audits", "github", "quality",
-                "flags", "installed", "install", "page", "relevance", "days_since_update")
+                "flags", "installed", "install", "page", "relevance", "days_since_update", "age_days",
+                "first_seen", "weekly", "growth", "trending")
         out = {k: s.get(k) for k in keep}
         out["found_by"] = sorted(s["found_by"])
         return out
@@ -467,7 +637,10 @@ def main(argv):
         "searches": len(queries), "skills_seen": len(pool_), "skills_read": len(detail),
         "skipped_for_time": len(SKIPPED),
         "failed_searches": failed,
+        "trending_considered": len(trending),
+        "learned_terms": learned, "second_round_searches": round2,
         "recommended": [dict(public(p["skill"]), needs=p["needs"], final=p["final"]) for p in recommended],
+        "new_and_rising": [dict(public(r["skill"]), need=r["need"]) for r in rising],
         "by_need": {n: [dict(public(s), final=f, eligible=e) for f, e, s in rows[: args.top]]
                     for n, rows in table.items()},
     }
@@ -482,6 +655,10 @@ def main(argv):
 
     print("Scouted %d searches, saw %d skills, read %d in detail (%d copies dropped). Kind: %s."
           % (len(queries), len(pool_), len(detail) + copies, copies, kind))
+    if trending:
+        print("Also considered the %d skills on the skills.sh trending list." % len(trending))
+    if round2:
+        print("Learned from the best skills and searched in a second round: %s" % ", ".join(round2))
     if failed:
         print("%d search(es) got no answer from skills.sh, so results may be incomplete: %s"
               % (len(failed), ", ".join(failed)))
@@ -500,11 +677,12 @@ def main(argv):
             gh = s["github"] or {}
             audits = s.get("audits") or {}
             passed = sum("pass" in v.lower() for v in audits.values())
+            tags = ("  [installed]" if s["installed"] else "") + ("  [trending]" if s.get("trending") else "")
             print("   %s%.2f   %.2f  %.2f  %-8s  %-7s  %-6s  %s/%s%s%s" % (
                 " " if eligible else "x", final, s["relevance"][name]["score"], s["quality"],
                 s.get("installs") or 0, gh.get("stars", "?"),
                 "%d/%d" % (passed, len(audits)) if audits else "-",
-                s["source"], s["skillId"], "  [installed]" if s["installed"] else "",
+                s["source"], s["skillId"], tags,
                 "  (" + ", ".join(s["flags"]) + ")" if s["flags"] else ""))
         print()
     print("x = not eligible (relevance below %.2f or failed audit)\n" % ELIGIBLE_RELEVANCE)
@@ -518,6 +696,16 @@ def main(argv):
             print("   %s" % s["description"][:160])
         print("   %s" % ("already installed" if s["installed"] else s["install"]))
         print("   %s" % s["page"])
+    if rising:
+        print("\nNEW AND RISING (relevant but less proven; worth a look, not a blind install):")
+        for r in rising:
+            s = r["skill"]
+            age = ("first seen %d days ago" % s["age_days"]) if s.get("age_days") is not None else "age unknown"
+            print("-  %s/%s  for: %s  (%s, %s installs%s)" % (s["source"], s["skillId"], r["need"], age, s.get("installs") or 0,
+                  ", %.1fx growth" % s["growth"] if s.get("growth") else ""))
+            if s.get("description"):
+                print("   %s" % s["description"][:160])
+            print("   %s" % s["page"])
     return 0 if recommended else 1
 
 

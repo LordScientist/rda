@@ -1,0 +1,94 @@
+{
+  "_readme": [
+    "Vocabulary for scripts/scout.py. Edit this file, not the code, to teach the scout new words.",
+    "kinds: the jobs RDA does. 'detect' is a regular expression matched against the brief; the first kind that matches wins (website is the default). 'extends' copies another kind's needs first.",
+    "needs: each has 'searches' (short queries sent to skills.sh; long phrases return nothing) and 'terms' (words in a skill's name or description that show it serves the need). Optional: 'require' (the skill must mention one of these words), 'off_topic' (words that mark a skill as being about something else) and 'priority' (always give this need a recommendation slot when a good skill exists).",
+    "optional: needs added only when the brief contains one of their 'triggers'.",
+    "off_topic: words that mark a skill as being about another job; dropped for a kind listed in its 'allow'.",
+    "The scout also learns words from each run's best skills and searches them in a second round; it prints them, and those that keep coming up belong here."
+  ],
+  "kinds": {
+    "logo": {
+      "detect": "\\b(logo|logos|logomark|wordmark|monogram|brand mark|emblem)\\b",
+      "kind_terms": ["logo", "logos", "brand", "branding", "mark", "identity", "wordmark", "monogram"],
+      "off_topic": ["animation", "animated", "motion", "illustration", "illustrations", "cartoon", "ios", "xcode", "sf symbols", "android"],
+      "needs": {
+        "logo": {"searches": ["logo", "logo design", "logo designer"],
+                 "terms": ["logo", "logos", "logotype", "wordmark", "monogram", "brand mark", "lettermark"]},
+        "vector": {"searches": ["svg", "vector graphics", "svg design"],
+                   "terms": ["svg", "vector", "paths", "bezier"]},
+        "brand identity": {"searches": ["brand identity", "branding", "visual identity"],
+                           "terms": ["brand identity", "branding", "visual identity", "identity", "brand"]},
+        "anti-slop": {"priority": true, "searches": ["slop", "design taste", "generic design"],
+                      "terms": ["slop", "anti-slop", "unslop", "generic", "taste", "ai tells", "cliche", "cliché", "vibe coded", "distinctive"],
+                      "require": ["design", "visual", "logo", "brand", "ui"],
+                      "off_topic": ["prose", "writing", "copywriting", "essay", "blog", "humanize"]}
+      }
+    },
+    "3d": {
+      "detect": "\\b(3d|three\\.?js|webgl|webgpu|r3f|react three fiber|shaders?|glsl|immersive|spline|babylon(js)?|gltf|scrollytelling)\\b",
+      "extends": "website",
+      "kind_terms": ["website", "web", "site", "landing", "page", "frontend", "3d", "three.js", "threejs", "webgl", "scene", "r3f"],
+      "off_topic": ["flutter", "swiftui", "android", "ios", "kotlin", "react native", "jetpack compose", "unity", "unreal", "godot", "game engine", "wpf", "winui", "cad", "robotics"],
+      "needs": {
+        "3d web": {"searches": ["three.js", "threejs", "webgl", "react three fiber", "3d website", "3d web"],
+                   "terms": ["three.js", "threejs", "webgl", "webgpu", "r3f", "react three fiber", "3d", "drei", "babylon", "spline", "gltf", "scene"]},
+        "3d performance": {"searches": ["threejs performance", "webgl performance", "gltf optimization", "3d optimization"],
+                           "terms": ["performance", "optimization", "optimize", "draw calls", "instancing", "lod", "draco", "ktx2", "meshopt", "compression", "frame rate"],
+                           "require": ["3d", "three.js", "threejs", "webgl", "gltf", "r3f", "mesh"]},
+        "shaders": {"searches": ["glsl", "shader", "webgpu", "tsl"],
+                    "terms": ["shader", "shaders", "glsl", "tsl", "webgpu", "fragment", "postprocessing"],
+                    "require": ["3d", "three.js", "threejs", "webgl", "webgpu", "glsl", "shader", "gpu"]},
+        "scroll storytelling": {"searches": ["scrollytelling", "scroll animation", "scroll 3d", "gsap scrolltrigger"],
+                                "terms": ["scroll", "scrollytelling", "scrolltrigger", "camera", "storytelling", "gsap", "parallax"]}
+      }
+    },
+    "website": {
+      "kind_terms": ["website", "websites", "web", "site", "landing", "page", "frontend", "ui", "portfolio"],
+      "off_topic": ["flutter", "swiftui", "android", "ios", "kotlin", "react native", "jetpack compose", "unity", "wpf", "winui"],
+      "needs": {
+        "typography": {"searches": ["typography", "font pairing", "typeface", "web fonts"],
+                       "terms": ["typography", "typographic", "font", "fonts", "typeface", "type scale", "typesetting", "lettering"]},
+        "visual design": {"searches": ["web design", "frontend design", "landing page", "ui design", "awwwards"],
+                          "terms": ["web design", "frontend", "landing", "ui design", "visual design", "website", "aesthetic", "interface"]},
+        "layout": {"searches": ["layout", "responsive design", "spacing"],
+                   "terms": ["layout", "grid", "spacing", "responsive", "whitespace", "composition"]},
+        "color": {"searches": ["color palette", "color theory"],
+                  "terms": ["color", "colour", "colors", "palette", "palettes", "color system"]},
+        "icons": {"searches": ["icons", "iconography", "icon system", "svg icons", "lucide"],
+                  "terms": ["icon", "icons", "iconography", "lucide", "phosphor", "heroicons", "tabler", "icon set", "icon library", "icon system"],
+                  "off_topic": ["app icon", "favicon", "ios", "android", "macos", "image generation"]},
+        "anti-slop": {"priority": true, "searches": ["slop", "anti slop", "ai slop", "design taste", "generic design", "unslop"],
+                      "terms": ["slop", "anti-slop", "unslop", "generic", "taste", "ai tells", "cliche", "cliché", "vibe coded", "vibe-coded", "template", "distinctive", "ai-generated"],
+                      "require": ["design", "ui", "frontend", "interface", "visual", "web", "layout", "landing"],
+                      "off_topic": ["prose", "writing", "copywriting", "essay", "blog", "humanize", "humanizer"]},
+        "critique": {"searches": ["design critique", "design review", "ui audit", "design polish"],
+                     "terms": ["critique", "review", "audit", "polish", "heuristic", "feedback"]},
+        "accessibility": {"searches": ["accessibility", "wcag"],
+                          "terms": ["accessibility", "accessible", "a11y", "wcag", "contrast", "screen reader"]}
+      }
+    }
+  },
+  "optional": {
+    "motion": {"searches": ["motion design", "web animation", "scroll animation"],
+               "terms": ["motion", "animation", "animate", "transition", "scroll"],
+               "triggers": ["motion", "animation", "animated", "animate", "scroll", "interactive"]},
+    "design system": {"searches": ["design system", "design tokens"],
+                      "terms": ["design system", "tokens", "component library", "theme"],
+                      "triggers": ["system", "tokens", "components", "component"]},
+    "app icon": {"searches": ["app icon", "favicon", "icon design"],
+                 "terms": ["app icon", "favicon", "icon", "icons"],
+                 "triggers": ["favicon", "app", "pwa"]},
+    "3d assets": {"searches": ["blender", "3d model", "gltf"],
+                  "terms": ["blender", "3d model", "gltf", "glb", "mesh", "asset pipeline"],
+                  "triggers": ["model", "models", "blender", "product", "configurator"]}
+  },
+  "off_topic": {
+    "words": ["video", "audio", "sound", "music", "podcast", "voice", "slides", "presentation", "powerpoint", "pptx", "excel",
+              "spreadsheet", "docx", "game", "games", "tiktok", "youtube", "outro", "intro", "seo", "email", "newsletter",
+              "database", "sql", "trading", "finance", "resume", "3d", "lottie", "remotion", "code review", "official brand", "blender"],
+    "allow": {"3d": ["3d", "blender"]}
+  },
+  "stacks": ["react", "nextjs", "next.js", "vue", "nuxt", "svelte", "astro", "tailwind", "shadcn", "html", "css", "wordpress",
+             "shopify", "webflow", "flutter", "swiftui", "figma", "r3f", "three.js", "threejs", "gsap"]
+}
