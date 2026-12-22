@@ -18,6 +18,10 @@
 
 **Restraint outside the signature move.** No decoration without a job. One orchestrated motion moment beats an animation on every section. Don't wrap content in cards by reflex; use a card only when the content really is a separate object.
 
+**Icons from one family.** Use the family, size and stroke DESIGN.md names, beside text at roughly the text's size, with a name on every icon-only button (`references/icons.md`).
+
+**3D to a budget.** If the direction has a 3D scene, build it to the budgets in `references/3d.md`: poster first, the scene loaded after the text, pixel density capped at 2, nothing rendering while idle or off screen, a still scene with reduced motion, and a working page without WebGL.
+
 **Quality floor, every time.** Responsive down to 360px wide, visible keyboard focus, `prefers-reduced-motion` respected, images with `alt` text and set dimensions, semantic headings in order, fonts loaded with `display=swap`.
 
 **Companions.** Use the skills you scouted where they fit: a typography skill while setting type, a critique or polish skill once the page exists. If the project uses a component system (Astryx, shadcn/ui, a house library), theme it from the DESIGN.md tokens instead of fighting it.
@@ -48,10 +52,15 @@ There are two layers. The audit script measures everything that can be measured,
    | targets | on mobile, tap targets under 24px (FAIL) or under 44px (WARN); links inside sentences are exempt |
    | images | missing alt text or width/height (WARN) |
    | small text | text under 12px (WARN) |
+   | errors | JavaScript errors while loading (WARN) |
+   | motion | animation that keeps looping with reduced motion requested (WARN) |
+   | icons | icon-only controls without a name (FAIL); mixed families, too many sizes or strokes, mixed outline and fill, icons out of scale with text (WARN) |
+   | slop | each generic-design tell (WARN); three or more (FAIL). See `references/anti-slop.md` |
+   | 3d | only for WebGL pages: blank scene or no fallback without WebGL (FAIL); draw calls, triangles, idle or off-screen rendering, reduced motion, pixel density, asset weight and compression, text alternative (WARN or FAIL). See `references/3d.md` |
 
    Each finding names the element (for example `main > p.lede`) and the measured value, so you can fix it in code without seeing the page.
 2. **Fix** every FAIL. Fix every WARN too, or write down why it's deliberate (a WARN for a decorative 11px caption may be fine).
-3. **Compare** the screenshots in `.rda/audit/` with the chosen direction board, if you can see images. Work through the checklist below and list the differences that matter, most visible first. For example: "hero is 30% shorter than the board, so the headline wraps to four lines", "accent used on six elements, board uses it only on the main button".
+3. **Look.** Open the screenshots in `.rda/audit/` and compare them with the chosen direction board, writing what you see in `.rda/looks.md` (`references/looking.md`). For scroll-driven pages and 3D, capture frames down the page with `node scripts/look.mjs <url> --frames 8 --out .rda/look` and compare them with the storyboard. Work through the checklist below and list the differences that matter, most visible first. For example: "hero is 30% shorter than the board, so the headline wraps to four lines", "accent used on six elements, board uses it only on the main button".
 4. **Run the audit again** after fixing. **Stop** at 0 FAIL with every WARN fixed or justified and the visual list empty, or after three rounds. If something still can't be matched, tell the user what and why.
 
 If you can't see images, say so in your report and rely on the audit. Don't claim a visual match you couldn't check.
@@ -79,4 +88,4 @@ npx impeccable detect http://localhost:3000
 
 ### Reporting
 
-Show the user the final desktop and mobile screenshots next to the chosen board, the final audit summary line (for example "0 FAIL, 1 WARN"), what you fixed during the check, and plainly anything that still differs and why.
+Show the user the final desktop and mobile screenshots next to the chosen board, the final audit summary line (for example "0 FAIL, 1 WARN"), the slop result in one line, what you fixed during the check, and plainly anything that still differs and why. If any slop tell remains, ask whether to fix or keep it (`references/anti-slop.md`), then offer the taste-profile entries you noticed (`references/taste.md`).

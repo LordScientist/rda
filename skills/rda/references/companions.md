@@ -12,27 +12,44 @@ python3 scripts/scout.py --brief "<the user's request, in their words>" --save .
 
 Useful options:
 
-- `--kind website|logo` when the kind isn't obvious from the brief (the default, `auto`, looks for words like "logo").
+- `--kind website|3d|logo` when the kind isn't obvious from the brief. The default, `auto`, looks for words like "logo", or "3D", "three.js", "WebGL", "immersive" and "shader".
 - `--need "<word>"` for a need the defaults miss: a stack (`tailwind`, `astro`), a medium (`email template`), a technique (`scroll animation`). Repeatable.
 - `--max-picks N` to change how many skills it recommends (default 4).
 
 Reuse `.rda/scout.json` instead of scouting again when it's less than 30 days old and was made for the same brief. Older results are how a tool quietly falls behind.
 
-A run takes one to three minutes. It prints progress figures ("Scouted 26 searches, saw 894 skills, read 83 in detail"), a ranked table per need, and a RECOMMENDED list.
+A run takes up to four minutes (`--budget`, default 240 seconds). It prints:
+
+- progress figures ("Scouted 55 searches, saw 1791 skills, read 157 in detail");
+- the words it learned and searched in a second round;
+- a ranked table per need;
+- a RECOMMENDED list and up to three NEW AND RISING skills.
 
 ## 2. How the scout scores skills
 
 Knowing this lets you read its output critically.
 
-**Volume.** The skills.sh directory returns nothing for long phrases, so the scout runs many short searches: a fixed set per kind of job (for a website: typography, visual design, layout, colour, critique, accessibility; for a logo: logo, vector, brand identity), optional ones the brief triggers (motion, design system, icons), and searches built from the brief's own words. Names in the brief ("Ember & Oak") are not searched.
+**Volume.** The skills.sh directory returns nothing for long phrases, so the scout runs many short searches. The searches come from three places:
+
+- **A fixed set per kind of job.** For a website: typography, visual design, layout, colour, icons, anti-slop, critique and accessibility. For a 3D site, all of those plus 3D web, 3D performance, shaders and scroll storytelling. For a logo: logo, vector, brand identity and anti-slop.
+- **Optional needs the brief triggers**: motion, design system, app icons, 3D assets.
+- **The brief's own words.** Names in the brief ("Ember & Oak") are not searched.
+
+The vocabulary lives in `scripts/scout_needs.json`, so adding a new need or the words of a new library is an edit to that file, not to the code.
+
+**Staying current.** Three mechanisms keep the scout finding skills that didn't exist when it was written:
+
+- **Trending.** It reads the skills.sh trending list and considers any trending skill whose name fits a need.
+- **Learning.** It looks at the best skills found for each need and finds words they share in their names but that are rare elsewhere: usually a new library, technique or product (for example "cinematic" for scroll storytelling, or "tsl" for WebGPU shaders). It searches those words in a second round and prints them. Words that keep coming up belong in `scout_needs.json`.
+- **Fair to newcomers.** A skill first seen under six months ago has its installs annualised, and one whose weekly installs are climbing fast gets a bonus, so a strong new skill isn't buried under older ones' totals. Relevant newcomers that weren't picked are listed under NEW AND RISING.
 
 **Reading.** For the most promising candidates per need, it reads the full description and the security-audit verdicts (Gen Agent Trust Hub, Socket, Snyk) from the skill's skills.sh page, and the repository's stars, last update and licence from GitHub. Re-uploaded copies of the same skill are dropped in favour of the most-installed one. Archived or deleted repositories are dropped.
 
 **Relevance (0-1).** How well the skill's name and description match the need and the brief. A need word in the skill's name counts most. Skills about something else (video, audio, slides, mobile platforms for a website, animation or illustration for a logo, one company's "official brand") are cut down unless the brief asks for that.
 
-**Quality (0-1).** Installs (1 million = full marks), GitHub stars (100,000 = full marks), minus a penalty for a year without updates or an audit warning, plus a little for passing every audit.
+**Quality (0-1).** Installs (1 million = full marks; annualised for skills under six months old), GitHub stars (100,000 = full marks), minus a penalty for a year without updates or an audit warning, plus a little for passing every audit or for fast weekly growth.
 
-**Final** = 0.55 x relevance + 0.45 x quality. A skill is only eligible with relevance of at least 0.45 and no failed audit, and only recommended with a final score of at least 0.6. One skill that serves several needs is recommended once.
+**Final** = 0.55 x relevance + 0.45 x quality. A skill is only eligible with relevance of at least 0.45 and no failed audit, and only recommended with a final score of at least 0.6. One skill that serves several needs is recommended once. Anti-slop is a priority need: when a good anti-slop skill exists it always gets one of the recommendation slots (`references/anti-slop.md`).
 
 ## 3. Check the recommendations
 
@@ -85,6 +102,11 @@ If the scout reports it can't reach skills.sh, try in order: `npx skills find <q
 | Colour | `jakubkrehel/skills` better-colors | Palettes, semantic tokens, contrast measurement | MIT |
 | Layout | `pbakaus/impeccable` layout | Spacing, rhythm and hierarchy fixes, from the impeccable set | Apache-2.0 |
 | Critique and polish | `pbakaus/impeccable` | 24 design commands and a 63-rule detector for generic UI | Apache-2.0 |
+| Anti-slop | `leonxlnx/taste-skill` design-taste-frontend | Most-installed taste skill (900k+ installs, 132k stars) | MIT |
+| Anti-slop | `heydamir/unslop` unslop | Audit of slop signs, then fix passes, with before/after story videos | CC-BY-4.0 |
+| 3D (Three.js, R3F) | `cloudai-x/threejs-skills` (fundamentals, react-three-fiber, asset-pipeline, shaders, postprocessing) | Most-installed Three.js set; current WebGL and WebGPU APIs | MIT |
+| Scroll storytelling | `greensock/gsap-skills` gsap-scrolltrigger | GSAP's official ScrollTrigger skill | MIT |
+| 3D scroll worlds | `mengto/skills` build-threejs-scroll-worlds | Scroll-driven Three.js worlds: world bible, camera, budget, verification | MIT |
 | Logos | `kaankiziltug/logo-design-skill` logo-design | Top dedicated logo skill: brief-to-files process with test and export scripts | MIT |
 | Recording the direction | Google DESIGN.md (`google-labs-code/design.md`) | Open format and linter for design tokens; not a skill | Apache-2.0 |
 | React component system | Meta Astryx (`meta/astryx`) | Agent-ready React design system; beta | MIT |

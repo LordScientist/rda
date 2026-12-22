@@ -16,6 +16,15 @@ Galleries come and go, and taste moves. The list below was current in December 2
 - [SiteInspire](https://www.siteinspire.com): long-running gallery, filterable by style, type and subject.
 - [Lapa Ninja](https://www.lapa.ninja): landing pages by industry.
 
+**3D, WebGL and motion**
+- [Awwwards](https://www.awwwards.com): filter by technology (WebGL, Three.js) for award-judged 3D work.
+- [mesh3d.gallery](https://mesh3d.gallery): a curated showcase of real-time 3D, WebGL and Three.js sites.
+- [Codrops](https://tympanus.net/codrops/): experiments and tutorials behind many 3D and shader effects, with source.
+- [One Page Love, WebGL tag](https://onepagelove.com/tag/webgl): single-page sites using WebGL, with notes on what stands out.
+- [Lapa Ninja, 3D category](https://www.lapa.ninja/category/3d-websites): broader 3D landing pages, many of them marketing sites.
+
+For 3D references, study the scene as a film, not a picture: camera moves, lighting, materials, pacing across the scroll. Use `--frames` (below) to see it move.
+
 **Typography**
 - [Typewolf](https://www.typewolf.com): fonts in real use on live sites, with pairing notes.
 - [Fonts In Use](https://fontsinuse.com): an archive of typography across media, searchable by typeface.
@@ -29,7 +38,18 @@ Galleries come and go, and taste moves. The list below was current in December 2
 
 Also look at the best real organisations in the user's own field. A bakery site should learn from great bakery and food sites as much as from award winners.
 
-If you have no browser tool, use web search and page fetching, or ask the user to share screenshots of sites they like.
+## Look at every reference
+
+Never describe or borrow from a reference you haven't seen. Memory of a famous site is out of date and usually wrong in the details. Capture each one:
+
+```bash
+node scripts/look.mjs https://example-reference.com https://another.com --out .rda/refs
+node scripts/look.mjs https://a-3d-site.com --frames 6 --widths 1440 --out .rda/refs
+```
+
+This saves a full-page image of each site at desktop and mobile widths (and, with `--frames`, screens down the page, for scroll-driven and 3D work). Open the images and write the teardown from what you see. If you can't see images, read the pages' text and computed styles with a browser tool, and say in the teardown that it's based on measurements, not on looking.
+
+Some sites block headless browsers or show a cookie wall. Try another reference rather than fighting it. If you have no browser at all, use web search and page fetching, or ask the user to share screenshots of sites they like.
 
 ## The teardown
 
@@ -44,8 +64,10 @@ Grid and space: <columns, margins, density, how much whitespace and where>
 Colour: <base, ink, accent; how many colours; where the accent is spent>
 Hierarchy: <what you see first, second, third, and what makes it so>
 Imagery: <photo, illustration, 3D, none; treatment>
+Icons: <family and style (line, filled, duotone, custom), stroke weight against the type, or none>
 Motion: <none, one moment, or everywhere; what triggers it>
 Signature move: <the one thing you'd remember a day later>
+Feel: <three words for what it's like to be on the page, e.g. "slow, warm, tactile">
 
 Borrow: <the principle, phrased so it can apply to a different brand>
 Leave: <what's specific to them, or what wouldn't fit this brief>

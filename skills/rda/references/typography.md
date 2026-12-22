@@ -10,13 +10,23 @@ Use fonts the user can legally load in production:
 - **Fontshare** (fontshare.com, by Indian Type Foundry): a smaller, high-quality catalogue under the ITF Free Font License, free for personal and commercial use.
 - **Fonts the user already owns or licenses** (brand fonts, Adobe Fonts, foundry licences). Ask before assuming.
 
-Never put a font in a direction unless `scripts/check_fonts.py` reports it as OK. Font names from memory are often slightly wrong ("Instrument Sans Display" doesn't exist), and a font that doesn't load means the page falls back to a system font and the design quietly collapses.
+Never put a font in a direction unless `scripts/check_fonts.py` reports it as OK and you have looked at it in a specimen. Font names from memory are often slightly wrong ("Instrument Sans Display" doesn't exist), and a font that doesn't load means the page falls back to a system font and the design quietly collapses.
 
 ```bash
 python3 scripts/check_fonts.py "Fraunces" "General Sans"
 ```
 
 The script reports the source, the font's exact name (use that spelling in CSS; it corrects "dm sans" to "DM Sans"), the available weights and whether italics exist. Plan around what actually exists: don't design a 300-weight headline in a family that starts at 400.
+
+## Look at every font before choosing it
+
+A name tells you nothing about how a face feels. Render the candidates on the brief's real words and look:
+
+```bash
+node scripts/specimen.mjs "Fraunces" "Hanken Grotesk" --text "Hand-thrown stoneware" --paragraph "<a real paragraph>" --out .rda/fonts
+```
+
+The specimen shows each face at display size, every weight, a size ladder, the character set, the letters people confuse (Il1, O0, rn and m), the real italic, and the pair working together as a headline over body text. It checks in the browser that each face really loaded, so the image never shows a fallback. Compare two or three candidate pairs this way, and write what you see in `.rda/looks.md` (`references/looking.md`). Choose from the images, not from the names.
 
 If a scouted typography skill is installed, use its rules for setting the text. It may tell the agent not to propose new typefaces unless asked; in RDA, choosing typefaces is part of the job the user asked for.
 

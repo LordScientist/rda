@@ -8,6 +8,8 @@ A direction is a complete, buildable proposal. The user should be able to look a
 - **Type**: display and body faces (verified with `scripts/check_fonts.py`), with the weights used and a sample of the scale.
 - **Palette**: 4 to 6 colours with hex values and roles: background, surface, ink (text), muted text, accent, and optionally a second accent. Check text and accent contrast against the background (WCAG AA: 4.5:1 for body text, 3:1 for large text and UI elements).
 - **Layout**: the concept in one sentence, plus a rough wireframe of the hero and one content section.
+- **Icons**: the family, size and stroke, chosen to match the type (`references/icons.md`), or "none" if the direction doesn't need them.
+- **For 3D directions**: a still of the hero shot, material swatches and a three-to-five-shot camera storyboard (`references/3d.md`).
 - **Signature move**: the one memorable thing (an oversized headline, a single bold colour field, an unusual grid, a typographic texture). Spend boldness here and keep everything else calm.
 - **Reason**: one line linking the direction to the brief and the references ("Built for trust: a sober serif and plenty of space, borrowing the restraint of Reference 2.").
 
@@ -19,6 +21,8 @@ Three directions should be three different answers, not one answer three times. 
 - **B: Character.** Leans into the brand's personality: more expressive type, bolder colour.
 - **C: Unexpected.** A real stretch the user wouldn't have thought to ask for, still on-brief.
 
+If the user has a taste profile (`references/taste.md`), build one direction from it and make at least one step deliberately outside it, and label which is which.
+
 Before presenting, look at each direction and ask: "Is this what I'd produce for any similar brief?" If so, change the part that's generic.
 
 ## Making the board
@@ -29,6 +33,7 @@ Each board is a single image, roughly 1600x1000px, containing:
 2. A type specimen: the display face at headline size on a real headline from the brief, and the body face on a real paragraph, with font names and weights labelled.
 3. Palette swatches with hex values and roles.
 4. A hero mock-up at small scale, using the real fonts and colours: the actual layout idea, not a placeholder grid.
+5. A row of the real icons at size beside a line of body text, if the direction uses icons.
 
 ### Rendering a board
 
@@ -42,8 +47,9 @@ This saves the board image as `.rda/directions/a/desktop.png` (and a mobile view
 
 - **fonts**: the named fonts really loaded, so the image doesn't show a fallback. A FAIL here means a wrong font name or URL.
 - **contrast**: every piece of text on the board, including the hero mock-up, meets WCAG AA. A FAIL means the palette needs adjusting before the user sees it. Label each swatch in whichever of ink or white passes on it.
+- **slop**: the hero mock-up carries no generic tells (`references/anti-slop.md`). Fix any before showing; a direction that fails here is a default, not a direction.
 
-Ignore WARNs about headings and the type scale on boards; a board isn't a page.
+Ignore WARNs about headings and the type scale on boards; a board isn't a page. Then open the board image and look at it (`references/looking.md`).
 
 Without Node, render with the browser directly and check the fonts by eye:
 
@@ -64,6 +70,8 @@ Show all boards together, then a short summary:
 > **A: Quiet Ledger.** Zodiak and Switzer on warm paper white with an ink-blue accent. For readers who want to trust you before they buy.
 > **B: Night Market.** Clash Display on deep aubergine with a saffron accent. Loud and festive, matching the late-night menu.
 > **C: Hand Drawn.** Fraunces at full softness with hand-cut shapes. The most personal, closest to your sketches.
+>
+> Slop check: no generic tells on any board.
 >
 > Pick one, mix parts ("A's type with B's colours"), or tell me what's missing.
 
@@ -126,9 +134,14 @@ signature move, and the references that shaped it and what was borrowed from eac
 ## Layout
 <Grid, max widths, section rhythm, alignment.>
 
+## Components
+<Icons: family, size, stroke, where they're allowed. Buttons, links, cards.>
+
 ## Do's and Don'ts
 <The restraint that protects the signature move: what must stay quiet, and
-which tempting defaults this direction rejects.>
+which tempting defaults this direction rejects. Any slop tell the user chose
+to keep, with its reason, plus the matching allow comment described in
+references/anti-slop.md.>
 ```
 
 The format fixes the order of sections: Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Motion, Voice & Content Strategy, Components, Do's and Don'ts. Leave out the ones you don't need, but keep the rest in that order, or the linter will flag it.
