@@ -45,7 +45,8 @@ reports what it skipped, so a slow network can't stall it. GitHub allows 60
 anonymous lookups an hour; set GITHUB_TOKEN or GH_TOKEN, or
 sign in to the GitHub CLI (`gh auth login`), which is used when the limit
 runs out. Standard library only. Exit codes: 0 picks found, 1 nothing
-eligible, 2 bad usage, 3 skills.sh unreachable.
+eligible, 2 bad usage, 3 skills.sh unreachable, 4 evidence too thin to trust
+(many searches failed or few pages could be read; run again).
 """
 
 import argparse
@@ -65,12 +66,13 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-SEARCH_URL = "https://skills.sh/api/search?q=%s&limit=%d"
-PAGE_URL = "https://skills.sh/%s/%s"
+# skills.sh moved to www.skills.sh in December 2026; the bare domain redirects there.
+SEARCH_URL = "https://www.skills.sh/api/search?q=%s&limit=%d"
+PAGE_URL = "https://www.skills.sh/%s/%s"
 GITHUB_URL = "https://api.github.com/repos/%s"
 UA = "Mozilla/5.0 (compatible; rda-scout)"
 
-TRENDING_URL = "https://skills.sh/trending"
+TRENDING_URL = "https://www.skills.sh/trending"
 
 # Vocabulary lives in scout_needs.json so it can grow without code changes.
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "scout_needs.json"), encoding="utf-8") as _f:
@@ -453,9 +455,12 @@ def main(argv):
 
     queries = sorted({q for n in needs.values() for q in n[0] if q.strip()})
     results = run_searches(queries)
-    retry = [q for q, r in results.items() if r is None]
-    if retry and len(retry) < len(results):
-        time.sleep(2)
+    # Networks and the directory have bad minutes: retry what failed, waiting longer each time.
+    for wait in (3, 10):
+        retry = [q for q, r in results.items() if r is None]
+        if not retry or remaining() < wait + 30:
+            break
+        time.sleep(wait)
         results.update(run_searches(retry))
     if all(r is None for r in results.values()):
         print("Could not reach skills.sh. Fall back to `npx skills find <query>`, a web search, "
@@ -632,8 +637,17 @@ def main(argv):
         out["found_by"] = sorted(s["found_by"])
         return out
 
+    # How much of the evidence actually arrived. Thin evidence means the ranking is a guess.
+    described = sum(1 for s in detail if s.get("description"))
+    problems = []
+    if len(failed) > 0.25 * max(1, len(results)):
+        problems.append("%d of %d searches failed" % (len(failed), len(results)))
+    if detail and described < 0.5 * len(detail):
+        problems.append("only %d of %d skill pages could be read" % (described, len(detail)))
+    evidence = "thin" if problems else "ok"
     report = {
         "scouted_at": now.isoformat(timespec="seconds"), "brief": args.brief, "kind": kind,
+        "evidence": evidence, "evidence_problems": problems,
         "searches": len(queries), "skills_seen": len(pool_), "skills_read": len(detail),
         "skipped_for_time": len(SKIPPED),
         "failed_searches": failed,
@@ -651,8 +665,13 @@ def main(argv):
 
     if args.json:
         print(json.dumps(report, indent=2))
-        return 0 if recommended else 1
+        return 4 if problems else (0 if recommended else 1)
 
+    if problems:
+        print("WARNING: THIN EVIDENCE (%s). skills.sh or the network was unreliable during this run, "
+              "so the ranking below is provisional. Run the scout again in a few minutes before "
+              "recommending anything; if it stays thin, use the fallbacks in references/companions.md.\n"
+              % "; ".join(problems))
     print("Scouted %d searches, saw %d skills, read %d in detail (%d copies dropped). Kind: %s."
           % (len(queries), len(pool_), len(detail) + copies, copies, kind))
     if trending:
@@ -686,7 +705,7 @@ def main(argv):
                 "  (" + ", ".join(s["flags"]) + ")" if s["flags"] else ""))
         print()
     print("x = not eligible (relevance below %.2f or failed audit)\n" % ELIGIBLE_RELEVANCE)
-    print("RECOMMENDED (verify each SKILL.md before installing):")
+    print("PROVISIONAL, evidence is thin:" if problems else "RECOMMENDED (verify each SKILL.md before installing):")
     if not recommended:
         print("   none scored %.2f or more; continue with RDA's own guidance" % RECOMMEND_MIN)
     for i, p in enumerate(recommended, 1):
@@ -706,7 +725,7 @@ def main(argv):
             if s.get("description"):
                 print("   %s" % s["description"][:160])
             print("   %s" % s["page"])
-    return 0 if recommended else 1
+    return 4 if problems else (0 if recommended else 1)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,8 @@ A run takes up to four minutes (`--budget`, default 240 seconds). It prints:
 - a ranked table per need;
 - a RECOMMENDED list and up to three NEW AND RISING skills.
 
+If the run starts with **WARNING: THIN EVIDENCE** (exit code 4), skills.sh or the network failed for a large share of searches or pages, and the ranking is a guess. Wait a few minutes and run it again; don't recommend anything from a thin run. If it stays thin, use the fallbacks at the end of this file.
+
 ## 2. How the scout scores skills
 
 Knowing this lets you read its output critically.
