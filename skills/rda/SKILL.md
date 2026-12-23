@@ -103,7 +103,7 @@ Use the exact names and weights reported. Choose from the specimen images, not t
 
 ### 6. Directions
 
-Make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). If there's a taste profile, build one direction from it and make at least one step outside it. Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
+Make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, build one direction from it and make at least one step outside it. Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
 
 ```bash
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
@@ -174,6 +174,7 @@ A 3D site runs the website pipeline with these additions, all detailed in `refer
 | See pages, references, boards, sheets | `scripts/look.mjs` (Node 22+, Chrome/Chromium/Edge; set `CHROME_PATH` if not found) | A browser tool (Playwright, Chrome DevTools); ask the user for screenshots |
 | Measure a page or board | `scripts/audit_page.mjs` | The checklist in `references/build-and-check.md`, applied to screenshots |
 | Browse galleries | A browser tool | Web search and page fetch; ask for screenshots |
+| Find photos and art | Pinterest in a browser tool, the user's own boards and inspiration folder (`references/imagery.md`) | Museum open-access collections and Unsplash; ask the user to save pins they choose |
 | Read sketches and designs | Figma connection, image attachments | Ask the user to export frames as PNG |
 
 When a missing tool limits a stage, tell the user once, then carry on.
