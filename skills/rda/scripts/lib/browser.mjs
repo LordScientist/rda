@@ -5,16 +5,10 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** A URL for a web address or a local file path. */
-export function toUrl(target) {
-  return /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(resolve(target)).href;
-}
 
 export function findChrome() {
   const candidates = [process.env.CHROME_PATH, "chromium", "chromium-browser", "google-chrome",
