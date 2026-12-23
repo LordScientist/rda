@@ -15,6 +15,7 @@ Exit codes: 0 all found, 1 some missing, 2 no names given, 3 some unknown.
 Needs internet access. Uses only the Python standard library.
 """
 
+import http.client
 import json
 import re
 import sys
@@ -28,15 +29,19 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 
 
 def fetch(url):
-    """Return (status, body) for a GET request; status 0 on network failure."""
+    """Return (status, body) for a GET request; status 0 on network failure.
+    Network failures (timeouts, dropped connections) get one retry."""
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status, resp.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as err:
-        return err.code, ""
-    except (urllib.error.URLError, TimeoutError) as err:
-        return 0, str(err)
+    err_text = ""
+    for _ in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return resp.status, resp.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as err:
+            return err.code, ""
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as err:
+            err_text = str(err) or type(err).__name__
+    return 0, err_text
 
 
 def parse_faces(css):
@@ -96,6 +101,9 @@ def check_google(name):
         "italic": italic,
         "url": "https://fonts.google.com/specimen/" + name.replace(" ", "+"),
         "css": base + "&display=swap",
+        # Every weight, plus the italic the probe confirmed (Google's default italic is 400).
+        "css_all": "%s:ital,wght@%s&display=swap" % (base, ";".join(
+            ["0,%d" % w for w in (weights or [400])] + (["1,400"] if italic else []))),
         "licence": "Open licence (usually SIL OFL); free for commercial use",
     }
 
@@ -120,6 +128,9 @@ def check_fontshare(name):
         "italic": italic,
         "url": "https://www.fontshare.com/fonts/" + slug,
         "css": "https://api.fontshare.com/v2/css?f[]=%s@400&display=swap" % slug,
+        # Fontshare names an italic as its weight plus one (401 is italic 400).
+        "css_all": "https://api.fontshare.com/v2/css?f[]=%s@%s&display=swap" % (slug, ",".join(
+            str(w + i) for w in (weights or [400]) for i in ((0, 1) if italic else (0,)))),
         "licence": "ITF Free Font License; free for personal and commercial use",
     }
 

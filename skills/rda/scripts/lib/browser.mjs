@@ -1,0 +1,201 @@
+// Shared headless-browser helpers for RDA's scripts (look, specimen, audit).
+// Node 22+ only: uses the built-in WebSocket and fetch, no npm packages.
+// Talks to Chrome, Chromium or Edge over the DevTools protocol.
+
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { inflateSync } from "node:zlib";
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A URL for a web address or a local file path. */
+export function toUrl(target) {
+  return /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(resolve(target)).href;
+}
+
+export function findChrome() {
+  const candidates = [process.env.CHROME_PATH, "chromium", "chromium-browser", "google-chrome",
+    "google-chrome-stable", "chrome", "msedge", "microsoft-edge",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"].filter(Boolean);
+  const dirs = (process.env.PATH || "").split(process.platform === "win32" ? ";" : ":");
+  for (const c of candidates) {
+    if (c.includes("/") || c.includes("\\")) { if (existsSync(c)) return c; continue; }
+    for (const d of dirs) { const p = join(d, c); if (existsSync(p)) return p; }
+  }
+  return null;
+}
+
+/**
+ * Start a headless browser with one tab. WebGL runs on the software renderer
+ * (SwiftShader), so 3D scenes render, slowly, on machines without a GPU.
+ */
+export async function launch() {
+  const bin = findChrome();
+  if (!bin) throw new Error("No Chrome, Chromium or Edge found. Set CHROME_PATH to the browser binary.");
+  const profile = mkdtempSync(join(tmpdir(), "rda-browser-"));
+  const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile,
+    "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--enable-unsafe-swiftshader",
+    "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore" });
+  const portFile = join(profile, "DevToolsActivePort");
+  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
+  if (!existsSync(portFile)) { proc.kill(); throw new Error("The browser did not start."); }
+  const port = readFileSync(portFile, "utf8").split("\n")[0];
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
+  const { webSocketDebuggerUrl } = await res.json();
+  const ws = new WebSocket(webSocketDebuggerUrl);
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error("Could not connect to the browser.")); });
+
+  let id = 0;
+  const pending = new Map(), listeners = new Set();
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { ok, fail } = pending.get(msg.id); pending.delete(msg.id);
+      msg.error ? fail(new Error(msg.error.message)) : ok(msg.result);
+    } else if (msg.method) listeners.forEach((l) => l(msg));
+  };
+  const send = (method, params = {}) => new Promise((ok, fail) => {
+    pending.set(++id, { ok, fail }); ws.send(JSON.stringify({ id, method, params }));
+  });
+  const on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+  const waitFor = (method, ms) => new Promise((ok) => {
+    const off = on((m) => { if (m.method === method) { clearTimeout(t); off(); ok(true); } });
+    const t = setTimeout(() => { off(); ok(false); }, ms);
+  });
+  const close = () => { try { ws.close(); } catch {} proc.kill(); setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500); };
+
+  await send("Page.enable");
+  await send("Runtime.enable");
+  return { send, on, waitFor, close };
+}
+
+/**
+ * A script that restores saved browser storage before the page runs, so pages behind a
+ * sign-in can be captured. The file is JSON: { origin, localStorage: {..}, sessionStorage: {..} }.
+ * It only applies on that origin.
+ */
+export function storageScript(file) {
+  if (!file) return "";
+  const s = JSON.parse(readFileSync(file, "utf8"));
+  return `(() => { const s = ${JSON.stringify(s)}; if (s.origin && location.origin !== s.origin) return;
+    for (const [k, v] of Object.entries(s.localStorage || {})) localStorage.setItem(k, v);
+    for (const [k, v] of Object.entries(s.sessionStorage || {})) sessionStorage.setItem(k, v); })();`;
+}
+
+/** Run a function inside the page and return its (JSON-able) result. */
+export async function evaluate(b, fn, ...args) {
+  const res = await b.send("Runtime.evaluate", {
+    expression: `(${fn.toString()})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true,
+  });
+  if (res.exceptionDetails) throw new Error("In-page script failed: " + (res.exceptionDetails.exception?.description || res.exceptionDetails.text));
+  return res.result.value;
+}
+
+/**
+ * Load a page at a viewport size and wait until it has settled: load event,
+ * web fonts ready, then `settle` ms for late layout and first frames.
+ * Options: reducedMotion (emulate prefers-reduced-motion), noWebGL (getContext
+ * returns null for WebGL, as on devices without it), beforeLoad (a script run
+ * before any page script), scale (device pixel ratio, default 1).
+ */
+export async function open(b, url, { width = 1440, height = 900, mobile = false, settle = 800, scale = 1,
+  reducedMotion = false, noWebGL = false, beforeLoad = "" } = {}) {
+  await b.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile });
+  await b.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: reducedMotion ? "reduce" : "no-preference" }],
+  });
+  const scripts = [];
+  if (noWebGL) scripts.push(`(() => { const g = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl|webgpu/i.test(t) ? null : g.call(this, t, ...a); };
+    try { Object.defineProperty(navigator, "gpu", { get: () => undefined }); } catch {} })();`);
+  if (beforeLoad) scripts.push(beforeLoad);
+  const added = [];
+  for (const source of scripts) added.push((await b.send("Page.addScriptToEvaluateOnNewDocument", { source })).identifier);
+  const loaded = b.waitFor("Page.loadEventFired", 30000);
+  const nav = await b.send("Page.navigate", { url });
+  if (nav.errorText) {
+    const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
+    throw new Error(`could not open ${url} (${nav.errorText})${local ? ". Is the dev server running?" : ""}`);
+  }
+  await loaded;
+  for (const identifier of added) await b.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  // Wait for web fonts, including faces still downloading on a slow connection (up to 15s).
+  await evaluate(b, () => Promise.race([
+    document.fonts.ready.then(() => Promise.all([...document.fonts].filter((f) => f.status === "loading").map((f) => f.loaded.catch(() => null)))),
+    new Promise((r) => setTimeout(r, 15000))]).then(() => true));
+  await sleep(settle);
+  await evaluate(b, () => Promise.race([Promise.all([...document.fonts].filter((f) => f.status === "loading").map((f) => f.loaded.catch(() => null))),
+    new Promise((r) => setTimeout(r, 8000))]).then(() => true));
+}
+
+/** Save a PNG of the page: the viewport, a clip, or the full page (capped in height). */
+export async function screenshot(b, { full = false, clip = null, maxHeight = 12000 } = {}) {
+  const params = { format: "png" };
+  if (clip) { params.clip = { ...clip, scale: 1 }; params.captureBeyondViewport = true; }
+  else if (full) {
+    const { cssContentSize, cssLayoutViewport } = await b.send("Page.getLayoutMetrics");
+    params.captureBeyondViewport = true;
+    params.clip = { x: 0, y: 0, width: cssLayoutViewport.clientWidth,
+      height: Math.min(Math.ceil(cssContentSize.height), maxHeight), scale: 1 };
+  }
+  const shot = await b.send("Page.captureScreenshot", params);
+  return Buffer.from(shot.data, "base64");
+}
+
+/** Decode an 8-bit, non-interlaced PNG (what Chrome produces) into RGBA pixels. */
+export function decodePng(buf) {
+  let pos = 8, width = 0, height = 0, type = 0;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), kind = buf.toString("ascii", pos + 4, pos + 8);
+    const data = buf.subarray(pos + 8, pos + 8 + len);
+    if (kind === "IHDR") { width = data.readUInt32BE(0); height = data.readUInt32BE(4); type = data[9]; }
+    else if (kind === "IDAT") idat.push(data);
+    else if (kind === "IEND") break;
+    pos += 12 + len;
+  }
+  const bpp = type === 6 ? 4 : type === 2 ? 3 : 0;
+  if (!bpp) throw new Error("Unsupported PNG colour type " + type);
+  const raw = inflateSync(Buffer.concat(idat)), stride = width * bpp;
+  const out = Buffer.alloc(width * height * 4), prev = Buffer.alloc(stride), cur = Buffer.alloc(stride);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)];
+    raw.copy(cur, 0, y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? cur[i - bpp] : 0, up = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+      let v = cur[i];
+      if (f === 1) v += a; else if (f === 2) v += up; else if (f === 3) v += (a + up) >> 1;
+      else if (f === 4) { const p = a + up - c, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? up : c; }
+      cur[i] = v & 255;
+    }
+    for (let x = 0; x < width; x++) {
+      const o = (y * width + x) * 4;
+      out[o] = cur[x * bpp]; out[o + 1] = cur[x * bpp + 1]; out[o + 2] = cur[x * bpp + 2]; out[o + 3] = bpp === 4 ? cur[x * bpp + 3] : 255;
+    }
+    cur.copy(prev);
+  }
+  return { width, height, data: out };
+}
+
+/** How much an image varies: share of pixels that differ clearly from the most common colour. */
+export function imageVariety(png) {
+  const { data } = decodePng(png), counts = new Map();
+  for (let i = 0; i < data.length; i += 16) { const k = (data[i] >> 4) << 8 | (data[i + 1] >> 4) << 4 | data[i + 2] >> 4; counts.set(k, (counts.get(k) || 0) + 1); }
+  const top = Math.max(...counts.values()), total = data.length / 16;
+  return { distinctColours: counts.size, variedShare: 1 - top / total };
+}
+
+/** Share of pixels that differ clearly between two same-sized PNGs. */
+export function imageDifference(a, b) {
+  const A = decodePng(a).data, B = decodePng(b).data;
+  if (A.length !== B.length) return 1;
+  let diff = 0;
+  for (let i = 0; i < A.length; i += 16) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 30) diff++;
+  return diff / (A.length / 16);
+}

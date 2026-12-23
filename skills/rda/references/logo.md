@@ -36,9 +36,15 @@ Rules for the SVG files:
 - For lettering, use real fonts while exploring, and convert text to outlined paths in the final files so the logo doesn't depend on an installed font. One way: download the font's `.ttf` (the Google Fonts and Fontshare CSS links list `.ttf` URLs when fetched by a script) and use the fontTools Python library (`fontTools.pens.svgPathPen.SVGPathPen`) to turn each glyph into an SVG path. fontTools is a package, so ask before installing it (checkpoint 1). If a scouted logo skill has its own outlining tool, use that instead.
 - Give each concept a short name and a one-line idea ("a bowl drawn as a smile; the business is about comfort food").
 
+Avoid the marks generators reach for first: a glossy orb or gradient ball, a gradient tile with a sparkle, a lightning bolt or rocket for anything fast, a globe or swoosh for anything global, a brain or circuit for anything AI, and initials in a plain circle. They're the logo version of slop (`references/anti-slop.md`). A good mark comes from something specific to this organisation: its name, its craft, its place, its story.
+
 ## 4. Test every concept
 
-Build one HTML test sheet that shows every concept in each of these conditions, then screenshot it (same `chromium --headless --screenshot` approach as in `directions.md`):
+Build one HTML test sheet that shows every concept in each of these conditions, then capture it:
+
+```bash
+node scripts/look.mjs .rda/logo/test-sheet.html --widths 1600 --out .rda/logo
+```
 
 | Test | How | Fails if |
 |---|---|---|
@@ -48,7 +54,7 @@ Build one HTML test sheet that shows every concept in each of these conditions, 
 | Colour | The intended colours, on white and on a dark background | Colours vibrate, clash or lose contrast on either background |
 | Large | Around 512px | Clumsy curves, uneven stroke weights or poor optical balance show up |
 
-Look at the 16px renders zoomed in: that's where most concepts fail. Note results per concept. Cut any concept that fails the one-colour or 16px test, unless it has a small-size variant that passes.
+Open the image and look at the 16px renders zoomed in: that's where most concepts fail. Note results per concept in `.rda/looks.md` (`references/looking.md`). Cut any concept that fails the one-colour or 16px test, unless it has a small-size variant that passes.
 
 ## 5. Shortlist 3
 
