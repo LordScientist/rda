@@ -164,7 +164,22 @@ export async function open(b, url, { width = 1440, height = 900, mobile = false,
     throw new Error(`could not open ${url} (${nav.errorText})${local ? ". Is the dev server running?" : ""}`);
   }
   await loaded;
-  for (const identifier of added) await b.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  // A page may move on just after loading (a sign-in check, a dev server's reload). That throws
+  // away whatever we were waiting for in it, so start again on the page it went to.
+  try {
+    for (let moves = 0; ; moves++) {
+      try { return await settled(b, settle); } catch (e) {
+        if (moves === 3 || !/navigated or closed|context was destroyed|Cannot find context|Promise was collected/i.test(e.message)) throw e;
+        await sleep(300);
+      }
+    }
+  } finally {
+    for (const identifier of added) await b.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  }
+}
+
+/** Check the page isn't a refusal, then wait for its fonts and for `settle` ms. */
+async function settled(b, settle) {
   const answer = await evaluate(b, () => ({ status: performance.getEntriesByType("navigation")[0]?.responseStatus || 0,
     title: document.title, text: document.body?.innerText || "", local: /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) }));
   const why = refusal(answer);
