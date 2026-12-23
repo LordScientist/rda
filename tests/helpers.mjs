@@ -9,10 +9,12 @@ import { decodePng } from "../skills/rda/scripts/lib/browser.mjs";
 
 const SCRIPTS = fileURLToPath(new URL("../skills/rda/scripts/", import.meta.url));
 
-/** Serve { "/path": "<html>" } on a free port; returns the origin. Closed when the test ends. */
+/** Serve { "/path": "<html>" } on a free port; returns the origin. Closed when the test ends.
+ *  A page can also be a function (res) => {} that writes its own answer. */
 export async function serve(t, pages) {
   const server = createServer((req, res) => {
     const html = pages[new URL(req.url, "http://x").pathname];
+    if (typeof html === "function") return html(res);
     res.writeHead(html ? 200 : 404, { "content-type": "text/html" });
     res.end(html || "not found");
   });
@@ -41,3 +43,6 @@ export function pixel(file, x, y) {
 
 export const page = (css, body = "") => `<!doctype html><title>Test page</title>
 <style>body{margin:0;min-height:100vh;font:20px sans-serif}h1{margin:120px 40px;font-size:90px}${css}</style><h1>Hello there</h1>${body}`;
+
+/** A tiny font drawn for these tests: every character is a box. */
+export const BOX_FONT = Buffer.from("AAEAAAAKAIAAAwAgT1MvMkEYQbYAAAEoAAAAYGNtYXAAXwG8AAABkAAAAPBnbHlmG9gb1gAAAogAAAA0aGVhZC+s8wQAAACsAAAANmhoZWEFFgFgAAAA5AAAACRobXR4AiYAMgAAAYgAAAAGbG9jYQAaAA0AAAKAAAAABm1heHAABAAGAAABCAAAACBuYW1l9DT84AAAArwAAABpcG9zdAADAAAAAAMoAAAAIAABAAAAAQAAlHv3Ml8PPPUAAwPoAAAAAOdRV7QAAAAA51FXtAAyAAABwgK8AAAAAwACAAAAAAAAAAEAAAMg/zgAAAH0ADIAMgHCAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAQAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwH0AZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAACEAfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAB9AAyADIAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQA3AAAAAQABAABAAAAfv//AAAAIf//AAAAAQAEAAAAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQAAAA0AGgAAAAEAMgAAAcICvAADAAAzESERMgGQArz9RAAAAQAyAAABwgK8AAMAADMRIREyAZACvP1EAAAAAAQANgABAAAAAAABAAoAAAABAAAAAAACAAcACgADAAEECQABABQAEQADAAEECQACAA4AJVRlc3QgQm94ZXNSZWd1bGFyAFQAZQBzAHQAIABCAG8AeABlAHMAUgBlAGcAdQBsAGEAcgAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "base64");

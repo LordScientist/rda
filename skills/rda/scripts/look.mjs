@@ -95,13 +95,19 @@ try {
   b = await launch();
   for (const target of targets) {
     const url = toUrl(target), base = uniqueSlug(target);
-    for (const w of widths) {
+    let left = widths.length * themes.length;
+    visits: for (const w of widths) {
       const h = w < 768 ? 844 : 900, byTheme = {};
       for (const theme of themes) {
         const name = `${base}-${w}${theme && "-" + theme}`;
         try {
           await open(b, url, { width: w, height: h, mobile: w < 768, settle: wait, theme, beforeLoad: storageScript(storage, theme) });
-        } catch (e) { skipped++; console.error(`SKIP  ${target} at ${w}px${theme && ` in ${theme}`}: ${e.message}`); continue; }
+        } catch (e) {
+          // A site that refuses or ignores one visit will do the same at every size: say so and leave it alone.
+          if (e.giveUp) { skipped += left; console.error(`${e.blocked ? "BLOCKED" : "SKIP"}  ${target}: ${e.message}`); break visits; }
+          skipped++; left--; console.error(`SKIP  ${target} at ${w}px${theme && ` in ${theme}`}: ${e.message}`); continue;
+        }
+        left--;
         if (w === widths[0] && theme === themes[0]) {
           const f = await evaluate(b, () => {
             const face = (sel) => { const e = document.querySelector(sel); if (!e) return null; const s = getComputedStyle(e); return `${s.fontFamily.split(",")[0].replace(/["']/g, "")} ${s.fontWeight}`; };
@@ -159,12 +165,12 @@ try {
 }
 const wanted = targets.length * widths.length * themes.length;
 if (!saved.length) {
-  console.error(`Nothing was captured: all ${wanted} capture(s) failed (see SKIP lines above). Check each URL or path is right and the server is running.`);
+  console.error(`Nothing was captured: all ${wanted} capture(s) failed (see the SKIP and BLOCKED lines above). Check each URL or path is right and the server is running.`);
   process.exit(2);
 }
 console.log("Saved:\n  " + saved.join("\n  "));
 if (sheets.length) console.log("\nContact sheets (start here, then open the full images for detail):\n  " + sheets.join("\n  "));
-if (skipped) console.log(`\n${skipped} of ${wanted} capture(s) failed (see SKIP lines above); the list is incomplete.`);
+if (skipped) console.log(`\n${skipped} of ${wanted} capture(s) failed (see the SKIP and BLOCKED lines above); the list is incomplete.`);
 if (manual.length) console.log(`\nNot captured, because a URL alone doesn't reach them. Open each one and capture it yourself:\n  ${manual.join("\n  ")}`);
 const notRestored = targets.filter((x) => !sameSite(savedOn, new URL(toUrl(x)).origin));
 if (notRestored.length) console.log(`\nStorage not restored: ${storage} was saved on ${savedOn}, not on:\n  ${notRestored.join("\n  ")}

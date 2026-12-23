@@ -654,7 +654,7 @@ try {
   if (gl) await check3dFallbacks(b, gl, errors);
   b.close();
 } catch (e) {
-  console.error("Audit failed: " + e.message);
+  console.error((e.blocked ? "BLOCKED: " : "Audit failed: ") + e.message);
   if (b) b.close();
   process.exit(2);
 }

@@ -18,6 +18,8 @@ Design is judged with the eyes. A model that calls a font "elegant" from its nam
 | Every screen of an app | `node scripts/look.mjs --screens .rda/screens.md --base <url> --theme light,dark --sheet --parts 0 --out .rda/after` | `contact-sheet-*.png` first, then the full images |
 | Logos | the test sheet (`references/logo.md`) | the rendered sheet |
 
+When a script prints `BLOCKED`, the site refuses automated visits. Never try to get around the check: open the site in a browser tool the user can see, or ask them for a screenshot.
+
 Open each image with your image-reading tool. If a browser tool is available (Playwright, Chrome DevTools or a built-in browser), use it as well to see states a still image can't show: hover, focus, open menus, the scene moving as you scroll.
 
 ## The looks log
