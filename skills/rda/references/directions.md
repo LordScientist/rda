@@ -40,16 +40,16 @@ Each board is a single image, roughly 1600x1000px, containing:
 Write each board as a self-contained HTML file in `.rda/directions/` (`a.html`, `b.html`, `c.html`) that loads its fonts from the libraries' CSS links. Then render and check it in one step with the audit script:
 
 ```bash
-node scripts/audit_page.mjs .rda/directions/a.html --fonts "Zodiak,Switzer" --out .rda/directions/a
+node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Zodiak,Switzer" --out .rda/directions/a
 ```
 
-This saves the board image as `.rda/directions/a/desktop.png` (and a mobile view), and confirms two things you'd otherwise have to judge by eye:
+`--board` renders the board once at 1600x1000 and saves it as `.rda/directions/a/board.png`. It skips the checks that only make sense for a real page (overflow, line length, type scale, headings, tap targets) and confirms what you'd otherwise have to judge by eye:
 
 - **fonts**: the named fonts really loaded, so the image doesn't show a fallback. A FAIL here means a wrong font name or URL.
 - **contrast**: every piece of text on the board, including the hero mock-up, meets WCAG AA. A FAIL means the palette needs adjusting before the user sees it. Label each swatch in whichever of ink or white passes on it.
 - **slop**: the hero mock-up carries no generic tells (`references/anti-slop.md`). Fix any before showing; a direction that fails here is a default, not a direction.
 
-Ignore WARNs about headings and the type scale on boards; a board isn't a page. Then open the board image and look at it (`references/looking.md`).
+Then open the board image and look at it (`references/looking.md`).
 
 Without Node, render with the browser directly and check the fonts by eye:
 

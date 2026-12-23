@@ -4,7 +4,7 @@
 //
 // Usage:
 //   node audit_page.mjs http://localhost:3000 --design DESIGN.md --out .rda/audit
-//   node audit_page.mjs .rda/directions/a.html --fonts "Zodiak,Switzer" --out .rda/directions/a
+//   node audit_page.mjs .rda/directions/a.html --board --fonts "Zodiak,Switzer" --out .rda/directions/a
 //   node audit_page.mjs ./index.html --json
 //
 // Options:
@@ -12,7 +12,10 @@
 //                   line "rda-allow: glass, heavy-headings" accepts those slop tells
 //   --fonts "A,B"   fonts that must load (instead of, or as well as, DESIGN.md's)
 //   --allow "a,b"   slop tells the user has accepted for this project
+//   --storage FILE  restore saved localStorage/sessionStorage first (pages behind a sign-in)
 //   --out DIR       where to save screenshots (default .rda/audit)
+//   --board         a direction board, not a page: one 1600x1000 render saved as
+//                   board.png, checking only fonts, contrast, palette, slop and icons
 //   --json          print JSON instead of text
 //
 // Checks, at desktop (1440x900) and mobile (390x844):
@@ -39,14 +42,17 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { imageDifference, imageVariety, launch, open, screenshot, sleep, toUrl } from "./lib/browser.mjs";
+import { imageDifference, imageVariety, launch, open, screenshot, sleep, storageScript, toUrl } from "./lib/browser.mjs";
+
 
 // ------------------------------------------------------------------ arguments
 
 const args = process.argv.slice(2);
-const VALUED = ["--design", "--out", "--fonts", "--allow"];
+const VALUED = ["--design", "--out", "--fonts", "--allow", "--storage"];
+const BOARD = args.includes("--board");
 const opt = (name) => { const i = args.indexOf(name); return i === -1 ? null : args[i + 1]; };
 const target = args.find((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]));
+const RESTORE = storageScript(opt("--storage", ""));
 if (!target) {
   console.error('Usage: node audit_page.mjs <url-or-file> [--design DESIGN.md] [--fonts "A,B"] [--allow "tell,tell"] [--out DIR] [--json]');
   process.exit(2);
@@ -162,9 +168,18 @@ function pageChecks(H, isMobile) {
   const unknownBg = textEls.filter((el) => background(el) === null).length;
 
   const vw = document.documentElement.clientWidth;
+  // Content past the right edge counts unless an ancestor clips it (overflow hidden or clip),
+  // as with a background image scaled up inside a fixed, clipped frame.
+  const clipped = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (/hidden|clip/.test(s.overflowX) && p.getBoundingClientRect().right <= vw + 1) return true;
+    }
+    return false;
+  };
   const overflow = [...document.body.querySelectorAll("*")].filter((el) => {
     const r = el.getBoundingClientRect();
-    return visible(el) && r.right > vw + 1 && getComputedStyle(el).position !== "fixed";
+    return visible(el) && r.right > vw + 1 && getComputedStyle(el).position !== "fixed" && !clipped(el);
   }).slice(0, 10).map((el) => ({ where: where(el), right: Math.round(el.getBoundingClientRect().right), viewport: vw }));
   const pageWider = document.documentElement.scrollWidth > vw + 1;
 
@@ -191,6 +206,7 @@ function pageChecks(H, isMobile) {
     for (const el of document.querySelectorAll("a[href], button, input, select, textarea, [role=button]")) {
       if (!visible(el)) continue;
       const r = el.getBoundingClientRect();
+      if (r.width <= 1 && r.height <= 1) continue; // visually hidden (a skip link until focused)
       if (getComputedStyle(el).display === "inline" && el.closest("p, li")) continue; // links inside a sentence are exempt
       if (r.width < 44 || r.height < 44) targets.push({ where: where(el), text: snippet(el) || el.getAttribute("aria-label") || "", w: Math.round(r.width), h: Math.round(r.height) });
     }
@@ -361,6 +377,26 @@ function slopChecks(H, expectedFonts) {
   }
   if (buckets.size >= 5) tells["rainbow-palette"] = [{ where: `${buckets.size} different saturated hues in use` }];
 
+  // The stock "warm" palette: cream page, high-contrast serif display, terracotta accent.
+  const pageBg = H.parse(st(document.body).backgroundColor)?.a ? H.parse(st(document.body).backgroundColor) : H.parse(st(document.documentElement).backgroundColor);
+  const cream = pageBg && (() => { const x = hsl(pageBg); return x.l >= 0.88 && x.l <= 0.97 && x.s >= 0.15 && x.h >= 30 && x.h <= 55; })();
+  const clay = all.some((el) => { const s = st(el); return [H.parse(s.color), H.parse(s.backgroundColor)].some((c) => {
+    if (!c || !c.a) return false; const x = hsl(c); return x.h >= 8 && x.h <= 24 && x.s >= 0.45 && x.l >= 0.5 && x.l <= 0.68; }); });
+  const serifHead = [...document.querySelectorAll("h1,h2")].some((h) => visible(h) && /serif/i.test(st(h).fontFamily) && !/sans/i.test(st(h).fontFamily.split(",").pop()));
+  if (cream && clay && serifHead) tells["stock-warm-palette"] = [{ where: `cream page ${H.hex(pageBg)} with a terracotta accent and a serif display` }];
+
+  // Arrows tacked onto links and buttons ("Learn more →")
+  const arrows = [...document.querySelectorAll("a, button")].filter((el) => visible(el) && /(→|->|⟶|↗)\s*$/.test((el.innerText || "").trim()));
+  if (arrows.length >= 3) tells["arrow-ctas"] = arrows.slice(0, 6).map((el) => ({ where: where(el), text: snippet(el) }));
+
+  // Small monospace labels standing in for design
+  const mono = textEls.filter((el) => { const s = st(el); return parseFloat(s.fontSize) <= 14 && /mono|courier|consolas|menlo|code/i.test(s.fontFamily.split(",")[0]) && (el.innerText || "").trim().length <= 40; });
+  if (mono.length >= 4) tells["mono-labels"] = mono.slice(0, 6).map((el) => ({ where: where(el), text: snippet(el) }));
+
+  // Meta strings joined with middle dots ("Design · Research · 2026")
+  const dots = textEls.filter((el) => (((el.innerText || "").match(/\s·\s/g) || []).length >= 1) && (el.innerText || "").trim().length <= 80);
+  if (dots.length >= 3) tells["dot-meta"] = dots.slice(0, 6).map((el) => ({ where: where(el), text: snippet(el) }));
+
   for (const k of Object.keys(tells)) tells[k] = tells[k].slice(0, 6);
   return tells;
 }
@@ -391,9 +427,16 @@ function iconChecks(H) {
     let stroke = null, filled = false;
     if (kind === "svg") {
       const vb = el.viewBox?.baseVal, scale = vb && vb.width ? r.width / vb.width : 1;
-      const parts = [el, ...el.querySelectorAll("path, circle, rect, line, polyline, polygon, ellipse")];
-      const stroked = parts.find((p) => { const s = getComputedStyle(p); return s.stroke && s.stroke !== "none" && parseFloat(s.strokeWidth) > 0; });
-      if (stroked) stroke = +(parseFloat(getComputedStyle(stroked).strokeWidth) * scale).toFixed(2);
+      // measure a drawn shape, not the <svg> (it only passes stroke settings down); a shape with
+      // vector-effect: non-scaling-stroke draws its stroke at the same width whatever the icon's size
+      const shapes = [...el.querySelectorAll("path, circle, rect, line, polyline, polygon, ellipse")];
+      const parts = [el, ...shapes];
+      const isStroked = (p) => { const s = getComputedStyle(p); return s.stroke && s.stroke !== "none" && parseFloat(s.strokeWidth) > 0; };
+      const stroked = shapes.find(isStroked) || (shapes.length ? null : (isStroked(el) ? el : null));
+      if (stroked) {
+        const fixed = getComputedStyle(stroked).vectorEffect === "non-scaling-stroke" || stroked.getAttribute("vector-effect") === "non-scaling-stroke";
+        stroke = +(parseFloat(getComputedStyle(stroked).strokeWidth) * (fixed ? 1 : scale)).toFixed(2);
+      }
       filled = !stroked && parts.some((p) => { const f = getComputedStyle(p).fill; return f && f !== "none"; });
     }
     const host = el.parentElement;
@@ -460,18 +503,8 @@ function near(a, b) {
 const findings = [];
 const add = (viewport, check, level, summary, items = []) => findings.push({ viewport, check, level, summary, items: items.slice(0, 8) });
 
-function judgePage(name, r, isMobile) {
-  const usedFams = Object.entries(r.used).sort((a, b) => b[1] - a[1]).map(([f]) => f);
-  const notLoaded = usedFams.filter((f) => !r.loaded.includes(f) && !/^(-apple-system|system-ui|ui-|serif|sans-serif|monospace|cursive|fantasy|emoji|math)/i.test(f));
-  const missingExpected = [...new Set(expectedFonts)].filter((f) => !r.loaded.some((l) => l.toLowerCase() === f.toLowerCase()));
-  if (missingExpected.length) add(name, "fonts", "FAIL", `expected fonts not loaded: ${missingExpected.join(", ")} (loaded: ${r.loaded.join(", ") || "none"})`);
-  else if (notLoaded.length) add(name, "fonts", "WARN", `text set in fonts that were not loaded as web fonts (may fall back): ${notLoaded.join(", ")}`);
-  else add(name, "fonts", "PASS", `loaded: ${r.loaded.join(", ") || "none"}; most text in ${usedFams.slice(0, 2).join(", ")}`);
-
-  if (r.contrast.length) add(name, "contrast", "FAIL", `${r.contrast.length} text element(s) below WCAG AA`, r.contrast);
-  else add(name, "contrast", "PASS", `all ${r.textCount} text elements meet WCAG AA`);
-  if (r.unknownBg) add(name, "contrast", "WARN", `${r.unknownBg} text element(s) sit on images, gradients or 3D; check them in the screenshot`);
-
+// Layout checks that only make sense for a real page, not for a direction board.
+function pageLayoutChecks(name, r, isMobile) {
   if (r.pageWider || r.overflow.length) add(name, "overflow", "FAIL", `content wider than the ${name} screen`, r.overflow);
   else add(name, "overflow", "PASS", "nothing wider than the screen");
 
@@ -493,6 +526,21 @@ function judgePage(name, r, isMobile) {
   if (skips.length) add(name, "headings", "WARN", `heading levels skip (e.g. h2 to h4): ${levels.join(" ")}`);
   if (h1s === 1 && !skips.length) add(name, "headings", "PASS", `order: ${levels.join(" ") || "none"}`);
 
+}
+
+function judgePage(name, r, isMobile) {
+  const usedFams = Object.entries(r.used).sort((a, b) => b[1] - a[1]).map(([f]) => f);
+  const notLoaded = usedFams.filter((f) => !r.loaded.includes(f) && !/^(-apple-system|system-ui|ui-|serif|sans-serif|monospace|cursive|fantasy|emoji|math)/i.test(f));
+  const missingExpected = [...new Set(expectedFonts)].filter((f) => !r.loaded.some((l) => l.toLowerCase() === f.toLowerCase()));
+  if (missingExpected.length) add(name, "fonts", "FAIL", `expected fonts not loaded: ${missingExpected.join(", ")} (loaded: ${r.loaded.join(", ") || "none"})`);
+  else if (notLoaded.length) add(name, "fonts", "WARN", `text set in fonts that were not loaded as web fonts (may fall back): ${notLoaded.join(", ")}`);
+  else add(name, "fonts", "PASS", `loaded: ${r.loaded.join(", ") || "none"}; most text in ${usedFams.slice(0, 2).join(", ")}`);
+
+  if (r.contrast.length) add(name, "contrast", "FAIL", `${r.contrast.length} text element(s) below WCAG AA`, r.contrast);
+  else add(name, "contrast", "PASS", `all ${r.textCount} text elements meet WCAG AA`);
+  if (r.unknownBg) add(name, "contrast", "WARN", `${r.unknownBg} text element(s) sit on images, gradients or 3D; check them in the screenshot`);
+
+  if (!BOARD) pageLayoutChecks(name, r, isMobile);
   if (palette.length) {
     const ok = [...palette, "#ffffff", "#000000"];
     const off = (colors) => Object.entries(colors).filter(([c]) => !ok.some((p) => near(c, p))).map(([c, n]) => ({ color: c, uses: n }));
@@ -521,6 +569,9 @@ const SLOP_LABELS = {
   "template-sections": "the stock landing-page section sequence", "badge-above-headline": "pill badge above the headline",
   "identical-cards": "identical icon-title-text cards", "icon-tiles": "every icon in its own tinted tile",
   "default-font": "one default font for everything", "rainbow-palette": "many saturated hues at once",
+  "stock-warm-palette": "cream page, serif display and terracotta accent (the stock 'warm' look)",
+  "arrow-ctas": "arrows tacked onto links and buttons", "mono-labels": "small monospace labels",
+  "dot-meta": "meta strings joined with middle dots",
 };
 
 function judgeSlop(tells) {
@@ -567,14 +618,15 @@ try {
   });
 
   let gl = null;
-  for (const [name, w, h, mobile] of [["desktop", 1440, 900, false], ["mobile", 390, 844, true]]) {
+  const views = BOARD ? [["board", 1600, 1000, false]] : [["desktop", 1440, 900, false], ["mobile", 390, 844, true]];
+  for (const [name, w, h, mobile] of views) {
     errors.length = 0;
-    if (name === "desktop") net.clear();
-    await open(b, url, { width: w, height: h, mobile, settle: 1000, beforeLoad: GL_PROBE });
+    if (name !== "mobile") net.clear();
+    await open(b, url, { width: w, height: h, mobile, settle: 1000, beforeLoad: RESTORE + GL_PROBE });
     const r = await inPage(b, pageChecks, mobile);
     judgePage(name, r, mobile);
     if (errors.length) add(name, "errors", "WARN", `${errors.length} JavaScript error(s) while loading`, [...new Set(errors)].map((e) => ({ error: e })));
-    if (name === "desktop") {
+    if (name !== "mobile") {
       judgeSlop(await inPage(b, slopChecks, expectedFonts));
       judgeIcons(await inPage(b, iconChecks));
       if (await js(b, "window.__rda3d ? window.__rda3d.contexts : 0")) gl = await measure3d(b, net);
@@ -587,7 +639,7 @@ try {
   }
 
   // Reduced motion: does motion stop for people who ask for less of it?
-  await open(b, url, { width: 1440, height: 900, reducedMotion: true, settle: 1000, beforeLoad: GL_PROBE });
+  await open(b, url, { width: 1440, height: 900, reducedMotion: true, settle: 1000, beforeLoad: RESTORE + GL_PROBE });
   const still = (await inPage(b, pageChecks, false)).infinite;
   let canvasMoves = null;
   if (gl?.clip) {
@@ -673,7 +725,7 @@ async function measure3d(b, net) {
 
 async function check3dFallbacks(b, gl, errors) {
   // Pixel ratio on a typical phone (3x): uncapped canvases render 9x the pixels.
-  await open(b, url, { width: 390, height: 844, mobile: true, scale: 3, settle: 1200, beforeLoad: GL_PROBE });
+  await open(b, url, { width: 390, height: 844, mobile: true, scale: 3, settle: 1200, beforeLoad: RESTORE + GL_PROBE });
   const dpr = await js(b, `(() => { const c = [...document.querySelectorAll("canvas[data-rda-gl]")].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
     return c && c.clientWidth ? +(c.width / c.clientWidth).toFixed(2) : null; })()`);
   if (dpr && dpr > 2.05) add("mobile", "3d", "WARN", `the canvas renders at ${dpr}x pixel density on a 3x phone; cap it at 2 (dpr={[1, 2]} in React Three Fiber, or renderer.setPixelRatio(Math.min(devicePixelRatio, 2)))`);
@@ -681,7 +733,7 @@ async function check3dFallbacks(b, gl, errors) {
 
   // Without WebGL (old devices, blocked GPUs, some privacy settings): does the page still work?
   errors.length = 0;
-  await open(b, url, { width: 1440, height: 900, noWebGL: true, settle: 1200 });
+  await open(b, url, { width: 1440, height: 900, noWebGL: true, settle: 1200, beforeLoad: RESTORE });
   const page = await js(b, `(() => { const h1 = document.querySelector("h1"); const v = h1 && h1.getBoundingClientRect().height > 0 && getComputedStyle(h1).visibility !== "hidden";
     return { h1: !!v, text: document.body.innerText.trim().length }; })()`);
   const view = imageVariety(await screenshot(b));

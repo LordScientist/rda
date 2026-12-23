@@ -41,6 +41,10 @@ The opposite failure is real too: white background, thin grey borders, one defau
 | `default-font` | One default sans (Inter, Roboto, Poppins...) for everything, unchosen | A pairing chosen for the brief (`references/typography.md`) |
 | `rainbow-palette` | Five or more saturated hues at once | Neutrals plus one accent, used where it means something |
 | `transition-all` | `transition: all` on many elements | Transition only the properties that change |
+| `stock-warm-palette` | A cream page, a serif display and a terracotta accent together: the default "warm, crafted" look | A palette from the brief's own world |
+| `arrow-ctas` | Arrows tacked onto three or more links and buttons ("Learn more →") | Button text that says what happens; no ornament |
+| `mono-labels` | Four or more small monospace labels | Monospace only where the content is code or tabular data |
+| `dot-meta` | Three or more meta strings joined with middle dots ("Studio · Est. 2026") | Plain sentences, or separate lines that carry real information |
 
 The audit also catches the same failures from other angles: off-palette colours, too many font sizes, animation that ignores reduced motion, and icons that don't belong together.
 
@@ -53,6 +57,7 @@ Open the screenshots and check these by eye (or, without vision, ask the user to
 - **Imagery.** Stock-feeling photos, glossy 3D shapes, robots and glowing brains for anything "AI", or generated images with mangled hands and text. Real product, real material, real people, or nothing.
 - **Equal weight.** If everything is the same size and emphasis, nothing leads.
 - **Copy.** Read the headline aloud. Could it sit on a competitor's page unchanged?
+- **Other defaults.** A near-black page with one acid-green or vermilion accent; a broadsheet layout of hairline rules and dense columns for a brief that isn't editorial; numbered markers (01, 02, 03) on content that isn't a sequence; one word of a headline picked out in italic or colour.
 - **3D.** The tells in `references/3d.md`: iridescent blobs, particle nebulae, random floating shapes, auto-rotation for its own sake.
 
 ## 4. The user decides

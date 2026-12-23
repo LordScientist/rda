@@ -23,7 +23,7 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 ## Pick the right weight
 
 - **Full pipeline**: a new website or page, a 3D site, a redesign, a new logo or identity. Run every stage.
-- **Light pass**: restyling one section, choosing fonts, "make this look better". If the project already has a direction (`DESIGN.md`, brand files, an established style), skip stages 2-4 and present 2-3 options for the part being changed. Still look, and still run the audit.
+- **Light pass**: restyling one section, choosing fonts, "make this look better", polishing an app that already has a look. If the project already has a direction (`DESIGN.md`, brand files, an established style), skip stages 2-4 and present 2-3 options for the part being changed. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit.
 - **No pipeline**: a precise instruction ("make the button #1A73E8"). Just do it.
 
 If the user says to skip ahead ("just build it", "surprise me"), say in one line which stages you're skipping, choose for them, and still run stage 9.
@@ -64,7 +64,7 @@ Find the best skills in the ecosystem *today* for this exact brief. Never rely o
 python3 scripts/scout.py --brief "<the user's request, in their words>" --save .rda/scout.json
 ```
 
-The scout runs dozens of searches, reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
+The scout runs dozens of searches, reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it. Add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
 
 For each recommended skill, open its page and SKILL.md and confirm it fits; drop any that don't. Offer find-skills if it isn't installed. Ask once for all installs (checkpoint 1). Method, fallbacks and the conflict order: `references/companions.md`.
 **Done when** `.rda/scout.json` exists and the user has answered the install question (or nothing was worth installing).
@@ -102,7 +102,7 @@ Use the exact names and weights reported. Choose from the specimen images, not t
 Make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). If there's a taste profile, build one direction from it and make at least one step outside it. Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
 
 ```bash
-node scripts/audit_page.mjs .rda/directions/a.html --fonts "Display Font,Body Font" --out .rda/directions/a
+node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
 ```
 
 Fix any fonts, contrast or slop FAIL. Open each board image and look: "Would I have made this for any similar brief?" Change whatever is generic.
