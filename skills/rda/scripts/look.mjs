@@ -4,6 +4,8 @@
 //   node look.mjs https://example.com ./index.html --out .rda/refs
 //   node look.mjs http://localhost:3000 --frames 6 --out .rda/look
 //
+//   node look.mjs --screens .rda/screens.md --base http://localhost:3000 --theme light,dark --sheet --parts 0
+//
 // For each target and width it saves a full-page image, plus the page cut into
 // screen-sized parts: a tall full-page image shrinks to illegibility when viewed,
 // so judge details from the parts and use the full page for overall rhythm. With --frames N it
@@ -22,6 +24,9 @@
 //   --theme light,dark capture in each colour scheme (emulates the system setting). For an app that
 //                      saves its own theme, put that setting in the --storage file:
 //                      { ..., themes: { dark: { localStorage: {...} }, light: { localStorage: {...} } } }
+//   --screens FILE     capture every screen listed in FILE, one per line starting with its route
+//                      (- [ ] /courses Course list); lines without a route are listed as not captured
+//   --base URL         the site those routes belong to
 //   --sheet            also save contact-sheet-N.png: every capture side by side, one row per screen,
 //                      showing the first screen and a half of each page
 //   --storage FILE     restore saved localStorage/sessionStorage first, to see screens behind a sign-in
@@ -31,20 +36,30 @@
 //
 // Exit codes: 0 done, 1 a page looked blank, some captures failed, or a theme or sign-in wasn't applied, 2 usage or browser error, or nothing captured.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { evaluate, imageDifference, imageVariety, launch, open, sameSite, screenshot, sleep, storageOrigin, storageScript, toUrl } from "./lib/browser.mjs";
+import { readScreens } from "./lib/screens.mjs";
 import { contactSheets } from "./lib/sheet.mjs";
 
 const args = process.argv.slice(2);
-const VALUED = ["--out", "--widths", "--frames", "--wait", "--parts", "--storage", "--theme"];
+const VALUED = ["--out", "--widths", "--frames", "--wait", "--parts", "--storage", "--theme", "--screens", "--base"];
 const opt = (n, d) => { const i = args.indexOf(n); return i === -1 ? d : args[i + 1]; };
 // A list of URLs that arrived as one argument (zsh doesn't split "$URLS"; quoted lists don't either)
 // is split here. A local path with spaces stays whole, because its pieces aren't all URLs.
 const splitList = (a) => { const p = a.trim().split(/\s+/); return p.length > 1 && p.every((x) => /^[a-z]+:\/\//i.test(x)) ? p : [a]; };
 const targets = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1])).flatMap(splitList);
+let manual = [];
+if (opt("--screens", "")) {
+  const list = readScreens(readFileSync(opt("--screens"), "utf8")), base = opt("--base", "").replace(/\/$/, "");
+  const fail = (why) => { console.error(`${opt("--screens")}: ${why}`); process.exit(2); };
+  if (!list.routes.length) fail("no routes found. Start each screen's line with its route, like: - [ ] /courses Course list");
+  if (!base && list.routes.some((r) => r.startsWith("/"))) fail("its routes need a site: add --base http://localhost:3000");
+  targets.push(...list.routes.map((r) => (r.startsWith("/") ? base + r : r)));
+  manual = list.manual;
+}
 if (!targets.length) {
-  console.error("Usage: node look.mjs <url-or-file> [more ...] [--out DIR] [--widths 1440,390] [--theme light,dark] [--sheet] [--frames N] [--wait MS]");
+  console.error("Usage: node look.mjs <url-or-file> [more ...] [--screens FILE --base URL] [--out DIR] [--widths 1440,390] [--theme light,dark] [--sheet] [--frames N] [--wait MS]");
   process.exit(2);
 }
 const outDir = opt("--out", ".rda/look");
@@ -65,6 +80,10 @@ const slug = (u) => {
   return s.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 60).replace(/^-+|-+$/g, "") || "page";
 };
 
+// Two targets can share a name (/goals?tab=open and ?tab=done): number the later ones, never overwrite.
+const taken = new Set();
+const uniqueSlug = (u) => { const s = slug(u); let name = s; for (let i = 2; taken.has(name); i++) name = `${s}-${i}`; taken.add(name); return name; };
+
 // How a target is named on the contact sheet: just the path for a local app.
 const shown = (u) => u.replace(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(?=\/)/i, "").replace(/^https?:\/\/(www\.)?/i, "");
 
@@ -75,7 +94,7 @@ let sheets = [];
 try {
   b = await launch();
   for (const target of targets) {
-    const url = toUrl(target), base = slug(target);
+    const url = toUrl(target), base = uniqueSlug(target);
     for (const w of widths) {
       const h = w < 768 ? 844 : 900, byTheme = {};
       for (const theme of themes) {
@@ -146,6 +165,7 @@ if (!saved.length) {
 console.log("Saved:\n  " + saved.join("\n  "));
 if (sheets.length) console.log("\nContact sheets (start here, then open the full images for detail):\n  " + sheets.join("\n  "));
 if (skipped) console.log(`\n${skipped} of ${wanted} capture(s) failed (see SKIP lines above); the list is incomplete.`);
+if (manual.length) console.log(`\nNot captured, because a URL alone doesn't reach them. Open each one and capture it yourself:\n  ${manual.join("\n  ")}`);
 const notRestored = targets.filter((x) => !sameSite(savedOn, new URL(toUrl(x)).origin));
 if (notRestored.length) console.log(`\nStorage not restored: ${storage} was saved on ${savedOn}, not on:\n  ${notRestored.join("\n  ")}
 These pages were captured signed out.`);
