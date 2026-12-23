@@ -48,14 +48,15 @@ There are two layers. The audit script measures everything that can be measured,
 
    | Check | FAIL or WARN when |
    |---|---|
-   | fonts | a DESIGN.md font didn't load (FAIL), or text uses a font that wasn't loaded as a web font (WARN) |
-   | contrast | text is below WCAG AA: 4.5:1, or 3:1 for large text (FAIL); text over images or gradients can't be measured (WARN) |
+   | content | the page shows no text, even on a second try (FAIL); nothing else is checked then |
+   | fonts | a DESIGN.md font didn't load, after two tries (FAIL), or text uses a font that wasn't loaded as a web font (WARN) |
+   | contrast | text is below WCAG AA: 4.5:1, or 3:1 for large text (FAIL); measured against the pixels really behind the letters. Text over photos, gradients or 3D is listed to check by eye (WARN) |
    | overflow | anything is wider than the screen (FAIL) |
    | measure | body text runs over 85 characters per line, or under 35 on desktop (WARN) |
    | scale | more than 9 font sizes, or a heading smaller than a lower-level one (WARN) |
    | headings | not exactly one h1, or levels skip (WARN) |
    | palette | text or background colours that aren't in DESIGN.md; pure white and black are allowed (WARN) |
-   | targets | on mobile, tap targets under 24px (FAIL) or under 44px (WARN); links inside sentences are exempt |
+   | targets | on mobile with touch on, tap targets under 24px (FAIL) or under 44px (WARN); links inside sentences are exempt |
    | images | missing alt text or width/height (WARN) |
    | small text | text under 12px (WARN) |
    | errors | JavaScript errors while loading (WARN) |

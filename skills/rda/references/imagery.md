@@ -41,6 +41,6 @@ Export WebP around 1600px wide for full-width bands (800px for framed images), a
 
 ## 5. Check it
 
-- **Contrast over images can't be measured by the audit**: it compares text with the nearest solid background, so a title on a positioned photo band may show a false FAIL or none at all. Check those pairs by eye on the capture, and keep text over the darkest, quietest part of the image. Crush the shadows in the treatment if needed.
+- **The audit can't judge contrast over a photo.** It lists each text that sits on one, as a WARN to check by eye. Open the capture, look at every one it names, and keep text over the darkest, quietest part of the image. Crush the shadows in the treatment if needed.
 - **Boards rendered from `file://`**: Chrome won't load CSS mask images there (masks are fetched with CORS). Embed them as data URIs in the board; in the real app they load normally.
 - **Look at every page that has an image**, in each theme and at phone width. The phone crop is where a subject gets cut off or a title lands on a bright patch.
