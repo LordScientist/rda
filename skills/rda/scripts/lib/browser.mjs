@@ -76,14 +76,35 @@ export async function launch() {
 }
 
 /**
+ * Whether storage saved on one origin may be restored on another: the same origin, or both on
+ * this machine, so a sign-in saved on localhost:5173 still works when the dev server moves to 5174.
+ */
+export function sameSite(savedOrigin, origin) {
+  if (!savedOrigin || savedOrigin === origin) return true;
+  const local = (o) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(o);
+  return local(savedOrigin) && local(origin);
+}
+
+/** The origin a storage file was saved on, or "" when it names none. */
+export const storageOrigin = (file) => (file && JSON.parse(readFileSync(file, "utf8")).origin) || "";
+
+/**
  * A script that restores saved browser storage before the page runs, so pages behind a
  * sign-in can be captured. The file is JSON: { origin, localStorage: {..}, sessionStorage: {..} }.
- * It only applies on that origin.
+ * It only applies on that origin, or on any localhost port if it was saved on localhost. An app that saves its own theme setting can add
+ * { themes: { dark: { localStorage: {..} }, light: {..} } }: those values go on top for that theme.
  */
-export function storageScript(file) {
+export function storageScript(file, theme = "") {
   if (!file) return "";
-  const s = JSON.parse(readFileSync(file, "utf8"));
-  return `(() => { const s = ${JSON.stringify(s)}; if (s.origin && location.origin !== s.origin) return;
+  const saved = JSON.parse(readFileSync(file, "utf8")), extra = saved.themes?.[theme] || {};
+  const s = { origin: saved.origin, localStorage: { ...saved.localStorage, ...extra.localStorage },
+    sessionStorage: { ...saved.sessionStorage, ...extra.sessionStorage } };
+  // Captures share one browser, so clear what another theme's capture may have set.
+  const stale = (kind) => Object.values(saved.themes || {}).flatMap((t) => Object.keys(t[kind] || {})).filter((k) => !(k in s[kind]));
+  const drop = { localStorage: stale("localStorage"), sessionStorage: stale("sessionStorage") };
+  return `(() => { const s = ${JSON.stringify(s)}, drop = ${JSON.stringify(drop)};
+    if (!(${sameSite.toString()})(s.origin, location.origin)) return;
+    drop.localStorage.forEach((k) => localStorage.removeItem(k)); drop.sessionStorage.forEach((k) => sessionStorage.removeItem(k));
     for (const [k, v] of Object.entries(s.localStorage || {})) localStorage.setItem(k, v);
     for (const [k, v] of Object.entries(s.sessionStorage || {})) sessionStorage.setItem(k, v); })();`;
 }
@@ -98,17 +119,35 @@ export async function evaluate(b, fn, ...args) {
 }
 
 /**
+ * Why a page looks like a refusal or a human check rather than the page itself, or "" if it doesn't.
+ * Bot checks answer with a near-empty page: usually HTTP 403, 429 or 503, sometimes 200 with a
+ * telltale title. On this machine the status alone doesn't count: an app may design its own 403 page.
+ */
+export function refusal({ status, title, text, local }) {
+  if (text.trim().length > 1500) return "";
+  const challenge = /^\s*(just a moment|attention required|access denied|checking your browser|security check|robot check|pardon our interruption|are you (a )?(human|robot)|verify(ing)? (that )?you are (a )?human)/i.test(title);
+  if (!challenge && (local || ![403, 429, 503].includes(status))) return "";
+  return [`HTTP ${status}`, title.trim() && `"${title.trim().slice(0, 60)}"`].filter(Boolean).join(", ");
+}
+
+/**
  * Load a page at a viewport size and wait until it has settled: load event,
  * web fonts ready, then `settle` ms for late layout and first frames.
- * Options: reducedMotion (emulate prefers-reduced-motion), noWebGL (getContext
+ * Options: theme ("light" or "dark", emulates prefers-color-scheme),
+ * reducedMotion (emulate prefers-reduced-motion), noWebGL (getContext
  * returns null for WebGL, as on devices without it), beforeLoad (a script run
- * before any page script), scale (device pixel ratio, default 1).
+ * before any page script), scale (device pixel ratio, default 1). `mobile` also turns touch on,
+ * so (pointer: coarse) styles apply. `patience` is how long to wait
+ * for the site to answer. Throws with `blocked: true` when the site refuses, and with
+ * `giveUp: true` whenever trying again at another size is pointless.
  */
 export async function open(b, url, { width = 1440, height = 900, mobile = false, settle = 800, scale = 1,
-  reducedMotion = false, noWebGL = false, beforeLoad = "" } = {}) {
+  theme = "", reducedMotion = false, noWebGL = false, beforeLoad = "", patience = 30000 } = {}) {
   await b.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile });
+  await b.send("Emulation.setTouchEmulationEnabled", mobile ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
   await b.send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-reduced-motion", value: reducedMotion ? "reduce" : "no-preference" }],
+    features: [{ name: "prefers-reduced-motion", value: reducedMotion ? "reduce" : "no-preference" },
+      ...(theme ? [{ name: "prefers-color-scheme", value: theme }] : [])],
   });
   const scripts = [];
   if (noWebGL) scripts.push(`(() => { const g = HTMLCanvasElement.prototype.getContext;
@@ -118,13 +157,24 @@ export async function open(b, url, { width = 1440, height = 900, mobile = false,
   const added = [];
   for (const source of scripts) added.push((await b.send("Page.addScriptToEvaluateOnNewDocument", { source })).identifier);
   const loaded = b.waitFor("Page.loadEventFired", 30000);
-  const nav = await b.send("Page.navigate", { url });
+  // Some sites never answer a visit they don't like, and the browser would wait for minutes.
+  let timer;
+  const nav = await Promise.race([b.send("Page.navigate", { url }), new Promise((ok) => { timer = setTimeout(() => ok(null), patience); })]);
+  clearTimeout(timer);
+  if (!nav) {
+    await b.send("Page.stopLoading");
+    throw Object.assign(new Error(`no answer from ${url} in ${patience / 1000}s. Check it opens in a normal browser; it may be down, or ignoring automated visits`), { giveUp: true });
+  }
   if (nav.errorText) {
     const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
     throw new Error(`could not open ${url} (${nav.errorText})${local ? ". Is the dev server running?" : ""}`);
   }
   await loaded;
   for (const identifier of added) await b.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  const answer = await evaluate(b, () => ({ status: performance.getEntriesByType("navigation")[0]?.responseStatus || 0,
+    title: document.title, text: document.body?.innerText || "", local: /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) }));
+  const why = refusal(answer);
+  if (why) throw Object.assign(new Error(`the site refuses automated visits (${why}). Open it in a browser tool the user can see, or ask the user for a screenshot. Don't try to get around the check.`), { blocked: true, giveUp: true });
   // Wait for web fonts, including faces still downloading on a slow connection (up to 15s).
   await evaluate(b, () => Promise.race([
     document.fonts.ready.then(() => Promise.all([...document.fonts].filter((f) => f.status === "loading").map((f) => f.loaded.catch(() => null)))),

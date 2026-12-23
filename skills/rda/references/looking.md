@@ -15,7 +15,10 @@ Design is judged with the eyes. A model that calls a font "elegant" from its nam
 | The built page | `node scripts/audit_page.mjs <url> --design DESIGN.md --out .rda/audit` | `.rda/audit/*.png` |
 | Scroll stories and 3D | `node scripts/look.mjs <url> --frames 8 --out .rda/look` | `.rda/look/*-frame*.png` |
 | App screens behind a sign-in | `node scripts/look.mjs <url> --storage .rda/state.json --out .rda/look` (the audit takes `--storage` too) | `.rda/look/*.png` |
+| Every screen of an app | `node scripts/look.mjs --screens .rda/screens.md --base <url> --theme light,dark --sheet --parts 0 --out .rda/after` | `contact-sheet-*.png` first, then the full images |
 | Logos | the test sheet (`references/logo.md`) | the rendered sheet |
+
+When a script prints `BLOCKED`, the site refuses automated visits. Never try to get around the check: open the site in a browser tool the user can see, or ask them for a screenshot.
 
 Open each image with your image-reading tool. If a browser tool is available (Playwright, Chrome DevTools or a built-in browser), use it as well to see states a still image can't show: hover, focus, open menus, the scene moving as you scroll.
 
@@ -58,4 +61,6 @@ Some models can't see images. That doesn't excuse guessing:
 
 ## Screens behind a sign-in
 
-Apps keep their signed-in state in the browser. Save it once as `.rda/state.json`: `{ "origin": "http://localhost:5173", "localStorage": { ... }, "sessionStorage": { ... } }`. Get it by signing in with a test profile in a browser tool and copying `localStorage` and `sessionStorage`, or by scripting the sign-in with `scripts/lib/browser.mjs`. Use test accounts and demo data only, never a real password. Then pass `--storage .rda/state.json` to `look.mjs` and `audit_page.mjs`. The state is restored before the page runs, on that origin only. If a one-time dialog (a welcome, a rank-up, a cookie notice) covers the screen, set the flag that dismisses it in the saved state.
+Apps keep their signed-in state in the browser. Save it once as `.rda/state.json`: `{ "origin": "http://localhost:5173", "localStorage": { ... }, "sessionStorage": { ... } }`. Get it by signing in with a test profile in a browser tool and copying `localStorage` and `sessionStorage`, or by scripting the sign-in with `scripts/lib/browser.mjs`. Use test accounts and demo data only, never a real password. Then pass `--storage .rda/state.json` to `look.mjs` and `audit_page.mjs`. The state is restored before the page runs, on that origin only; state saved on one localhost port works on every other. If a one-time dialog (a welcome, a rank-up, a cookie notice) covers the screen, set the flag that dismisses it in the saved state.
+
+**Light and dark.** `--theme light,dark` sets the system preference, which is enough for an app that follows it. An app that saves its own theme ignores that, so put its setting in the same file: `"themes": { "dark": { "localStorage": { "theme": "dark" } }, "light": { "localStorage": { "theme": "light" } } }`. If `look.mjs` reports that light and dark look the same, that section is missing or wrong, or the page has only one theme.

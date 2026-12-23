@@ -19,14 +19,16 @@
 //   --json          print JSON instead of text
 //
 // Checks, at desktop (1440x900) and mobile (390x844):
-//   fonts       the expected fonts really loaded (no silent fallback)
-//   contrast    every visible text element against its background (WCAG AA)
+//   fonts       the expected fonts really loaded (no silent fallback); retried once before failing
+//   content     the page shows text at all (an app that never rendered fails here)
+//   contrast    every visible text element against the pixels really behind it (WCAG AA);
+//               text over a photo or other varied background is listed to check by eye
 //   overflow    nothing wider than the screen
 //   measure     body text line length, in characters per line
 //   scale       number of font sizes; headings shrink by level
 //   headings    one h1, no skipped levels
 //   palette     text and background colours not in DESIGN.md
-//   targets     tap targets on mobile
+//   targets     tap targets on mobile, with touch on so (pointer: coarse) styles apply
 //   images      missing alt text or width/height
 //   small text  text under 12px
 //   errors      JavaScript errors while loading
@@ -42,7 +44,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { imageDifference, imageVariety, launch, open, screenshot, sleep, storageScript, toUrl } from "./lib/browser.mjs";
+import { decodePng, imageDifference, imageVariety, launch, open, screenshot, sleep, storageScript, toUrl } from "./lib/browser.mjs";
 
 
 // ------------------------------------------------------------------ arguments
@@ -81,9 +83,19 @@ allowed = allowed.map((s) => s.trim().toLowerCase()).filter(Boolean);
 // These functions run inside the page; they must not use anything from outside.
 
 function helpers() {
+  // Colours such as oklch() and color-mix() aren't reported as rgb: paint one pixel to convert them.
+  const converted = new Map();
+  let paint;
+  const convert = (c) => {
+    if (!CSS.supports("color", c)) return null;
+    paint ||= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    paint.clearRect(0, 0, 1, 1); paint.fillStyle = c; paint.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data;
+    return { r, g, b, a: a / 255 };
+  };
   const parse = (c) => {
-    const m = String(c).match(/rgba?\(([^)]+)\)/);
-    if (!m) return null;
+    const m = String(c).match(/^rgba?\(([^)]+)\)/);
+    if (!m) { if (!converted.has(c)) converted.set(c, convert(String(c))); return converted.get(c); }
     const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
     return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
   };
@@ -141,7 +153,7 @@ function helpers() {
 }
 
 function pageChecks(H, isMobile) {
-  const { parse, ratio, hex, blend, where, snippet, visible, background } = H;
+  const { parse, hex, where, snippet, visible, background } = H;
   const textEls = H.textEls();
 
   const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, ""));
@@ -152,20 +164,24 @@ function pageChecks(H, isMobile) {
     used[fam] = (used[fam] || 0) + r.width * r.height;
   }
 
-  const contrast = [], small = [], textColors = {}, bgColors = {};
+  const texts = [], small = [], textColors = {}, bgColors = {};
   for (const el of textEls) {
     const s = getComputedStyle(el);
-    const fg = parse(s.color), size = parseFloat(s.fontSize), weight = parseInt(s.fontWeight) || 400;
+    const fg = parse(el.ownerSVGElement ? s.fill : s.color), size = parseFloat(s.fontSize), weight = parseInt(s.fontWeight) || 400;
     const bg = background(el);
     if (fg) textColors[hex(fg)] = (textColors[hex(fg)] || 0) + 1;
     if (bg) bgColors[hex(bg)] = (bgColors[hex(bg)] || 0) + 1;
     if (size < 12) small.push({ where: where(el), text: snippet(el), size });
-    if (!fg || !bg) continue;
+    if (!fg) continue;
+    // Where the letters are drawn, in page coordinates, so the pixels behind them can be read.
+    const range = document.createRange(), rects = [];
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) {
+      range.selectNodeContents(n);
+      for (const q of range.getClientRects()) rects.push([q.left + scrollX, q.top + scrollY, q.right + scrollX, q.bottom + scrollY]);
+    }
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
-    const need = large ? 3 : 4.5, got = ratio(blend(fg, bg), bg);
-    if (got < need) contrast.push({ where: where(el), text: snippet(el), ratio: +got.toFixed(2), need, fg: hex(fg), bg: hex(bg) });
+    texts.push({ where: where(el), text: snippet(el), fg, bg, rects, need: large ? 3 : 4.5 });
   }
-  const unknownBg = textEls.filter((el) => background(el) === null).length;
 
   const vw = document.documentElement.clientWidth;
   // Content past the right edge counts unless an ancestor clips it (overflow hidden or clip),
@@ -220,7 +236,7 @@ function pageChecks(H, isMobile) {
   const infinite = document.getAnimations().filter((a) => a.effect?.getTiming?.().iterations === Infinity &&
     a.playState === "running" && a.effect.target && visible(a.effect.target)).map((a) => ({ where: where(a.effect.target) }));
 
-  return { loaded: [...new Set(loaded)], used, contrast, unknownBg, small, overflow, pageWider, measure,
+  return { loaded: [...new Set(loaded)], used, texts, small, overflow, pageWider, measure,
     sizes, headings, targets, images, textColors, bgColors, textCount: textEls.length, infinite };
 }
 
@@ -492,6 +508,56 @@ const GL_PROBE = `(() => {
   requestAnimationFrame(loop);
 })();`;
 
+// ------------------------------------------------------------------ contrast, from the pixels
+
+// Working the background out from the page's structure goes wrong when a band, photo or canvas is
+// positioned behind the text. So take the page twice, with and without its letters: the pixels that
+// change are the letters, and the second picture shows what is really behind each of them.
+async function measureContrast(b, texts) {
+  const shown = decodePng(await screenshot(b, { full: true }));
+  await js(b, `(() => { const s = document.createElement("style"); s.id = "rda-no-text";
+    s.textContent = "*,*::before,*::after{-webkit-text-fill-color:transparent!important;text-decoration-color:transparent!important;text-shadow:none!important;transition:none!important}svg text,svg tspan{fill:transparent!important}";
+    document.documentElement.append(s); })()`);
+  const bare = decodePng(await screenshot(b, { full: true }));
+  await js(b, `document.getElementById("rda-no-text").remove()`);
+  const { ratio, blend, hex } = helpers();
+  const low = [], byEye = [];
+  let measured = 0;
+  for (const t of texts) {
+    const seen = shown.data.length === bare.data.length ? behindLetters(shown, bare, t.rects) : null;
+    // No letters found (covered by a fixed bar, scrolled out of a box): use the page's structure.
+    const bg = seen ? (seen.even ? (t.bg && close(t.bg, seen.colour) ? t.bg : seen.colour) : null) : t.bg;
+    if (!bg) { byEye.push({ where: t.where, text: t.text }); continue; }
+    measured++;
+    const got = ratio(blend(t.fg, bg), bg);
+    if (got < t.need) low.push({ where: t.where, text: t.text, ratio: +got.toFixed(2), need: t.need, fg: hex(t.fg), bg: hex(bg) });
+  }
+  return { low, byEye, measured };
+}
+
+const close = (a, b) => Math.abs(a.r - b.r) <= 12 && Math.abs(a.g - b.g) <= 12 && Math.abs(a.b - b.b) <= 12;
+
+/** The commonest colour behind the letters in these boxes, and whether nearly all of it is that colour. */
+function behindLetters(shown, bare, rects) {
+  const counts = new Map(), { width, height } = shown;
+  for (const [l, t, r, bottom] of rects) {
+    for (let y = Math.max(0, Math.floor(t)); y < Math.min(height, Math.ceil(bottom)); y++) {
+      for (let x = Math.max(0, Math.floor(l)); x < Math.min(width, Math.ceil(r)); x++) {
+        const o = (y * width + x) * 4, A = shown.data, B = bare.data;
+        if (Math.abs(A[o] - B[o]) + Math.abs(A[o + 1] - B[o + 1]) + Math.abs(A[o + 2] - B[o + 2]) < 6) continue;
+        const k = (B[o] << 16) | (B[o + 1] << 8) | B[o + 2];
+        counts.set(k, (counts.get(k) || 0) + 1);
+      }
+    }
+  }
+  if (!counts.size) return null;
+  const rgb = (k) => ({ r: k >> 16, g: (k >> 8) & 255, b: k & 255 });
+  const colour = rgb([...counts].reduce((a, c) => (c[1] > a[1] ? c : a))[0]);
+  let near = 0, total = 0;
+  for (const [k, n] of counts) { total += n; if (close(rgb(k), colour)) near += n; }
+  return { colour, even: near / total >= 0.95 };
+}
+
 // ------------------------------------------------------------------ judging
 
 function near(a, b) {
@@ -528,17 +594,21 @@ function pageLayoutChecks(name, r, isMobile) {
 
 }
 
+const missingFonts = (r) => [...new Set(expectedFonts)].filter((f) => !r.loaded.some((l) => l.toLowerCase() === f.toLowerCase()));
+
 function judgePage(name, r, isMobile) {
+  if (!r.textCount) return add(name, "content", "FAIL", "the page shows no text, even on a second try, so nothing else could be checked: see that the app really renders here (a sign-in, an error, a slow start)");
   const usedFams = Object.entries(r.used).sort((a, b) => b[1] - a[1]).map(([f]) => f);
   const notLoaded = usedFams.filter((f) => !r.loaded.includes(f) && !/^(-apple-system|system-ui|ui-|serif|sans-serif|monospace|cursive|fantasy|emoji|math)/i.test(f));
-  const missingExpected = [...new Set(expectedFonts)].filter((f) => !r.loaded.some((l) => l.toLowerCase() === f.toLowerCase()));
-  if (missingExpected.length) add(name, "fonts", "FAIL", `expected fonts not loaded: ${missingExpected.join(", ")} (loaded: ${r.loaded.join(", ") || "none"})`);
+  const missingExpected = missingFonts(r);
+  if (missingExpected.length) add(name, "fonts", "FAIL", `expected fonts not loaded, after two tries: ${missingExpected.join(", ")} (loaded: ${r.loaded.join(", ") || "none"})`);
   else if (notLoaded.length) add(name, "fonts", "WARN", `text set in fonts that were not loaded as web fonts (may fall back): ${notLoaded.join(", ")}`);
   else add(name, "fonts", "PASS", `loaded: ${r.loaded.join(", ") || "none"}; most text in ${usedFams.slice(0, 2).join(", ")}`);
 
-  if (r.contrast.length) add(name, "contrast", "FAIL", `${r.contrast.length} text element(s) below WCAG AA`, r.contrast);
-  else add(name, "contrast", "PASS", `all ${r.textCount} text elements meet WCAG AA`);
-  if (r.unknownBg) add(name, "contrast", "WARN", `${r.unknownBg} text element(s) sit on images, gradients or 3D; check them in the screenshot`);
+  const { low, byEye, measured } = r.contrast;
+  if (low.length) add(name, "contrast", "FAIL", `${low.length} text element(s) below WCAG AA`, low);
+  else if (measured) add(name, "contrast", "PASS", `all ${measured} text elements on an even background meet WCAG AA`);
+  if (byEye.length) add(name, "contrast", "WARN", `${byEye.length} text element(s) sit on images, gradients or 3D, which can't be measured; check them by eye in the screenshot`, byEye);
 
   if (!BOARD) pageLayoutChecks(name, r, isMobile);
   if (palette.length) {
@@ -623,7 +693,14 @@ try {
     errors.length = 0;
     if (name !== "mobile") net.clear();
     await open(b, url, { width: w, height: h, mobile, settle: 1000, beforeLoad: RESTORE + GL_PROBE });
-    const r = await inPage(b, pageChecks, mobile);
+    let r = await inPage(b, pageChecks, mobile);
+    if (!r.textCount || missingFonts(r).length) {
+      // One dropped request or a slow first start isn't a design fault: load it once more, with longer to settle.
+      errors.length = 0;
+      await open(b, url, { width: w, height: h, mobile, settle: 3000, beforeLoad: RESTORE + GL_PROBE });
+      r = await inPage(b, pageChecks, mobile);
+    }
+    r.contrast = await measureContrast(b, r.texts);
     judgePage(name, r, mobile);
     if (errors.length) add(name, "errors", "WARN", `${errors.length} JavaScript error(s) while loading`, [...new Set(errors)].map((e) => ({ error: e })));
     if (name !== "mobile") {
@@ -654,7 +731,7 @@ try {
   if (gl) await check3dFallbacks(b, gl, errors);
   b.close();
 } catch (e) {
-  console.error("Audit failed: " + e.message);
+  console.error((e.blocked ? "BLOCKED: " : "Audit failed: ") + e.message);
   if (b) b.close();
   process.exit(2);
 }
