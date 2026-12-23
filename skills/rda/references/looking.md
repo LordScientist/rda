@@ -11,9 +11,10 @@ Design is judged with the eyes. A model that calls a font "elegant" from its nam
 | A reference site | `node scripts/look.mjs <url> --out .rda/refs` (`--frames 6` for scroll and 3D sites) | `.rda/refs/*.png` |
 | Fonts and pairings | `node scripts/specimen.mjs "Display" "Body" --text "<real headline>" --out .rda/fonts` | `.rda/fonts/*.png` |
 | Icon families | an icon sheet, then `node scripts/look.mjs .rda/icons.html --widths 900 --out .rda/icons` | `.rda/icons/*.png` |
-| Direction boards | `node scripts/audit_page.mjs .rda/directions/a.html --fonts "..." --out .rda/directions/a` | `.rda/directions/a/desktop.png` |
+| Direction boards | `node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "..." --out .rda/directions/a` | `.rda/directions/a/board.png` |
 | The built page | `node scripts/audit_page.mjs <url> --design DESIGN.md --out .rda/audit` | `.rda/audit/*.png` |
 | Scroll stories and 3D | `node scripts/look.mjs <url> --frames 8 --out .rda/look` | `.rda/look/*-frame*.png` |
+| App screens behind a sign-in | `node scripts/look.mjs <url> --storage .rda/state.json --out .rda/look` (the audit takes `--storage` too) | `.rda/look/*.png` |
 | Logos | the test sheet (`references/logo.md`) | the rendered sheet |
 
 Open each image with your image-reading tool. If a browser tool is available (Playwright, Chrome DevTools or a built-in browser), use it as well to see states a still image can't show: hover, focus, open menus, the scene moving as you scroll.
@@ -54,3 +55,7 @@ Some models can't see images. That doesn't excuse guessing:
 - Read the DOM and computed styles with a browser tool to describe layout, sizes and colours factually.
 - At each checkpoint, give the user the image paths and ask them to look; their eyes are the check.
 - Never write "looks great", "elegant" or "matches the board" about something you haven't seen.
+
+## Screens behind a sign-in
+
+Apps keep their signed-in state in the browser. Save it once as `.rda/state.json`: `{ "origin": "http://localhost:5173", "localStorage": { ... }, "sessionStorage": { ... } }`. Get it by signing in with a test profile in a browser tool and copying `localStorage` and `sessionStorage`, or by scripting the sign-in with `scripts/lib/browser.mjs`. Use test accounts and demo data only, never a real password. Then pass `--storage .rda/state.json` to `look.mjs` and `audit_page.mjs`. The state is restored before the page runs, on that origin only. If a one-time dialog (a welcome, a rank-up, a cookie notice) covers the screen, set the flag that dismisses it in the saved state.

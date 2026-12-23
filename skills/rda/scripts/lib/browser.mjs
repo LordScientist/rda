@@ -75,6 +75,19 @@ export async function launch() {
   return { send, on, waitFor, close };
 }
 
+/**
+ * A script that restores saved browser storage before the page runs, so pages behind a
+ * sign-in can be captured. The file is JSON: { origin, localStorage: {..}, sessionStorage: {..} }.
+ * It only applies on that origin.
+ */
+export function storageScript(file) {
+  if (!file) return "";
+  const s = JSON.parse(readFileSync(file, "utf8"));
+  return `(() => { const s = ${JSON.stringify(s)}; if (s.origin && location.origin !== s.origin) return;
+    for (const [k, v] of Object.entries(s.localStorage || {})) localStorage.setItem(k, v);
+    for (const [k, v] of Object.entries(s.sessionStorage || {})) sessionStorage.setItem(k, v); })();`;
+}
+
 /** Run a function inside the page and return its (JSON-able) result. */
 export async function evaluate(b, fn, ...args) {
   const res = await b.send("Runtime.evaluate", {
@@ -106,7 +119,10 @@ export async function open(b, url, { width = 1440, height = 900, mobile = false,
   for (const source of scripts) added.push((await b.send("Page.addScriptToEvaluateOnNewDocument", { source })).identifier);
   const loaded = b.waitFor("Page.loadEventFired", 30000);
   const nav = await b.send("Page.navigate", { url });
-  if (nav.errorText) throw new Error(`could not open ${url} (${nav.errorText}). Is the dev server running?`);
+  if (nav.errorText) {
+    const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
+    throw new Error(`could not open ${url} (${nav.errorText})${local ? ". Is the dev server running?" : ""}`);
+  }
   await loaded;
   for (const identifier of added) await b.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   // Wait for web fonts, including faces still downloading on a slow connection (up to 15s).
@@ -121,7 +137,7 @@ export async function open(b, url, { width = 1440, height = 900, mobile = false,
 /** Save a PNG of the page: the viewport, a clip, or the full page (capped in height). */
 export async function screenshot(b, { full = false, clip = null, maxHeight = 12000 } = {}) {
   const params = { format: "png" };
-  if (clip) params.clip = { ...clip, scale: 1 };
+  if (clip) { params.clip = { ...clip, scale: 1 }; params.captureBeyondViewport = true; }
   else if (full) {
     const { cssContentSize, cssLayoutViewport } = await b.send("Page.getLayoutMetrics");
     params.captureBeyondViewport = true;

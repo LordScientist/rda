@@ -23,6 +23,8 @@ Galleries come and go, and taste moves. The list below was current in December 2
 - [One Page Love, WebGL tag](https://onepagelove.com/tag/webgl): single-page sites using WebGL, with notes on what stands out.
 - [Lapa Ninja, 3D category](https://www.lapa.ninja/category/3d-websites): broader 3D landing pages, many of them marketing sites.
 
+Most galleries build their pages with JavaScript, so fetching them as plain HTML returns nothing. Browse them with a browser tool and use the gallery's own search box (search terms in the URL are often ignored). The field itself is a good source: search the gallery for the subject ("bicycle", "bakery") as well as the style.
+
 For 3D references, study the scene as a film, not a picture: camera moves, lighting, materials, pacing across the scroll. Use `--frames` (below) to see it move.
 
 **Typography**
@@ -47,9 +49,9 @@ node scripts/look.mjs https://example-reference.com https://another.com --out .r
 node scripts/look.mjs https://a-3d-site.com --frames 6 --widths 1440 --out .rda/refs
 ```
 
-This saves a full-page image of each site at desktop and mobile widths (and, with `--frames`, screens down the page, for scroll-driven and 3D work). Open the images and write the teardown from what you see. If you can't see images, read the pages' text and computed styles with a browser tool, and say in the teardown that it's based on measurements, not on looking.
+This saves a full-page image of each site at desktop and mobile widths, cut into screen-sized parts you can read (tall full-page images shrink to illegibility when viewed), and prints the fonts each site really uses (and, with `--frames`, screens down the page, for scroll-driven and 3D work). Open the images and write the teardown from what you see. If you can't see images, read the pages' text and computed styles with a browser tool, and say in the teardown that it's based on measurements, not on looking.
 
-Some sites block headless browsers or show a cookie wall. Try another reference rather than fighting it. If you have no browser at all, use web search and page fetching, or ask the user to share screenshots of sites they like.
+Some sites block headless browsers, show a cookie banner over part of the page, or are captured mid-animation. Judge around a banner, say when a capture may show an intro state, and try another reference rather than fighting a wall. If you have no browser at all, use web search and page fetching, or ask the user to share screenshots of sites they like.
 
 ## The teardown
 
@@ -77,7 +79,7 @@ A good "Borrow" line is transferable: "one enormous serif headline, everything e
 
 ## Identifying fonts on a reference site
 
-- With a browser tool, read the computed `font-family` of headings and body text, or check which font files the page loads.
+- `scripts/look.mjs` prints the computed heading and text fonts of every page it captures. With a browser tool, you can also check which font files the page loads.
 - Typewolf and Fonts In Use often document well-known sites.
 - If the font is commercial, note it, then find a real free alternative with similar structure (see `typography.md`). Don't tell the user a free font is "the same" as a commercial one; say it's a close alternative.
 
