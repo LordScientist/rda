@@ -40,8 +40,10 @@ What it does, in order:
 
 Scores are evidence, not verdicts: open the top picks' SKILL.md before use.
 
-The run stops making network calls after --budget seconds (default 240) and
-reports what it skipped, so a slow network can't stall it. GitHub allows 60
+The run stops making network calls after --budget seconds (default 360) and
+reports what it skipped, so a slow network can't stall it. skills.sh allows
+30 searches a minute, so searches are paced to that and a big run takes a few
+minutes. GitHub allows 60
 anonymous lookups an hour; set GITHUB_TOKEN or GH_TOKEN, or
 sign in to the GitHub CLI (`gh auth login`), which is used when the limit
 runs out. Standard library only. Exit codes: 0 picks found, 1 nothing
@@ -60,6 +62,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -142,13 +145,44 @@ def fetch(url, accept_json=True, headers=None, timeout=12):
         return 0, None
 
 
+# skills.sh allows 30 searches a minute from one address and answers 429 (Retry-After: 60)
+# beyond that; skill pages aren't limited. Searches are paced to stay just under the limit,
+# so a big run takes a minute or two longer instead of losing a third of its searches.
+SEARCH_LIMIT, SEARCH_WINDOW = 28, 60.0
+_search_times, _search_lock = [], threading.Lock()
+
+
+def _wait_for_search_slot():
+    """Block until another search fits in the window. False if the time budget won't allow it."""
+    while True:
+        with _search_lock:
+            now = time.monotonic()
+            while _search_times and now - _search_times[0] >= SEARCH_WINDOW:
+                _search_times.pop(0)
+            if len(_search_times) < SEARCH_LIMIT:
+                _search_times.append(now)
+                return True
+            wait = SEARCH_WINDOW - (now - _search_times[0]) + 0.2
+        if remaining() < wait + 5:
+            return False
+        time.sleep(wait)
+
+
 def search(query, limit):
     """Results for one search, or None if the directory didn't answer (after one retry)."""
     for _ in range(2):
+        if not _wait_for_search_slot():
+            SKIPPED.append(query)
+            return None
         # Semantic search can take several seconds under load; allow it more time than page reads.
         status, data = fetch(SEARCH_URL % (urllib.parse.quote(query), limit), timeout=25)
         if status == 200 and data:
             return data.get("skills", [])
+        if status == 429:
+            # Someone else on this address used the allowance: start the window afresh.
+            with _search_lock:
+                now = time.monotonic()
+                _search_times[:] = [now] * SEARCH_LIMIT
     return None
 
 
@@ -420,7 +454,7 @@ def main(argv):
     ap.add_argument("--max-picks", type=int, default=4, help="most skills to recommend (default 4)")
     ap.add_argument("--save", metavar="PATH", help="save full results as JSON, e.g. .rda/scout.json")
     ap.add_argument("--json", action="store_true", help="print JSON instead of tables")
-    ap.add_argument("--budget", type=int, default=240, help="seconds the whole run may take (default 240)")
+    ap.add_argument("--budget", type=int, default=360, help="seconds the whole run may take (default 360)")
     args = ap.parse_args(argv)
     started = time.monotonic()
     # Time is split by phase so a slow network can't starve the later ones: the first round
@@ -454,8 +488,12 @@ def main(argv):
             return dict(zip(queries, pool.map(lambda q: search(q, args.per_query), queries)))
 
     queries = sorted({q for n in needs.values() for q in n[0] if q.strip()})
+    if len(queries) > SEARCH_LIMIT:
+        print("Running %d searches; skills.sh allows %d a minute, so this takes about %d minutes."
+              % (len(queries), 30, math.ceil(len(queries) / SEARCH_LIMIT)), file=sys.stderr)
     results = run_searches(queries)
     # Networks and the directory have bad minutes: retry what failed, waiting longer each time.
+    # (search() already paces itself to the directory's rate limit.)
     for wait in (3, 10):
         retry = [q for q, r in results.items() if r is None]
         if not retry or remaining() < wait + 30:
