@@ -23,7 +23,7 @@
 //                      (JSON: { origin, localStorage: {...}, sessionStorage: {...} })
 //   --wait MS          extra time after load, for intros and 3D scenes (default 1200)
 //
-// Exit codes: 0 done, 1 a page looked blank, 2 usage or browser error.
+// Exit codes: 0 done, 1 a page looked blank or some captures failed, 2 usage or browser error, or nothing captured.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -32,7 +32,10 @@ import { evaluate, imageVariety, launch, open, screenshot, sleep, storageScript,
 const args = process.argv.slice(2);
 const VALUED = ["--out", "--widths", "--frames", "--wait", "--parts", "--storage"];
 const opt = (n, d) => { const i = args.indexOf(n); return i === -1 ? d : args[i + 1]; };
-const targets = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]));
+// A list of URLs that arrived as one argument (zsh doesn't split "$URLS"; quoted lists don't either)
+// is split here. A local path with spaces stays whole, because its pieces aren't all URLs.
+const splitList = (a) => { const p = a.trim().split(/\s+/); return p.length > 1 && p.every((x) => /^[a-z]+:\/\//i.test(x)) ? p : [a]; };
+const targets = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1])).flatMap(splitList);
 if (!targets.length) {
   console.error("Usage: node look.mjs <url-or-file> [more ...] [--out DIR] [--widths 1440,390] [--frames N] [--wait MS]");
   process.exit(2);
@@ -52,7 +55,7 @@ const slug = (u) => {
 };
 
 mkdirSync(outDir, { recursive: true });
-let b, blank = 0;
+let b, blank = 0, skipped = 0;
 const saved = [], fontNotes = [];
 try {
   b = await launch();
@@ -62,7 +65,7 @@ try {
       const h = w < 768 ? 844 : 900;
       try {
         await open(b, url, { width: w, height: h, mobile: w < 768, settle: wait, beforeLoad: restore });
-      } catch (e) { console.error(`SKIP  ${target} at ${w}px: ${e.message}`); continue; }
+      } catch (e) { skipped++; console.error(`SKIP  ${target} at ${w}px: ${e.message}`); continue; }
       if (w === widths[0]) {
         const f = await evaluate(b, () => {
           const face = (sel) => { const e = document.querySelector(sel); if (!e) return null; const s = getComputedStyle(e); return `${s.fontFamily.split(",")[0].replace(/["']/g, "")} ${s.fontWeight}`; };
@@ -113,9 +116,15 @@ try {
   console.error("Look failed: " + e.message);
   process.exit(2);
 }
+const wanted = targets.length * widths.length;
+if (!saved.length) {
+  console.error(`Nothing was captured: all ${wanted} capture(s) failed (see SKIP lines above). Check each URL or path is right and the server is running.`);
+  process.exit(2);
+}
 console.log("Saved:\n  " + saved.join("\n  "));
+if (skipped) console.log(`\n${skipped} of ${wanted} capture(s) failed (see SKIP lines above); the list is incomplete.`);
 if (fontNotes.length) console.log("\nFonts in use (computed styles):\n  " + fontNotes.join("\n  "));
 console.log(`
 Open every image above and look before you judge or describe the page.
 Note in .rda/looks.md, one line each: the file, what you actually see, and what it means for the design.`);
-process.exit(blank ? 1 : 0);
+process.exit(blank || skipped ? 1 : 0);
