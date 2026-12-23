@@ -76,14 +76,35 @@ export async function launch() {
 }
 
 /**
+ * Whether storage saved on one origin may be restored on another: the same origin, or both on
+ * this machine, so a sign-in saved on localhost:5173 still works when the dev server moves to 5174.
+ */
+export function sameSite(savedOrigin, origin) {
+  if (!savedOrigin || savedOrigin === origin) return true;
+  const local = (o) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(o);
+  return local(savedOrigin) && local(origin);
+}
+
+/** The origin a storage file was saved on, or "" when it names none. */
+export const storageOrigin = (file) => (file && JSON.parse(readFileSync(file, "utf8")).origin) || "";
+
+/**
  * A script that restores saved browser storage before the page runs, so pages behind a
  * sign-in can be captured. The file is JSON: { origin, localStorage: {..}, sessionStorage: {..} }.
- * It only applies on that origin.
+ * It only applies on that origin, or on any localhost port if it was saved on localhost. An app that saves its own theme setting can add
+ * { themes: { dark: { localStorage: {..} }, light: {..} } }: those values go on top for that theme.
  */
-export function storageScript(file) {
+export function storageScript(file, theme = "") {
   if (!file) return "";
-  const s = JSON.parse(readFileSync(file, "utf8"));
-  return `(() => { const s = ${JSON.stringify(s)}; if (s.origin && location.origin !== s.origin) return;
+  const saved = JSON.parse(readFileSync(file, "utf8")), extra = saved.themes?.[theme] || {};
+  const s = { origin: saved.origin, localStorage: { ...saved.localStorage, ...extra.localStorage },
+    sessionStorage: { ...saved.sessionStorage, ...extra.sessionStorage } };
+  // Captures share one browser, so clear what another theme's capture may have set.
+  const stale = (kind) => Object.values(saved.themes || {}).flatMap((t) => Object.keys(t[kind] || {})).filter((k) => !(k in s[kind]));
+  const drop = { localStorage: stale("localStorage"), sessionStorage: stale("sessionStorage") };
+  return `(() => { const s = ${JSON.stringify(s)}, drop = ${JSON.stringify(drop)};
+    if (!(${sameSite.toString()})(s.origin, location.origin)) return;
+    drop.localStorage.forEach((k) => localStorage.removeItem(k)); drop.sessionStorage.forEach((k) => sessionStorage.removeItem(k));
     for (const [k, v] of Object.entries(s.localStorage || {})) localStorage.setItem(k, v);
     for (const [k, v] of Object.entries(s.sessionStorage || {})) sessionStorage.setItem(k, v); })();`;
 }
@@ -100,15 +121,17 @@ export async function evaluate(b, fn, ...args) {
 /**
  * Load a page at a viewport size and wait until it has settled: load event,
  * web fonts ready, then `settle` ms for late layout and first frames.
- * Options: reducedMotion (emulate prefers-reduced-motion), noWebGL (getContext
+ * Options: theme ("light" or "dark", emulates prefers-color-scheme),
+ * reducedMotion (emulate prefers-reduced-motion), noWebGL (getContext
  * returns null for WebGL, as on devices without it), beforeLoad (a script run
  * before any page script), scale (device pixel ratio, default 1).
  */
 export async function open(b, url, { width = 1440, height = 900, mobile = false, settle = 800, scale = 1,
-  reducedMotion = false, noWebGL = false, beforeLoad = "" } = {}) {
+  theme = "", reducedMotion = false, noWebGL = false, beforeLoad = "" } = {}) {
   await b.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile });
   await b.send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-reduced-motion", value: reducedMotion ? "reduce" : "no-preference" }],
+    features: [{ name: "prefers-reduced-motion", value: reducedMotion ? "reduce" : "no-preference" },
+      ...(theme ? [{ name: "prefers-color-scheme", value: theme }] : [])],
   });
   const scripts = [];
   if (noWebGL) scripts.push(`(() => { const g = HTMLCanvasElement.prototype.getContext;
