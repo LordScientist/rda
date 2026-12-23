@@ -1,2 +1,108 @@
-# rda
-Reverse Design Anything. [A design skill for agents]
+# RDA: Reverse Design Anything
+
+A design skill for AI coding agents. Ask for a website, a redesign or a logo, and instead of jumping straight to code, your agent works the way a designer does: it studies work that already succeeds, shows you a few real directions to choose from, builds the one you pick, then checks the result by measuring and looking at it.
+
+| Before | After |
+|---|---|
+| ![A study app's daily page before: a dark page of similar rounded boxes, with small text throughout](docs/before.webp) | ![The same page after: the next study session set as a manga cover in huge condensed type with a slanted red band, the day as a strip of panels below](docs/after.webp) |
+
+*The daily page of Bloom, a study app, redesigned with RDA over several rounds. Same page, same moment, same theme, with sample data. The app's header photo is left out here because its licence doesn't allow sharing.*
+
+## Why
+
+Ask an agent to "build me a website" and you usually get the same page: the default font, a purple gradient, three identical cards. RDA prevents that in two ways. You agree on a direction before any code exists, and every claim about the result is seen in a screenshot or measured by a script.
+
+## Install
+
+```bash
+npx skills add LordScientist/rda
+```
+
+This uses the [skills](https://github.com/vercel-labs/skills) installer, which works with Claude Code, Codex, Cursor and many other agents. To install by hand, copy the `skills/rda` folder into your agent's skills folder (for Claude Code, `~/.claude/skills/rda`).
+
+You need Python 3, Node 22 or newer, and Chrome, Chromium or Edge. The scripts use no other packages. RDA has been run so far on Linux with Claude Code; if something breaks elsewhere, please open an issue.
+
+## Use
+
+Ask for what you want in your own words:
+
+- "Build me a portfolio site for a ceramic artist"
+- "Redesign this app, it looks generic"
+- "Make a 3D landing page for my game"
+- "Design me a logo"
+
+It helps to put things you like in an `inspiration/` folder first: screenshots, sketches, brand files, saved images. If you have none, RDA finds its own references.
+
+## You make the decisions
+
+RDA stops and waits for you at three points, and carries on by itself everywhere else:
+
+1. **Before installing anything.** It names the skill or package, who publishes it, and how widely it's used.
+2. **When it has no references.** It asks once whether you have any.
+3. **Before building.** It shows two or three directions, and you pick one, mix them, or reject them all.
+
+## What happens, step by step
+
+1. **Brief.** Who it's for, what it must do, and how it should feel, in concrete words.
+2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and scores them by relevance, use, updates and security audits.
+3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
+4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
+5. **Fonts and icons.** Checks that each font really exists, and chooses from rendered samples instead of names.
+6. **Directions.** Builds two or three different visual boards.
+7. **You pick.** Your choice is written down in `DESIGN.md`.
+8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
+9. **Self-check.** Audits the result, fixes what fails, and compares it with the board you chose.
+10. **Taste.** Offers to remember what you liked. It saves only what you approve.
+
+Logos and 3D sites have their own versions of these steps. A small, exact request, such as "make this button blue", skips all of it.
+
+## The scripts also work on their own
+
+Run these from the `skills/rda` folder.
+
+**See a whole app at once**, in both themes, on desktop and phone, with contact sheets:
+
+```bash
+node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
+  --theme light,dark --sheet
+```
+
+**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 25 signs of generic design:
+
+```bash
+node scripts/audit_page.mjs http://localhost:3000
+```
+
+**Compare fonts** in a real headline:
+
+```bash
+node scripts/specimen.mjs "Fraunces" "Mona Sans" --text "Your headline here"
+```
+
+**Find skills** for a job (takes up to four minutes):
+
+```bash
+python3 scripts/scout.py --brief "portfolio site for a ceramic artist"
+```
+
+The scout searches skills.sh with words from your brief, so leave out anything private.
+
+## What it won't do
+
+- Copy a site's identity. It learns from references; it doesn't clone them.
+- Get around a site that blocks automated visits. It tells you, and asks for a screenshot instead.
+- Ship images without raising the licence question. Most pictures on Pinterest, for example, aren't free to reuse.
+
+An audit can't judge taste. It catches what can be measured; you and the agent still have to look.
+
+## Contributing
+
+Issues and pull requests are welcome. The skill is in [`skills/rda`](skills/rda): start with [`SKILL.md`](skills/rda/SKILL.md), which links to a guide for each step. The page tools have tests, which need Chrome but no packages:
+
+```bash
+node --test
+```
+
+## Licence
+
+[MIT](LICENSE)
