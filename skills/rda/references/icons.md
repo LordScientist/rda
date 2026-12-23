@@ -65,6 +65,8 @@ From Lucide's accessibility guide and WCAG:
 
 ## 6. Custom icons
 
+Draw a custom set only when the user asks for one, or brings a designer's set to extend. Agent-drawn icon sets read as amateur next to a mature family, and users notice. Otherwise use an established family, with a few custom icons drawn to its grid where it has gaps.
+
 When the brand needs its own icons (or iconography is the signature move), draw them on the grid of the family they sit beside, so custom and stock icons match. Lucide's published rules make a good default grid:
 
 - a 24px canvas;

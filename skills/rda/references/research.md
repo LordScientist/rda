@@ -33,12 +33,14 @@ For 3D references, study the scene as a film, not a picture: camera moves, light
 
 **Apps and UI**
 - [Mobbin](https://mobbin.com): real app screens and flows (account required for most content).
+- [Refero](https://refero.design) and [Page Flows](https://pageflows.com): app and web screens and flows, searchable by category and pattern.
+- [Apple Design Awards](https://developer.apple.com/design/awards/): winners and finalists, the strongest signal of app craft.
 
 **Logos and identity**
 - [Brand New](https://www.underconsideration.com/brandnew/): identity redesigns with critique.
 - [Logobook](https://www.logobook.com): a catalogue of marks organised by shape and concept.
 
-Also look at the best real organisations in the user's own field. A bakery site should learn from great bakery and food sites as much as from award winners.
+Also look at the best real organisations in the user's own field. A bakery site should learn from great bakery and food sites as much as from award winners. `references/niche.md` covers how to find a niche's leaders (product awards, store editorial, app galleries) and how to mix them with award winners.
 
 ## Look at every reference
 

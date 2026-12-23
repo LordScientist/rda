@@ -1,6 +1,6 @@
 ---
 name: rda
-description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it scouts the open skills ecosystem for the best current skills, studies real references, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from, then builds and checks the result with screenshots and scripted audits, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
+description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it scouts the open skills ecosystem for the best current skills, studies the leaders of the project's niche and award-winning work, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from, then builds and checks the result with screenshots and scripted audits, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
 license: MIT
 ---
 
@@ -22,8 +22,8 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 
 ## Pick the right weight
 
-- **Full pipeline**: a new website or page, a 3D site, a redesign, a new logo or identity. Run every stage.
-- **Light pass**: restyling one section, choosing fonts, "make this look better", polishing an app that already has a look. If the project already has a direction (`DESIGN.md`, brand files, an established style), skip stages 2-4 and present 2-3 options for the part being changed. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit.
+- **Full pipeline**: a new website or page, a 3D site, a redesign, a new logo or identity. Run every stage. When the user asks for a whole product to look better ("make it look nice", "polished", "sleek", "modern"), that's a redesign, even if it already has a style: the current look becomes one option among the directions, not the answer. The result must transform it (`references/niche.md`, step 5).
+- **Light pass**: one part of a page (a section, the fonts, a component) in a project whose direction the user is happy with (`DESIGN.md`, brand files, an established style). Skip stages 2-4 and present 2-3 options for that part. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit. If unsure whether the user is happy with the current direction, ask in one line.
 - **No pipeline**: a precise instruction ("make the button #1A73E8"). Just do it.
 
 If the user says to skip ahead ("just build it", "surprise me"), say in one line which stages you're skipping, choose for them, and still run stage 9.
@@ -64,7 +64,7 @@ Find the best skills in the ecosystem *today* for this exact brief. Never rely o
 python3 scripts/scout.py --brief "<the user's request, in their words>" --save .rda/scout.json
 ```
 
-The scout runs dozens of searches, reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it. Add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
+The scout runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it. Add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
 
 For each recommended skill, open its page and SKILL.md and confirm it fits; drop any that don't. Offer find-skills if it isn't installed. Ask once for all installs (checkpoint 1). Method, fallbacks and the conflict order: `references/companions.md`.
 **Done when** `.rda/scout.json` exists and the user has answered the install question (or nothing was worth installing).
@@ -72,18 +72,20 @@ For each recommended skill, open its page and SKILL.md and confirm it fits; drop
 ### 3. References
 
 Look in the project for intent: images or PDFs in `references/`, `inspiration/`, `design/`, `brand/` or `assets/`; logo files; an existing `DESIGN.md`, style guide or theme; screenshots the user attached. If a Figma connection is available and the user mentions a file, read its frames, text styles and colour variables. If there are none, use checkpoint 2.
-**Done when** you have the user's references, or their answer that there are none.
+
+Then name the project's niche and find its leaders: the best shipped products in the same field, judged by design awards, store editorial and real use (`references/niche.md`). Write `.rda/niche.md`.
+**Done when** you have the user's references (or their answer that there are none) and `.rda/niche.md` names the niche, its neighbours and four to six leaders.
 
 ### 4. Reverse-design
 
-Pick 5-8 strong references: the user's, plus ones from the galleries in `references/research.md` (3D galleries for 3D briefs). Capture every one and look at it:
+Pick 7-10 strong references in three groups: the user's own, three or four niche leaders, and three or four award winners from the galleries in `references/research.md` (3D galleries for 3D briefs), chosen for what the niche lacks. Capture every one and look at it:
 
 ```bash
 node scripts/look.mjs <url> <url> ... --out .rda/refs          # add --frames 6 for scroll or 3D sites
 ```
 
-Write a teardown of each in `.rda/research.md` using the template there (type, grid, colour, hierarchy, imagery, icons, motion, signature move, feel, borrow, leave). End with 3-5 principles, each traced to a reference. Borrow principles, never identities.
-**Done when** every reference has an image and a teardown, and `.rda/research.md` ends with the principles.
+Write a teardown of each in `.rda/research.md` using the template there (type, grid, colour, hierarchy, imagery, icons, motion, signature move, feel, borrow, leave). End with 3-5 principles, each traced to a reference. Then fill in the reference matrix in `.rda/niche.md`: structure from the niche, expression from the award winners and the user's world. Borrow principles, never identities.
+**Done when** every reference has an image and a teardown, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
 
 ### 5. Fonts and icons
 
@@ -105,7 +107,7 @@ Make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex va
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
 ```
 
-Fix any fonts, contrast or slop FAIL. Open each board image and look: "Would I have made this for any similar brief?" Change whatever is generic.
+Each direction cites at least one niche leader and one award winner for what it borrows. Fix any fonts, contrast or slop FAIL. Open each board image and look: "Would I have made this for any similar brief?" Change whatever is generic. For a redesign, put each board beside the current product and the best niche leader and run the transformation check in `references/niche.md`.
 **Done when** each board has an image, no fonts, contrast or slop FAIL, and an entry in `.rda/looks.md`.
 
 ### 7. Checkpoint 3: the user picks
@@ -175,4 +177,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `3d.md` (3D only), `audit/`, `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `3d.md` (3D only), `audit/`, `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
