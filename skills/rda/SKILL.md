@@ -73,8 +73,10 @@ For each recommended skill, open its page and SKILL.md and confirm it fits; drop
 
 Look in the project for intent: images or PDFs in `references/`, `inspiration/`, `design/`, `brand/` or `assets/`; logo files; an existing `DESIGN.md`, style guide or theme; screenshots the user attached. If a Figma connection is available and the user mentions a file, read its frames, text styles and colour variables. If there are none, use checkpoint 2.
 
+For a redesign or restyle of something that already exists, take a screen inventory before anything else: every route and page, every dialog and drawer, the entry screens (splash, sign-in, sign-up, onboarding), the empty, loading and error states, the brand assets (logo, favicon, app icon, wordmark images), and the shared parts every page uses (buttons, fields, badges, tabs, toasts, charts). Find routes in the code (the router, the navigation list) rather than by clicking around. Write them in `.rda/screens.md`, one line each, and capture every one as it is now (`--storage` for screens behind a sign-in). This is the list the build has to cover.
+
 Then name the project's niche and find its leaders: the best shipped products in the same field, judged by design awards, store editorial and real use (`references/niche.md`). Write `.rda/niche.md`.
-**Done when** you have the user's references (or their answer that there are none) and `.rda/niche.md` names the niche, its neighbours and four to six leaders.
+**Done when** you have the user's references (or their answer that there are none), `.rda/niche.md` names the niche, its neighbours and four to six leaders, and, for a redesign, `.rda/screens.md` lists every screen with a current capture.
 
 ### 4. Reverse-design
 
@@ -117,7 +119,7 @@ Show the boards with their one-line reasons and a one-line slop result, then sto
 
 ### 8. Build
 
-Build from `DESIGN.md`, following `references/build-and-check.md`: tokens first, a spacing scale, one focal point per screen, WCAG AA contrast, real copy, one icon family, restraint everywhere except the signature move. Build 3D scenes to the budgets in `references/3d.md`. Apply the scouted skills where they fit.
+Build from `DESIGN.md`, following `references/build-and-check.md`. Before installing anything, find the project's package manager from its lockfile and use only that one. For a redesign, the boards show a few hero screens but the job is every screen in `.rda/screens.md`: restyle the shared parts first, then the brand assets and entry screens, then each page in turn, and tick each line as it's done. Then: tokens first, a spacing scale, one focal point per screen, WCAG AA contrast, real copy, one icon family, restraint everywhere except the signature move. Build 3D scenes to the budgets in `references/3d.md`. Apply the scouted skills where they fit.
 **Done when** the page runs locally.
 
 ### 9. Self-check
@@ -130,7 +132,8 @@ node scripts/look.mjs http://localhost:3000 --frames 8 --out .rda/look      # sc
 ```
 
 The audit checks fonts, contrast, overflow, line length, type scale, headings, palette, tap targets, images, small text, script errors, reduced motion, icons and slop at desktop and mobile sizes, and, for WebGL pages, the 3D scene's rendering, budgets, fallbacks and assets. Fix every FAIL; fix or justify every WARN; run it again, up to three rounds. Open the screenshots and frames, compare them with the chosen board, and log what you see.
-**Done when** the audit shows 0 FAIL and every screenshot has a looks entry. Report to the user: the screenshots, the audit summary, the slop result, and anything you couldn't match. If a slop tell remains, ask: fix or keep?
+For a redesign, capture every screen in `.rda/screens.md` after the build, at desktop and phone width and in each theme, and look at all of them, not only the screens on the board. The commonest way a redesign fails is a new hero page beside a dozen pages that only changed colour.
+**Done when** the audit shows 0 FAIL, every screenshot has a looks entry, and, for a redesign, every line in `.rda/screens.md` is ticked with an after-capture. Report to the user: the screenshots, the audit summary, the slop result, and anything you couldn't match. If a slop tell remains, ask: fix or keep?
 
 ### 10. Close: what you learned about their taste
 
@@ -177,4 +180,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `3d.md` (3D only), `audit/`, `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `3d.md` (3D only), `audit/`, `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).

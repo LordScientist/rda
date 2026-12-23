@@ -24,6 +24,12 @@
 
 **Quality floor, every time.** Responsive down to 360px wide, visible keyboard focus, `prefers-reduced-motion` respected, images with `alt` text and set dimensions, semantic headings in order, fonts loaded with `display=swap`.
 
+**The project's own tools.** Install with the package manager the project already uses, which its lockfile names: `pnpm-lock.yaml` means pnpm, `yarn.lock` yarn, `bun.lock` or `bun.lockb` bun, `package-lock.json` npm. Running a different one rewrites `node_modules` under the user's running dev server and can break it, and it leaves a second lockfile behind. With no lockfile, ask. In a separate worktree of the user's repository, use the same manager as their main checkout, because the worktree's lockfile and theirs have to agree.
+
+**Every screen, not just the hero.** In a redesign, work through `.rda/screens.md` (SKILL.md, stage 3). The boards show two or three screens; the user will open all of them. Restyle the shared parts first (buttons, fields, badges, tabs, cards, notices, charts), because that changes every page at once. Then the brand assets and entry screens (logo, favicon, splash, sign-in), which are the first and most-seen things. Then each page, removing the old look's own devices (colour stripes, soft tints, rounded pills, glows) rather than recolouring them.
+
+**Commit what you meant to.** When the user asks for commits in phases, check what each commit holds before making it (`git diff --cached --name-status`); earlier `git rm` or `git add` calls stay staged and slip into the next commit. Each phase should build on its own: check it by checking the commit out into a temporary worktree and running the type-check or build there.
+
 **Companions.** Use the skills you scouted where they fit: a typography skill while setting type, a critique or polish skill once the page exists. If the project uses a component system (Astryx, shadcn/ui, a house library), theme it from the DESIGN.md tokens instead of fighting it.
 
 ## Self-check
@@ -60,8 +66,9 @@ There are two layers. The audit script measures everything that can be measured,
 
    Each finding names the element (for example `main > p.lede`) and the measured value, so you can fix it in code without seeing the page.
 2. **Fix** every FAIL. Fix every WARN too, or write down why it's deliberate (a WARN for a decorative 11px caption may be fine).
-3. **Look.** Open the screenshots in `.rda/audit/` and compare them with the chosen direction board, writing what you see in `.rda/looks.md` (`references/looking.md`). For scroll-driven pages and 3D, capture frames down the page with `node scripts/look.mjs <url> --frames 8 --out .rda/look` and compare them with the storyboard. Work through the checklist below and list the differences that matter, most visible first. For example: "hero is 30% shorter than the board, so the headline wraps to four lines", "accent used on six elements, board uses it only on the main button".
-4. **Run the audit again** after fixing. **Stop** at 0 FAIL with every WARN fixed or justified and the visual list empty, or after three rounds. If something still can't be matched, tell the user what and why.
+3. **Cover every screen.** For a redesign, capture every line of `.rda/screens.md` too, not only the audited page. Pass each URL as its own argument; in zsh `$URLS` doesn't split into words, so use an array (`urls=(a b c); node scripts/look.mjs $urls ...`). `look.mjs` exits 1 and says how many captures failed when some didn't load, and 2 when none did. Never report a run with SKIP lines as complete.
+4. **Look.** Open the screenshots in `.rda/audit/` and compare them with the chosen direction board, writing what you see in `.rda/looks.md` (`references/looking.md`). For scroll-driven pages and 3D, capture frames down the page with `node scripts/look.mjs <url> --frames 8 --out .rda/look` and compare them with the storyboard. Work through the checklist below and list the differences that matter, most visible first. For example: "hero is 30% shorter than the board, so the headline wraps to four lines", "accent used on six elements, board uses it only on the main button".
+5. **Run the audit again** after fixing. **Stop** at 0 FAIL with every WARN fixed or justified and the visual list empty, or after three rounds. If something still can't be matched, tell the user what and why.
 
 If you can't see images, say so in your report and rely on the audit. Don't claim a visual match you couldn't check.
 
