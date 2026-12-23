@@ -25,6 +25,27 @@ export function findChrome() {
   return null;
 }
 
+// Browsers still running, each with its throwaway profile. Whatever ends the script, they go with it:
+// a profile weighs 13 MB or more, and leftovers fill the temporary disk.
+const running = new Map();
+function dispose(proc) {
+  const profile = running.get(proc);
+  if (!profile) return;
+  running.delete(proc);
+  // Stop its helper processes with it: left alone they write one last file into the deleted folder.
+  try { process.platform === "win32" ? proc.kill() : process.kill(-proc.pid, "SIGKILL"); } catch {}
+  // Synchronous, because the script may be exiting. Look again after a moment, to be sure it stays gone.
+  let problem;
+  for (let i = 0; i < 40; i++) {
+    try { rmSync(profile, { recursive: true, force: true }); problem = null; } catch (e) { problem = e; }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    if (!existsSync(profile)) return;
+  }
+  console.error(`Could not delete the temporary browser profile ${profile}${problem ? ": " + problem.message : ""}`);
+}
+process.on("exit", () => [...running.keys()].forEach(dispose));
+for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.on(signal, () => process.exit(code));
+
 /**
  * Start a headless browser with one tab. WebGL runs on the software renderer
  * (SwiftShader), so 3D scenes render, slowly, on machines without a GPU.
@@ -35,10 +56,11 @@ export async function launch() {
   const profile = mkdtempSync(join(tmpdir(), "rda-browser-"));
   const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile,
     "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--enable-unsafe-swiftshader",
-    "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore" });
+    "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
+  running.set(proc, profile);
   const portFile = join(profile, "DevToolsActivePort");
   for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
-  if (!existsSync(portFile)) { proc.kill(); throw new Error("The browser did not start."); }
+  if (!existsSync(portFile)) { dispose(proc); throw new Error("The browser did not start."); }
   const port = readFileSync(portFile, "utf8").split("\n")[0];
   const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
   const { webSocketDebuggerUrl } = await res.json();
@@ -62,7 +84,7 @@ export async function launch() {
     const off = on((m) => { if (m.method === method) { clearTimeout(t); off(); ok(true); } });
     const t = setTimeout(() => { off(); ok(false); }, ms);
   });
-  const close = () => { try { ws.close(); } catch {} proc.kill(); setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500); };
+  const close = () => { try { ws.close(); } catch {} dispose(proc); };
 
   await send("Page.enable");
   await send("Runtime.enable");
