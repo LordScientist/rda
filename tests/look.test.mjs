@@ -1,9 +1,10 @@
 // Run from the repo root with: node --test      (Node 22+ and Chrome, Chromium or Edge)
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { folder, page, pixel, run, serve } from "./helpers.mjs";
+import { decodePng } from "../skills/rda/scripts/lib/browser.mjs";
 
 const QUICK = ["--widths", "800", "--parts", "0", "--wait", "50"];
 const images = (dir) => readdirSync(dir).filter((f) => f.endsWith(".png")).sort();
@@ -77,4 +78,35 @@ test("a sign-in saved for another site is not given to this one, and that is rep
   assert.deepEqual(pixel(join(out.dir, images(out.dir)[0]), 5, 5), RED);
   assert.match(r.stdout, /not restored.*app\.example\.com/is);
   assert.equal(r.code, 1);
+});
+
+/** Which of these colours appear anywhere in the PNGs. */
+const coloursIn = (files, colours) => colours.filter(([r, g, b]) => files.some((f) => {
+  const { data } = decodePng(readFileSync(f));
+  for (let i = 0; i < data.length; i += 4) if (data[i] === r && data[i + 1] === g && data[i + 2] === b) return true;
+  return false;
+}));
+const solid = (r, g, b) => page(`body{background:rgb(${r},${g},${b})}`);
+
+test("--sheet puts every capture on one contact sheet", async (t) => {
+  const colours = [[200, 40, 40], [40, 160, 60], [50, 70, 210]];
+  const site = await serve(t, Object.fromEntries(colours.map((c, i) => [`/p${i}`, solid(...c)]))), out = folder(t);
+  const r = await run("look.mjs", ...colours.map((_, i) => `${site}/p${i}`), "--sheet", ...QUICK, "--out", out.dir);
+  assert.equal(r.code, 0, r.stderr);
+  const sheets = images(out.dir).filter((f) => f.startsWith("contact-sheet"));
+  assert.equal(sheets.length, 1);
+  assert.match(r.stdout, new RegExp(sheets[0]));
+  assert.deepEqual(coloursIn(sheets.map((f) => join(out.dir, f)), colours), colours);
+});
+
+test("many captures spread over several sheets small enough to read, and old sheets go", async (t) => {
+  const colours = Array.from({ length: 20 }, (_, i) => [20 + i * 11, 90, 230 - i * 11]);
+  const site = await serve(t, Object.fromEntries(colours.map((c, i) => [`/p${i}`, solid(...c)]))), out = folder(t);
+  out.write("contact-sheet-9.png", "left over from a longer run");
+  const r = await run("look.mjs", ...colours.map((_, i) => `${site}/p${i}`), "--sheet", ...QUICK, "--out", out.dir);
+  assert.equal(r.code, 0, r.stderr);
+  const sheets = images(out.dir).filter((f) => f.startsWith("contact-sheet")).map((f) => join(out.dir, f));
+  assert.ok(sheets.length > 1 && !sheets.some((f) => f.endsWith("-9.png")), sheets.join());
+  for (const f of sheets) { const { width, height } = decodePng(readFileSync(f)); assert.ok(width <= 1600 && height <= 1600, `${width}x${height}`); }
+  assert.deepEqual(coloursIn(sheets, colours), colours);
 });
