@@ -38,6 +38,12 @@ export function runIn(cwd, script, ...args) {
     (err, stdout, stderr) => ok({ code: err ? err.code : 0, stdout, stderr })));
 }
 
+/** Run a script with extra environment variables. */
+export function runWith(env, script, ...args) {
+  return new Promise((ok) => execFile(process.execPath, [join(SCRIPTS, script), ...args], { env: { ...process.env, ...env } },
+    (err, stdout, stderr) => ok({ code: err ? err.code : 0, stdout, stderr })));
+}
+
 /** The colour of one pixel in a saved PNG, as [r, g, b]. */
 export function pixel(file, x, y) {
   const { width, data } = decodePng(readFileSync(file)), o = (y * width + x) * 4;
