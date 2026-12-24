@@ -24,7 +24,7 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 
 - **Full pipeline**: a new website or page, a 3D site, a redesign, a new logo or identity. Run every stage. When the user asks for a whole product to look better ("make it look nice", "polished", "sleek", "modern"), that's a redesign, even if it already has a style: the current look becomes one option among the directions, not the answer. The result must transform it (`references/niche.md`, step 5).
 - **Light pass**: one part of a page (a section, the fonts, a component) in a project whose direction the user is happy with (`DESIGN.md`, brand files, an established style). Skip stages 2-4 and present 2-3 options for that part. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit. If unsure whether the user is happy with the current direction, ask in one line.
-- **No pipeline**: a precise instruction ("make the button #1A73E8"). Just do it.
+- **No pipeline**: a precise instruction ("make the button #1A73E8"). Just do it, once you know which thing on the screen it means (see "Feedback" below).
 
 If the user says to skip ahead ("just build it", "surprise me"), say in one line which stages you're skipping, choose for them, and still run stage 9.
 
@@ -35,6 +35,8 @@ Stop and wait for the user at exactly these points. Everywhere else, proceed.
 1. **Before installing anything** (a skill or a package): name it, its publisher, its numbers (installs, stars, audits), what it adds, and the install command. Wait for a yes.
 2. **When there are no references**: ask once whether they have sketches, screenshots, brand files, sites they like or a Figma file. If not, say you'll research examples yourself, and continue.
 3. **Before building**: the user picks a direction. Building the wrong direction well is still building the wrong direction.
+
+**Feedback** is the one other reason to stop. When a comment could mean more than one thing on the screen ("remove the lines"), point at the candidates in a picture and ask which, before changing anything (`references/looking.md`, "Which one did they mean?"). When only one thing fits, just change it.
 
 ## Website pipeline
 

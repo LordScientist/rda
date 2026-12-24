@@ -16,6 +16,7 @@ Design is judged with the eyes. A model that calls a font "elegant" from its nam
 | Scroll stories and 3D | `node scripts/look.mjs <url> --frames 8 --out .rda/look` | `.rda/look/*-frame*.png` |
 | App screens behind a sign-in | `node scripts/look.mjs <url> --storage .rda/state.json --out .rda/look` (the audit takes `--storage` too) | `.rda/look/*.png` |
 | Every screen of an app | `node scripts/look.mjs --screens .rda/screens.md --base <url> --theme light,dark --sheet --parts 0 --out .rda/after` | `contact-sheet-*.png` first, then the full images |
+| What a comment points at | `node scripts/look.mjs <url> --point "<selector>" --point "<selector>" --out .rda/which` | `.rda/which/*-point*.png` |
 | Logos | the test sheet (`references/logo.md`) | the rendered sheet |
 
 When a script prints `BLOCKED`, the site refuses automated visits. Never try to get around the check: open the site in a browser tool the user can see, or ask them for a screenshot.
@@ -48,6 +49,28 @@ For any page, board or specimen:
 6. **Details.** Alignment, icon consistency, image edges, the quality of small things.
 7. **Feel.** Three words for what it's like. Do they match the brief's three feeling words?
 8. **Against intent.** Put the build next to the chosen board and list every difference.
+
+## Which one did they mean?
+
+People describe what they see, not what it's called in the code. "The gradient lines" can be a sheen on a card, or a row of flat coloured stripes that merely looks like one. Change the wrong thing and the user loses something they liked, keeps what they didn't, and has to explain it twice. So, before acting on a comment about something on the screen:
+
+1. **Look at a current capture of the screen they mean**, in the theme and size they use. If they sent a screenshot, start from that.
+2. **List everything the words could fit**, going by appearance. Search the picture, not the code: the name you'd use for it may not be the one they used.
+3. **Only one thing fits?** Change it, and don't ask. Name it in your reply ("I removed the stripes on the day strip"), so a wrong guess is caught at once.
+4. **Two or more?** Outline and number them, open the picture to check each mark is on the right thing, then send it with one short question:
+
+   ```bash
+   node scripts/look.mjs <url> --widths 1440 --point ".card .sheen" --point ".day-strip .stripe" --out .rda/which
+   ```
+
+   > Which lines did you mean: **1**, the sheen on the card, or **2**, the coloured stripes on the day strip? Or both?
+
+   Put your best guess first, describe each in the user's kind of words (never the selector), and offer "both" when that makes sense. Change nothing until they answer.
+5. **Afterwards, show the same spot again**, and check that the other candidates haven't changed.
+
+Candidates close together share one picture; those far apart get one each. `--point` takes any CSS selector and outlines every match; it works with `--storage` and `--theme`. If it reports `Not found or not visible`, fix the selector rather than leaving that candidate out. If you can't ask (nobody is there to answer), change only the likeliest one, and say what else it could have been.
+
+This covers *where*. When the place is clear but the wish isn't ("make it pop"), show two or three options for that part instead (the light pass in `SKILL.md`).
 
 ## Without vision
 
