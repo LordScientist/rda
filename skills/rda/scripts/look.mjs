@@ -32,24 +32,28 @@
 //   --base URL         the site those routes belong to
 //   --sheet            also save contact-sheet-N.png: every capture side by side, one row per screen,
 //                      showing the first screen and a half of each page
+//   --point "CSS"      instead of the whole page, save a close-up with everything matching CSS outlined
+//                      and numbered; repeat it for each thing a comment could mean, then ask the user which
 //   --storage FILE     restore saved localStorage/sessionStorage first, to see screens behind a sign-in
 //                      (JSON: { origin, localStorage: {...}, sessionStorage: {...} }; saved on one
 //                      localhost port, it works on every other)
 //   --wait MS          extra time after load, for intros and 3D scenes (default 1200)
 //
-// Exit codes: 0 done, 1 a page looked blank, some captures failed, a page's files were missing, or a theme
-// or sign-in wasn't applied, 2 usage or browser error, or nothing captured.
+// Exit codes: 0 done, 1 a page looked blank, some captures failed, a page's files were missing, a theme
+// or sign-in wasn't applied, or a --point matched nothing, 2 usage or browser error, or nothing captured.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { evaluate, imageDifference, imageVariety, launch, open, sameSite, screenshot, sleep, storageOrigin, storageScript } from "./lib/browser.mjs";
 import { isWeb, openable } from "./lib/local.mjs";
+import { pointAt } from "./lib/point.mjs";
 import { readScreens } from "./lib/screens.mjs";
 import { contactSheets } from "./lib/sheet.mjs";
 
 const args = process.argv.slice(2);
-const VALUED = ["--out", "--widths", "--frames", "--wait", "--parts", "--storage", "--theme", "--screens", "--base"];
+const VALUED = ["--out", "--widths", "--frames", "--wait", "--parts", "--storage", "--theme", "--screens", "--base", "--point"];
 const opt = (n, d) => { const i = args.indexOf(n); return i === -1 ? d : args[i + 1]; };
+const points = args.flatMap((a, i) => (args[i - 1] === "--point" ? [a] : []));
 // A list of URLs that arrived as one argument (zsh doesn't split "$URLS"; quoted lists don't either)
 // is split here. A local path with spaces stays whole, because its pieces aren't all URLs.
 const splitList = (a) => { const p = a.trim().split(/\s+/); return p.length > 1 && p.every((x) => /^[a-z]+:\/\//i.test(x)) ? p : [a]; };
@@ -64,7 +68,7 @@ if (opt("--screens", "")) {
   manual = list.manual;
 }
 if (!targets.length) {
-  console.error("Usage: node look.mjs <url-or-file> [more ...] [--screens FILE --base URL] [--out DIR] [--widths 1440,390] [--theme light,dark] [--sheet] [--frames N] [--wait MS]");
+  console.error("Usage: node look.mjs <url-or-file> [more ...] [--screens FILE --base URL] [--out DIR] [--widths 1440,390] [--theme light,dark] [--sheet] [--frames N] [--point CSS ...] [--wait MS]");
   process.exit(2);
 }
 const outDir = opt("--out", ".rda/look");
@@ -94,7 +98,7 @@ const shown = (u) => u.replace(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d
 
 mkdirSync(outDir, { recursive: true });
 let b, blank = 0, skipped = 0;
-const saved = [], shots = [], fontNotes = [], sameThemes = [], absent = [];
+const saved = [], shots = [], fontNotes = [], sameThemes = [], absent = [], pointed = [], notFound = [];
 let sheets = [];
 try {
   b = await launch();
@@ -120,6 +124,18 @@ try {
             return { headings: face("h1") || face("h2"), text: face("main p") || face("p") };
           });
           fontNotes.push(`${base}: headings ${f.headings || "none found"}; text ${f.text || "none found"}`);
+        }
+        if (points.length) {
+          const p = await pointAt(b, points, h);
+          if (p.invalid.length) throw new Error(`${p.invalid.join(", ")}: not a valid CSS selector.`);
+          for (const s of p.shots) {
+            const f = join(outDir, `${name}-point${p.shots.length > 1 ? s.numbers.join("") : ""}.png`);
+            writeFileSync(f, s.png);
+            saved.push(f);
+          }
+          if (p.notes.length) pointed.push(`${name}: ${p.notes.join(", ")}`);
+          for (const s of p.missing) notFound.push(`${name}: ${s}`);
+          continue;
         }
         const file = join(outDir, `${name}.png`);
         const png = await screenshot(b, { full: true });
@@ -172,11 +188,15 @@ try {
   process.exit(2);
 }
 const wanted = targets.length * widths.length * themes.length;
+const lost = notFound.length ? `Not found or not visible:\n  ${notFound.join("\n  ")}` : "";
+if (!saved.length && lost) { console.error(`Nothing was captured. ${lost}`); process.exit(2); }
 if (!saved.length) {
   console.error(`Nothing was captured: all ${wanted} capture(s) failed (see the SKIP and BLOCKED lines above). Check each URL or path is right and the server is running.`);
   process.exit(2);
 }
 console.log("Saved:\n  " + saved.join("\n  "));
+if (pointed.length) console.log("\nNumbered on the picture:\n  " + pointed.join("\n  "));
+if (lost) console.log("\n" + lost);
 if (sheets.length) console.log("\nContact sheets (start here, then open the full images for detail):\n  " + sheets.join("\n  "));
 if (skipped) console.log(`\n${skipped} of ${wanted} capture(s) failed (see the SKIP and BLOCKED lines above); the list is incomplete.`);
 if (manual.length) console.log(`\nNot captured, because a URL alone doesn't reach them. Open each one and capture it yourself:\n  ${manual.join("\n  ")}`);
@@ -190,4 +210,4 @@ if (fontNotes.length) console.log("\nFonts in use (computed styles):\n  " + font
 console.log(`
 Open every image above and look before you judge or describe the page.
 Note in .rda/looks.md, one line each: the file, what you actually see, and what it means for the design.`);
-process.exit(blank || skipped || sameThemes.length || notRestored.length || absent.length ? 1 : 0);
+process.exit(blank || skipped || sameThemes.length || notRestored.length || absent.length || notFound.length ? 1 : 0);
