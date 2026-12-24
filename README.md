@@ -30,6 +30,7 @@ Ask for what you want in your own words:
 - "Redesign this app, it looks generic"
 - "Make a 3D landing page for my game"
 - "Design me a logo"
+- "Audit my design and tell me what to fix"
 
 It helps to put things you like in an `inspiration/` folder first: screenshots, sketches, brand files, saved images. If you have none, RDA finds its own references.
 
@@ -53,7 +54,7 @@ It also asks when your feedback could mean more than one thing. It outlines and 
 6. **Directions.** Builds two or three different visual boards.
 7. **You pick.** Your choice is written down in `DESIGN.md`.
 8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
-9. **Self-check.** Audits the result, fixes what fails, and compares it with the board you chose.
+9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
 10. **Taste.** Offers to remember what you liked. It saves only what you approve.
 
 Logos and 3D sites have their own versions of these steps. A small, exact request, such as "make this button blue", skips all of it.

@@ -1,6 +1,6 @@
 ---
 name: rda
-description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it scouts the open skills ecosystem for the best current skills, studies the leaders of the project's niche and award-winning work, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from, then builds and checks the result with screenshots and scripted audits, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
+description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it scouts the open skills ecosystem for the best current skills, studies the leaders of the project's niche and award-winning work, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from, then builds and checks the result with screenshots, scripted audits and specialist reviewers, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
 license: MIT
 ---
 
@@ -24,6 +24,7 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 
 - **Full pipeline**: a new website or page, a 3D site, a redesign, a new logo or identity. Run every stage. When the user asks for a whole product to look better ("make it look nice", "polished", "sleek", "modern"), that's a redesign, even if it already has a style: the current look becomes one option among the directions, not the answer. The result must transform it (`references/niche.md`, step 5).
 - **Light pass**: one part of a page (a section, the fonts, a component) in a project whose direction the user is happy with (`DESIGN.md`, brand files, an established style). Skip stages 2-4 and present 2-3 options for that part. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit. If unsure whether the user is happy with the current direction, ask in one line.
+- **Audit only**: the user wants existing work reviewed, not changed. Write a short brief from the product itself, capture every screen, run the script audit, then the specialists (`references/specialists.md`, steps 1 to 3). Report what's good and what needs fixing, most important first, and ask what to fix.
 - **No pipeline**: a precise instruction ("make the button #1A73E8"). Just do it, once you know which thing on the screen it means (see "Feedback" below).
 
 If the user says to skip ahead ("just build it", "surprise me"), say in one line which stages you're skipping, choose for them, and still run stage 9.
@@ -141,7 +142,9 @@ node scripts/look.mjs http://localhost:3000 --frames 8 --out .rda/look      # sc
 
 The audit checks fonts, contrast, overflow, line length, type scale, headings, palette, tap targets, images, small text, script errors, reduced motion, icons and slop at desktop and mobile sizes, and, for WebGL pages, the 3D scene's rendering, budgets, fallbacks and assets. Fix every FAIL; fix or justify every WARN; run it again, up to three rounds. Open the screenshots and frames, compare them with the chosen board, and log what you see.
 For a redesign, capture every screen in `.rda/screens.md` after the build, at desktop and phone width and in each theme (the stage 3 command, with `--out .rda/after`), and look at all of them, not only the screens on the board. The commonest way a redesign fails is a new hero page beside a dozen pages that only changed colour.
-**Done when** the audit shows 0 FAIL, every screenshot has a looks entry, and, for a redesign, every line in `.rda/screens.md` is ticked with an after-capture. Report to the user: the screenshots, the audit summary, the slop result, and anything you couldn't match. If a slop tell remains, ask: fix or keep?
+
+**Then send the specialists** (`references/specialists.md`). Once the script audit shows 0 FAIL, send three to five subagents, each with one subject: UX, type and spacing, motion, colour and icons, access, direction. Each studies its subject first, writes a card of 8 to 12 rules with their sources, and only then reviews the captures: what's good, what needs fixing, and how. They edit nothing. Check and fix their important findings, then send one new auditor to check the finished work against every rule on every card. Without subagents, do the same alone, one subject at a time. For a light pass, one or two are enough.
+**Done when** the audit shows 0 FAIL, every screenshot has a looks entry, the final audit has no important rule unmet (or the user knows which and why), and, for a redesign, every line in `.rda/screens.md` is ticked with an after-capture. Report to the user: the screenshots, the audit summary, the slop result, how many of the specialists' rules are met, and anything you couldn't match. If a slop tell remains, ask: fix or keep?
 
 ### 10. Close: what you learned about their taste
 
@@ -181,6 +184,7 @@ A 3D site runs the website pipeline with these additions, all detailed in `refer
 | See fonts | `scripts/specimen.mjs` | Each font's specimen page on its library, captured with a browser tool |
 | See pages, references, boards, sheets | `scripts/look.mjs` (Node 22+, Chrome/Chromium/Edge; set `CHROME_PATH` if not found) | A browser tool (Playwright, Chrome DevTools); ask the user for screenshots |
 | Measure a page or board | `scripts/audit_page.mjs` | The checklist in `references/build-and-check.md`, applied to screenshots |
+| Review by subject | Subagents, one per specialist (`references/specialists.md`) | The same reviews done one after another by the lead agent |
 | Browse galleries | A browser tool | Web search and page fetch; ask for screenshots |
 | Find photos and art | Pinterest in a browser tool, the user's own boards and inspiration folder (`references/imagery.md`) | Museum open-access collections and Unsplash; ask the user to save pins they choose |
 | Read sketches and designs | Figma connection, image attachments | Ask the user to export frames as PNG |
@@ -189,4 +193,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `3d.md` (3D only), `audit/`, `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
