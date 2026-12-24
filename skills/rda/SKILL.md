@@ -17,7 +17,7 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 1. **Do the stages in order.** Each ends with a file and a "done when" test. If `.rda/` exists, read it and resume at the first unfinished stage.
 2. **Look, don't assume.** Never judge or describe anything visual (a font, a reference, an icon, a board, a page, a scene) without a current image of it. Render it with the scripts, open the image, and write what you see in `.rda/looks.md`. If you can't view images, say so, rely on measurements, and ask the user to look. Details: `references/looking.md`.
 3. **Measure before claiming.** Prefer a script's result over your impression: the scout for skills, `check_fonts.py` for fonts, the audit for pages.
-4. **No slop.** Make every visible choice for a reason from this brief. The audit's slop gate flags generic tells; the user decides what stays. `references/anti-slop.md`.
+4. **No slop.** Make every visible choice for a reason from this brief. No gradients on cards, buttons or panels; real icons and fonts, chosen from many. The audit's slop gate flags generic tells; the user decides what stays. `references/anti-slop.md`.
 5. **Keep messages short**: what you found, what you need from the user, nothing else.
 
 ## Pick the right weight
@@ -100,8 +100,14 @@ python3 scripts/check_fonts.py "Font One" "Font Two"
 node scripts/specimen.mjs "Font One" "Font Two" --text "<a real headline>" --out .rda/fonts
 ```
 
-Use the exact names and weights reported. Choose from the specimen images, not the names. If the directions use icons, choose one family per direction to match its type, and look at a sheet of the real icons beside the text (`references/icons.md`).
-**Done when** every font reports `OK`, every specimen shows `OK` loading, and each image has an entry in `.rda/looks.md`.
+Use the exact names and weights reported. Choose from the specimen images, not the names. If the directions use icons, compare many families on the icons this project needs, and choose a different one per direction to match its type (`references/icons.md`):
+
+```bash
+node scripts/icons.mjs home,house search calendar "<the project's own subjects>" --text "<a real label>" --out .rda/icons
+```
+
+**Don't pick shallowly.** The first font or icon set that comes to mind is the one every generated page uses. Look at eight or more fonts and two sheets of icon families before you shortlist, and say in one line why each choice beat the runners-up. When nothing fits, combine or adapt open icons to match the family; don't settle.
+**Done when** every font reports `OK`, every specimen shows `OK` loading, the shortlist says what was considered and why it lost, and each image has an entry in `.rda/looks.md`.
 
 ### 6. Directions
 

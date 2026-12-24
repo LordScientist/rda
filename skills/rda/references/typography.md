@@ -26,7 +26,7 @@ A name tells you nothing about how a face feels. Render the candidates on the br
 node scripts/specimen.mjs "Fraunces" "Hanken Grotesk" --text "Hand-thrown stoneware" --paragraph "<a real paragraph>" --out .rda/fonts
 ```
 
-The specimen shows each face at display size, every weight, a size ladder, the character set, the letters people confuse (Il1, O0, rn and m), the real italic, and the pair working together as a headline over body text. It checks in the browser that each face really loaded, so the image never shows a fallback. Compare two or three candidate pairs this way, and write what you see in `.rda/looks.md` (`references/looking.md`). Choose from the images, not from the names.
+The specimen shows each face at display size, every weight, a size ladder, the character set, the letters people confuse (Il1, O0, rn and m), the real italic, and the pair working together as a headline over body text. It checks in the browser that each face really loaded, so the image never shows a fallback. Start from at least eight candidate faces drawn from both libraries and from what the field's leaders use, not from the first names that come to mind; cut to two or three pairs that differ clearly in voice. Compare those pairs this way, and write what you see in `.rda/looks.md` (`references/looking.md`). Choose from the images, not from the names.
 
 If a scouted typography skill is installed, use its rules for setting the text. It may tell the agent not to propose new typefaces unless asked; in RDA, choosing typefaces is part of the job the user asked for.
 
