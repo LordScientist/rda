@@ -16,6 +16,9 @@
 // It also prints the fonts each page really uses (headings and text), read from
 // computed styles, so references can be described from fact, not from memory.
 //
+// Local files are opened through a small server on this machine, so CSS masks and modules work
+// as they would online, and files a page asks for that don't exist are named.
+//
 // Options:
 //   --out DIR          where to save (default .rda/look)
 //   --widths 1440,390  viewport widths (default desktop and mobile)
@@ -34,11 +37,13 @@
 //                      localhost port, it works on every other)
 //   --wait MS          extra time after load, for intros and 3D scenes (default 1200)
 //
-// Exit codes: 0 done, 1 a page looked blank, some captures failed, or a theme or sign-in wasn't applied, 2 usage or browser error, or nothing captured.
+// Exit codes: 0 done, 1 a page looked blank, some captures failed, a page's files were missing, or a theme
+// or sign-in wasn't applied, 2 usage or browser error, or nothing captured.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { evaluate, imageDifference, imageVariety, launch, open, sameSite, screenshot, sleep, storageOrigin, storageScript, toUrl } from "./lib/browser.mjs";
+import { evaluate, imageDifference, imageVariety, launch, open, sameSite, screenshot, sleep, storageOrigin, storageScript } from "./lib/browser.mjs";
+import { isWeb, openable } from "./lib/local.mjs";
 import { readScreens } from "./lib/screens.mjs";
 import { contactSheets } from "./lib/sheet.mjs";
 
@@ -89,13 +94,14 @@ const shown = (u) => u.replace(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d
 
 mkdirSync(outDir, { recursive: true });
 let b, blank = 0, skipped = 0;
-const saved = [], shots = [], fontNotes = [], sameThemes = [];
+const saved = [], shots = [], fontNotes = [], sameThemes = [], absent = [];
 let sheets = [];
 try {
   b = await launch();
   for (const target of targets) {
-    const url = toUrl(target), base = uniqueSlug(target);
-    let left = widths.length * themes.length;
+    let left = widths.length * themes.length, site;
+    try { site = await openable(target); } catch (e) { skipped += left; console.error(`SKIP  ${target}: ${e.message}`); continue; }
+    const { url } = site, base = uniqueSlug(target);
     visits: for (const w of widths) {
       const h = w < 768 ? 844 : 900, byTheme = {};
       for (const theme of themes) {
@@ -155,6 +161,8 @@ try {
       }
       if (byTheme.light && byTheme.dark && imageDifference(byTheme.light, byTheme.dark) < 0.01) sameThemes.push(`${base} at ${w}px`);
     }
+    for (const f of site.missing) absent.push(`${f}  (asked for by ${target})`);
+    site.close();
   }
   if (args.includes("--sheet") && shots.length) sheets = await contactSheets(b, shots, outDir);
   b.close();
@@ -172,13 +180,14 @@ console.log("Saved:\n  " + saved.join("\n  "));
 if (sheets.length) console.log("\nContact sheets (start here, then open the full images for detail):\n  " + sheets.join("\n  "));
 if (skipped) console.log(`\n${skipped} of ${wanted} capture(s) failed (see the SKIP and BLOCKED lines above); the list is incomplete.`);
 if (manual.length) console.log(`\nNot captured, because a URL alone doesn't reach them. Open each one and capture it yourself:\n  ${manual.join("\n  ")}`);
-const notRestored = targets.filter((x) => !sameSite(savedOn, new URL(toUrl(x)).origin));
+const notRestored = targets.filter((x) => isWeb(x) && !sameSite(savedOn, new URL(x).origin));
 if (notRestored.length) console.log(`\nStorage not restored: ${storage} was saved on ${savedOn}, not on:\n  ${notRestored.join("\n  ")}
 These pages were captured signed out.`);
+if (absent.length) console.log(`\nMissing files, so the captures show gaps where these belong:\n  ${absent.join("\n  ")}`);
 if (sameThemes.length) console.log(`\nTheme not applied:\n  ${sameThemes.map((s) => s + ": light and dark look the same").join("\n  ")}
 The page has one theme, or it saves its own setting: add that setting under "themes" in the --storage file.`);
 if (fontNotes.length) console.log("\nFonts in use (computed styles):\n  " + fontNotes.join("\n  "));
 console.log(`
 Open every image above and look before you judge or describe the page.
 Note in .rda/looks.md, one line each: the file, what you actually see, and what it means for the design.`);
-process.exit(blank || skipped || sameThemes.length || notRestored.length ? 1 : 0);
+process.exit(blank || skipped || sameThemes.length || notRestored.length || absent.length ? 1 : 0);

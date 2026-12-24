@@ -1,9 +1,9 @@
 // Runs the real scripts in a real headless browser against small pages served locally.
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodePng } from "../skills/rda/scripts/lib/browser.mjs";
 
@@ -27,11 +27,14 @@ export async function serve(t, pages) {
 export function folder(t) {
   const dir = mkdtempSync(join(tmpdir(), "rda-test-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return { dir, write: (name, text) => { const f = join(dir, name); writeFileSync(f, text); return f; } };
+  return { dir, write: (name, text) => { const f = join(dir, name); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); return f; } };
 }
 
-export function run(script, ...args) {
-  return new Promise((ok) => execFile(process.execPath, [join(SCRIPTS, script), ...args],
+export const run = (script, ...args) => runIn(process.cwd(), script, ...args);
+
+/** Run a script from another working folder. */
+export function runIn(cwd, script, ...args) {
+  return new Promise((ok) => execFile(process.execPath, [join(SCRIPTS, script), ...args], { cwd },
     (err, stdout, stderr) => ok({ code: err ? err.code : 0, stdout, stderr })));
 }
 

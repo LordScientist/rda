@@ -48,6 +48,7 @@ There are two layers. The audit script measures everything that can be measured,
 
    | Check | FAIL or WARN when |
    |---|---|
+   | files | a local page or board asks for a file that doesn't exist, or that sits outside the project (FAIL) |
    | content | the page shows no text, even on a second try (FAIL); nothing else is checked then |
    | fonts | a DESIGN.md font didn't load, after two tries (FAIL), or text uses a font that wasn't loaded as a web font (WARN) |
    | contrast | text is below WCAG AA: 4.5:1, or 3:1 for large text (FAIL); measured against the pixels really behind the letters. Text over photos, gradients or 3D is listed to check by eye (WARN) |

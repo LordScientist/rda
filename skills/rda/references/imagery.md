@@ -42,5 +42,5 @@ Export WebP around 1600px wide for full-width bands (800px for framed images), a
 ## 5. Check it
 
 - **The audit can't judge contrast over a photo.** It lists each text that sits on one, as a WARN to check by eye. Open the capture, look at every one it names, and keep text over the darkest, quietest part of the image. Crush the shadows in the treatment if needed.
-- **Boards rendered from `file://`**: Chrome won't load CSS mask images there (masks are fetched with CORS). Embed them as data URIs in the board; in the real app they load normally.
+- **Link images as ordinary files** in boards (`img/desk.webp`), masks included. `look.mjs` and `audit_page.mjs` open boards through a small local server, so they load as they would online, and any file that's missing is named. Someone who double-clicks the board gets it from disk, where Chrome won't load CSS masks: show them the captured image instead.
 - **Look at every page that has an image**, in each theme and at phone width. The phone crop is where a subject gets cut off or a title lands on a bright patch.

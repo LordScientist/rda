@@ -20,6 +20,7 @@
 //
 // Checks, at desktop (1440x900) and mobile (390x844):
 //   fonts       the expected fonts really loaded (no silent fallback); retried once before failing
+//   files       a local page or board asks for files that don't exist
 //   content     the page shows text at all (an app that never rendered fails here)
 //   contrast    every visible text element against the pixels really behind it (WCAG AA);
 //               text over a photo or other varied background is listed to check by eye
@@ -44,7 +45,8 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { decodePng, imageDifference, imageVariety, launch, open, screenshot, sleep, storageScript, toUrl } from "./lib/browser.mjs";
+import { decodePng, imageDifference, imageVariety, launch, open, screenshot, sleep, storageScript } from "./lib/browser.mjs";
+import { openable } from "./lib/local.mjs";
 
 
 // ------------------------------------------------------------------ arguments
@@ -63,7 +65,6 @@ if (typeof WebSocket === "undefined") {
   console.error("This script needs Node 22 or newer (for the built-in WebSocket). Found " + process.version + ".");
   process.exit(2);
 }
-const url = toUrl(target);
 const outDir = opt("--out") || ".rda/audit";
 const asJson = args.includes("--json");
 
@@ -677,6 +678,7 @@ const js = (b, expression) => b.send("Runtime.evaluate", { expression, returnByV
 const shots = [];
 let b;
 try {
+  const site = await openable(target), { url } = site;
   b = await launch();
   mkdirSync(outDir, { recursive: true });
   await b.send("Network.enable");
@@ -728,10 +730,12 @@ try {
   if (canvasMoves !== null && canvasMoves > 0.01) add("page", "3d", "WARN", `the 3D scene keeps moving with prefers-reduced-motion (${Math.round(canvasMoves * 100)}% of its pixels changed in 1s); stop auto-rotation, camera drift and parallax`);
   if (!still.length && !(canvasMoves > 0.01)) add("page", "motion", "PASS", "nothing keeps moving when reduced motion is requested");
 
-  if (gl) await check3dFallbacks(b, gl, errors);
+  if (gl) await check3dFallbacks(b, url, gl, errors);
+  if (site.missing.size) add("page", "files", "FAIL", `${site.missing.size} file(s) the page asks for don't exist or are outside the project, so it shows gaps`, [...site.missing].map((file) => ({ file })));
+  site.close();
   b.close();
 } catch (e) {
-  console.error((e.blocked ? "BLOCKED: " : "Audit failed: ") + e.message);
+  console.error((e.blocked ? "BLOCKED: " : "Audit failed: ") + `${target}: ${e.message}`);
   if (b) b.close();
   process.exit(2);
 }
@@ -800,7 +804,7 @@ async function measure3d(b, net) {
   return { clip, canvas };
 }
 
-async function check3dFallbacks(b, gl, errors) {
+async function check3dFallbacks(b, url, gl, errors) {
   // Pixel ratio on a typical phone (3x): uncapped canvases render 9x the pixels.
   await open(b, url, { width: 390, height: 844, mobile: true, scale: 3, settle: 1200, beforeLoad: RESTORE + GL_PROBE });
   const dpr = await js(b, `(() => { const c = [...document.querySelectorAll("canvas[data-rda-gl]")].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
@@ -827,9 +831,9 @@ async function check3dFallbacks(b, gl, errors) {
 const fails = findings.filter((f) => f.level === "FAIL").length;
 const warns = findings.filter((f) => f.level === "WARN").length;
 if (asJson) {
-  console.log(JSON.stringify({ url, screenshots: shots, allowed, fails, warns, findings }, null, 2));
+  console.log(JSON.stringify({ url: target, screenshots: shots, allowed, fails, warns, findings }, null, 2));
 } else {
-  console.log(`Audit of ${url}`);
+  console.log(`Audit of ${target}`);
   console.log(`Screenshots: ${shots.join(", ")}\n`);
   for (const f of findings) {
     console.log(`${f.level.padEnd(4)}  ${f.viewport.padEnd(7)}  ${f.check.padEnd(10)}  ${f.summary}`);

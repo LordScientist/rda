@@ -5,16 +5,10 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** A URL for a web address or a local file path. */
-export function toUrl(target) {
-  return /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(resolve(target)).href;
-}
 
 export function findChrome() {
   const candidates = [process.env.CHROME_PATH, "chromium", "chromium-browser", "google-chrome",
@@ -31,6 +25,27 @@ export function findChrome() {
   return null;
 }
 
+// Browsers still running, each with its throwaway profile. Whatever ends the script, they go with it:
+// a profile weighs 13 MB or more, and leftovers fill the temporary disk.
+const running = new Map();
+function dispose(proc) {
+  const profile = running.get(proc);
+  if (!profile) return;
+  running.delete(proc);
+  // Stop its helper processes with it: left alone they write one last file into the deleted folder.
+  try { process.platform === "win32" ? proc.kill() : process.kill(-proc.pid, "SIGKILL"); } catch {}
+  // Synchronous, because the script may be exiting. Look again after a moment, to be sure it stays gone.
+  let problem;
+  for (let i = 0; i < 40; i++) {
+    try { rmSync(profile, { recursive: true, force: true }); problem = null; } catch (e) { problem = e; }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    if (!existsSync(profile)) return;
+  }
+  console.error(`Could not delete the temporary browser profile ${profile}${problem ? ": " + problem.message : ""}`);
+}
+process.on("exit", () => [...running.keys()].forEach(dispose));
+for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.on(signal, () => process.exit(code));
+
 /**
  * Start a headless browser with one tab. WebGL runs on the software renderer
  * (SwiftShader), so 3D scenes render, slowly, on machines without a GPU.
@@ -41,10 +56,11 @@ export async function launch() {
   const profile = mkdtempSync(join(tmpdir(), "rda-browser-"));
   const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile,
     "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--enable-unsafe-swiftshader",
-    "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore" });
+    "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
+  running.set(proc, profile);
   const portFile = join(profile, "DevToolsActivePort");
   for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
-  if (!existsSync(portFile)) { proc.kill(); throw new Error("The browser did not start."); }
+  if (!existsSync(portFile)) { dispose(proc); throw new Error("The browser did not start."); }
   const port = readFileSync(portFile, "utf8").split("\n")[0];
   const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
   const { webSocketDebuggerUrl } = await res.json();
@@ -68,7 +84,7 @@ export async function launch() {
     const off = on((m) => { if (m.method === method) { clearTimeout(t); off(); ok(true); } });
     const t = setTimeout(() => { off(); ok(false); }, ms);
   });
-  const close = () => { try { ws.close(); } catch {} proc.kill(); setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500); };
+  const close = () => { try { ws.close(); } catch {} dispose(proc); };
 
   await send("Page.enable");
   await send("Runtime.enable");
@@ -170,7 +186,22 @@ export async function open(b, url, { width = 1440, height = 900, mobile = false,
     throw new Error(`could not open ${url} (${nav.errorText})${local ? ". Is the dev server running?" : ""}`);
   }
   await loaded;
-  for (const identifier of added) await b.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  // A page may move on just after loading (a sign-in check, a dev server's reload). That throws
+  // away whatever we were waiting for in it, so start again on the page it went to.
+  try {
+    for (let moves = 0; ; moves++) {
+      try { return await settled(b, settle); } catch (e) {
+        if (moves === 3 || !/navigated or closed|context was destroyed|Cannot find context|Promise was collected/i.test(e.message)) throw e;
+        await sleep(300);
+      }
+    }
+  } finally {
+    for (const identifier of added) await b.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  }
+}
+
+/** Check the page isn't a refusal, then wait for its fonts and for `settle` ms. */
+async function settled(b, settle) {
   const answer = await evaluate(b, () => ({ status: performance.getEntriesByType("navigation")[0]?.responseStatus || 0,
     title: document.title, text: document.body?.innerText || "", local: /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) }));
   const why = refusal(answer);

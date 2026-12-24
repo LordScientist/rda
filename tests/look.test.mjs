@@ -110,3 +110,16 @@ test("many captures spread over several sheets small enough to read, and old she
   for (const f of sheets) { const { width, height } = decodePng(readFileSync(f)); assert.ok(width <= 1600 && height <= 1600, `${width}x${height}`); }
   assert.deepEqual(coloursIn(sheets, colours), colours);
 });
+
+test("a page that sends you on just after loading is captured where it ends up", { timeout: 30000 }, async (t) => {
+  // Like an app that checks the sign-in, or a dev server that reloads: loaded, still fetching a font, then gone.
+  const slowFont = (res) => setTimeout(() => { res.writeHead(404); res.end(); }, 1500);
+  const site = await serve(t, { "/f.woff2": slowFont, "/end": solid(0, 170, 0),
+    "/start": page("body{background:#c00}", `<script>addEventListener("load", () => {
+      const f = new FontFace("Slow", "url(/f.woff2)"); document.fonts.add(f); f.load().catch(() => {});
+      setTimeout(() => location.replace("/end"), 300); })</script>`) });
+  const out = folder(t);
+  const r = await run("look.mjs", `${site}/start`, ...QUICK, "--out", out.dir);
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(pixel(join(out.dir, images(out.dir)[0]), 5, 5), GREEN);
+});
