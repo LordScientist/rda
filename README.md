@@ -35,11 +35,13 @@ It helps to put things you like in an `inspiration/` folder first: screenshots, 
 
 ## You make the decisions
 
-RDA stops and waits for you at three points, and carries on by itself everywhere else:
+RDA stops and waits for you at three points:
 
 1. **Before installing anything.** It names the skill or package, who publishes it, and how widely it's used.
 2. **When it has no references.** It asks once whether you have any.
 3. **Before building.** It shows two or three directions, and you pick one, mix them, or reject them all.
+
+It also asks when your feedback could mean more than one thing. It outlines and numbers them on a picture, and you answer with a number.
 
 ## What happens, step by step
 
