@@ -76,4 +76,47 @@ describe("audit", { concurrency: 3 }, () => {
     assert.equal(r.code, 1);
     assert.match(r.find("desktop", "content", "FAIL")[0]?.summary || "", /no text/i);
   });
+
+  // Gradients and stripes on cards. `slop` lists the tells found, and whether one alone fails the page.
+  const slop = async (t, css, body, ...args) => { const r = await audit(t, page(css, body), ...args); return { ids: r.find("page", "slop", "WARN").map((f) => f.summary.split(":")[0]), fails: JSON.stringify(r.find("page", "slop", "FAIL")) }; };
+  const CARD = "width:300px;height:160px;margin:20px;padding:20px;border:1px solid #ccc;position:relative;";
+  const cards = (style, inside = "") => `<div style="${CARD}${style}">One${inside}</div><div style="${CARD}${style}">Two${inside}</div>`;
+
+  for (const [what, css, body] of [
+    ["a gold card", "", cards("background:linear-gradient(135deg,#fff3c4,#e0a526)")],
+    ["a grey-to-white button", "", `<button style="width:140px;height:44px;border:0;background:linear-gradient(#fff,#ccc)">Save</button>`],
+    ["a sheen drawn with ::after", ".c::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,200,80,.5),transparent)}", `<div class="c" style="${CARD}">One</div>`],
+    ["a thin gradient line on a card", "", cards("", `<i style="position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#0a7,#fc0)"></i>`)],
+  ]) test(`one gradient is enough to fail: ${what}`, async (t) => {
+    const r = await slop(t, css, body);
+    assert.ok(r.ids.includes("card-gradient"), JSON.stringify(r));
+    assert.match(r.fails, /card-gradient/);
+  });
+
+  for (const [what, css, body] of [
+    ["two flat colours meeting at a hard edge", "", cards("background:linear-gradient(100deg,#fff 60%,#d22 60%)")],
+    ["a difference nobody can see", "", cards("background:linear-gradient(#fff,#fbfbfb)")],
+    ["a dark fade that keeps text readable over a photo", "", `<div style="${CARD}">${PHOTO.replace('width="1600" height="400"', 'width="300" height="160" style="position:absolute;inset:0"')}<div style="position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,0,0,.7))"></div></div>`],
+    ["navy and black shading over a photo", "", `<div style="${CARD}">${PHOTO.replace('width="1600" height="400"', 'width="300" height="160" style="position:absolute;inset:0"')}<div style="position:absolute;inset:0;background:radial-gradient(rgba(20,40,90,.6),transparent),linear-gradient(transparent,rgba(4,6,12,.8))"></div></div>`],
+    ["a loading shimmer", "@keyframes m{to{background-position:200px 0}}.s{animation:m 1s infinite linear}", `<div class="s" style="${CARD}background:linear-gradient(90deg,#eee,#ccc,#eee)"></div>`],
+  ]) test(`not a gradient on a card: ${what}`, async (t) => {
+    assert.ok(!(await slop(t, css, body)).ids.includes("card-gradient"));
+  });
+
+  test("a gradient the user chose to keep doesn't fail", async (t) => {
+    const design = folder(t).write("DESIGN.md", "# Design\n<!-- rda-allow: card-gradient -->\n");
+    const r = await slop(t, "", cards("background:linear-gradient(135deg,#fff3c4,#e0a526)"), "--design", design);
+    assert.ok(!r.ids.includes("card-gradient") && !/card-gradient/.test(r.fails), JSON.stringify(r));
+  });
+
+  test("coloured stripes along the edge of cards are named", async (t) => {
+    for (const body of [cards("border-left:4px solid #d22"), cards("", `<i style="position:absolute;left:0;top:0;width:100%;height:6px;background:#c39"></i>`)])
+      assert.ok((await slop(t, "", body)).ids.includes("accent-stripe"));
+  });
+
+  test("a plain border, a progress bar and the current tab's underline are not stripes", async (t) => {
+    const tab = `<a href="#" role="tab" style="display:inline-block;width:160px;height:64px;border:1px solid #ccc;border-top:4px solid #22d">Tab</a>`;
+    const r = await slop(t, "", cards("border:4px solid #d22") + cards("", `<b role="progressbar" style="position:absolute;left:0;top:0;width:100%;height:6px;background:#22d"></b>`) + tab + tab);
+    assert.ok(!r.ids.includes("accent-stripe"), JSON.stringify(r));
+  });
 });
