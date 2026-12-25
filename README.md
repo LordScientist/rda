@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/svg/logo-dark.svg">
+  <img src="docs/logo/svg/logo-light.svg" alt="RDA" height="96">
+</picture>
+
 # RDA: Reverse Design Anything
 
 A design skill for AI coding agents. Ask for a website, a redesign or a logo, and instead of jumping straight to code, your agent works the way a designer does: it studies work that already succeeds, shows you a few real directions to choose from, builds the one you pick, then checks the result by measuring and looking at it.
@@ -145,6 +150,10 @@ claude plugin validate .
 ```
 
 When you release a change, raise `version` in `.claude-plugin/plugin.json`: people who installed the plugin stay on the old one until it changes.
+
+## The logo
+
+The bird is Sankofa, a symbol of the Akan people of Ghana. It turns its head back to fetch what it needs: "go back and get it". RDA does the same with great design. Files and rules are in [`docs/logo`](docs/logo/USAGE.md).
 
 ## Licence
 
