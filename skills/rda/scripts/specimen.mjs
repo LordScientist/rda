@@ -55,7 +55,7 @@ for (const py of ["python3", "python"]) {
 }
 if (!info) { console.error("Could not run scripts/check_fonts.py (needs Python 3 and internet)."); process.exit(2); }
 const missing = info.filter((f) => f.found === false), unknown = info.filter((f) => f.found === null);
-if (missing.length) { console.error("Not on Google Fonts or Fontshare: " + missing.map((f) => f.name).join(", ") + ". Check the spelling or pick another font."); process.exit(1); }
+if (missing.length) { console.error("Not on Google Fonts or Fontshare: " + missing.map((f) => f.name + (f.close?.length ? ` (did you mean ${f.close.join(" or ")}?)` : "")).join(", ") + ". Check the spelling or pick another font."); process.exit(1); }
 if (unknown.length) { console.error("Couldn't check: " + unknown.map((f) => `${f.name} (${f.error})`).join(", ") + ". Try again."); process.exit(3); }
 
 // 2. Build the specimen page.
