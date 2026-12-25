@@ -31,7 +31,7 @@ If the user says to skip ahead ("just build it", "surprise me"), say in one line
 
 ## The three checkpoints
 
-Stop and wait for the user at exactly these points. Everywhere else, proceed.
+Stop and wait for the user only here, and only when the point applies: with nothing to install, or with references already in hand, there is nothing to stop for. Everywhere else, proceed.
 
 1. **Before installing anything** (a skill or a package): name it, its publisher, its numbers (installs, stars, audits), what it adds, and the install command. Wait for a yes.
 2. **When there are no references**: ask once whether they have sketches, screenshots, brand files, sites they like or a Figma file. If not, say you'll research examples yourself, and continue.

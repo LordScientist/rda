@@ -27,7 +27,7 @@ An idea is about how the thing works, behaves or speaks to people. A different c
 
 ## 2. Then be strict
 
-Test the best few. An idea has to pass every line:
+Test the best few properly. The others need only a few words on why they were dropped. An idea has to pass every line:
 
 | Ask | It fails when |
 |---|---|
@@ -41,18 +41,22 @@ Test the best few. An idea has to pass every line:
 
 **Aligned, not tame.** It may break design habits, what the leaders do, what the references suggest, and your own first plan. It may not break the user's words, the goal, the product's rules, or people's ability to use it.
 
-For example, for an app that helps students choose a meal in under ten seconds:
+For example, for a lighthouse museum's site whose job is to get people to plan a visit:
 
-- *Passes:* the plate on the screen gets smaller as the day's money runs down, so the budget is felt before it's read (with the amount written beside it).
-- *Fails:* a spinning wheel that picks the meal. It's fun, but it takes the choice away and slows down the one thing the app is for.
+- *Passes:* the page is lit by a beam that sweeps once as you arrive and stops on today's opening times, so the first thing the light shows is the thing you came for.
+- *Fails:* the whole site is dark until you drag the beam around to find things. It's atmospheric, but it hides the opening times and shuts out anyone who can't drag.
+
+(Examples stick in the mind. If yours starts to look like one on this page, drop it.)
+
+**Then check that it's really new.** Once you've chosen, and not before, search once or twice for a product that already does it. If you find one, it's a reference: choose again, or say plainly where it exists. If you don't, say "I searched and didn't find it", not "nobody has done this".
 
 If nothing passes, go back to step 1 once with different ways in. If still nothing does, say so plainly and show only the usual directions. A weak idea dressed up as imagination is worse than none.
 
 ## 3. Make it real
 
-Build it as a full board like the others (`references/directions.md`), with the same type, palette, icons and checks, so the user can compare fairly. It has two differences:
+Build it as a full board like the others (`references/directions.md`), so the user can compare fairly. The idea comes from you, but its fonts and icons are chosen with the same care as any direction's (stage 5). It has two differences:
 
-- **Show the idea happening.** One still picture rarely explains a behaviour: show two or three moments side by side (full plate, half plate, empty plate).
+- **Show the idea happening.** One still picture rarely explains a behaviour: show two or three moments side by side (before, during, after).
 - **Label it.** Put "My imagination" and one line on what the idea is at the top of the board, and name the file `imagination.html` (and `imagination-2.html`).
 
 It passes the same font, contrast and slop checks. Being original doesn't excuse unreadable text, and it lifts no taboo: no gradients or gradient lines on cards, no stripes on card edges, no em dashes, no generic icons (`references/senior-review.md`).
@@ -63,7 +67,7 @@ Then the senior design engineer reviews it, before the user does. They judge the
 
 Present it last, apart from the others:
 
-> **My imagination: The Shrinking Plate.** This one is my own idea, not from any reference. The plate gets smaller as your money for the day runs down, so you feel the budget before you read it. What I'm unsure of: on a very low day the plate gets small, and that could feel sad. You can take the idea into A, B or C instead of taking the whole board.
+> **My imagination: The First Beam.** This one is my own idea, not from any reference. The lamp turns once when you arrive and stops on today's opening times. What I'm unsure of: people who come back every week may want to skip it, so it only plays once a day. You can take the idea into A, B or C instead of taking the whole board.
 
 - Say it's yours, what it does for people, and one thing you're unsure of.
 - Don't push it. Your recommendation can be any direction, and "my imagination" isn't the favourite just because it's yours.

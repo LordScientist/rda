@@ -21,7 +21,7 @@ The user's own dislikes count as taboos too: everything under "never" in the tas
 
 ## The review
 
-Render and audit every board first, so nobody spends judgement on what a script can catch. Then send one subagent:
+Render and audit every board first, so nobody spends judgement on what a script can catch. **Save a copy of every board before each round** (`.rda/directions/round-1/`), so the changes can be seen. Then send one subagent:
 
 > You are a senior design engineer. You've shipped products people love, and you've sent back more work than you've approved. Review these design boards before the client sees them. You made none of them. Be direct and specific; praise only what earns it.
 >
@@ -30,11 +30,12 @@ Render and audit every board first, so nobody spends judgement on what a script 
 > For each board, answer:
 > 1. **First three seconds:** what do you notice, and is it the right thing?
 > 2. **Would you put your name on it?** If not, what stops you?
-> 3. **Taboos and the user's own dislikes:** any at all, however small? Read every word on the board, too.
+> 3. **Taboos and the user's own dislikes:** any at all, however small? Read every word on the board, too. Say how you checked. For icons, ask which family it is and whether it's a redraw of a banned one.
 > 4. **Does it look generated?** Name the exact part that gives it away.
 > 5. **Craft:** spacing, alignment, type, colour, icons, image crops. Where is it careless?
-> 6. **Can it be built** well, for phones, both themes, long names, missing pictures and slow connections? What breaks first?
-> 7. **Does it do the job** in the brief better than what exists now?
+> 6. **Can it be built** well, for phones, both themes, long names, missing pictures and slow connections? What breaks first? One still board can't show all of that: mark each point **fix on the board** or **decide before building**.
+> 7. **Are the facts right?** Names, prices, counts, dates and labels, against the product's own data.
+> 8. **Does it do the job** in the brief better than what exists now?
 >
 > For "My imagination", judge the idea and the execution apart. **Don't mark an idea down for being strange, unfamiliar or without a reference: that's its purpose.** Mark it down if it works against the brief, breaks something the user said, tires on the tenth visit, or is only decoration.
 >
@@ -46,13 +47,13 @@ Render and audit every board first, so nobody spends judgement on what a script 
 
 1. **Check each point on the picture.** The reviewer can be wrong. Where you disagree, write one line saying why. "I like it" isn't a reason.
 2. **Fix** everything marked "fix first", then render and audit again.
-3. **Send the same reviewer the new pictures once**, to confirm the fixes and catch anything they broke. Two rounds at most.
+3. **Send the same reviewer the new pictures once**, to confirm the fixes and catch anything they broke. Two rounds at most. Expect "fix first" on every board in the first round: that's a strict reviewer, not a failure. After the second round make only small fixes, and tell the user that nobody else has seen them. Keep the points marked "decide before building" for stage 8.
 4. **Dropped** boards are replaced or left out. A dropped imagination board goes back to the list of ideas in `.rda/imagination.md` for the next best one. If that falls too, show none and say so.
 5. **Then show the user**, with one line on what the review changed: "A senior reviewer sent B back once: the prices were too small to read outdoors. Fixed." If something was left unfixed, say that too.
 
 A taboo is never shown to the user as an open question. It's fixed, or the board isn't shown.
 
-**Without subagents**, take a real break from the work: open the pictures fresh, without your notes, and answer the seven questions in writing as if someone else had made them. Tell the user that no separate reviewer was available.
+**Without subagents**, take a real break from the work: open the pictures fresh, without your notes, and answer the eight questions in writing as if someone else had made them. Tell the user that no separate reviewer was available.
 
 ## Later
 
