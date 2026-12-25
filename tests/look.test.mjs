@@ -1,8 +1,10 @@
 // Run from the repo root with: node --test      (Node 22+ and Chrome, Chromium or Edge)
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { folder, page, pixel, run, serve } from "./helpers.mjs";
 import { decodePng } from "../skills/rda/scripts/lib/browser.mjs";
 
@@ -133,4 +135,15 @@ test("a desktop capture has a mouse and a phone capture has a finger, as on real
   const [desktop, phone] = images(out.dir);
   assert.deepEqual(pixel(join(out.dir, desktop), 5, 5), [0, 170, 0]);
   assert.deepEqual(pixel(join(out.dir, phone), 5, 5), [0, 0, 204]);
+});
+
+test("each picture is named as soon as it is saved, so a run that is stopped still tells you what it has", async (t) => {
+  const never = () => {}, site = await serve(t, { "/ready": solid(0, 170, 0), "/never": never }), out = folder(t);
+  const child = spawn(process.execPath, [fileURLToPath(new URL("../skills/rda/scripts/look.mjs", import.meta.url)), `${site}/ready`, `${site}/never`, ...QUICK, "--out", out.dir]);
+  let said = "";
+  child.stdout.on("data", (d) => { said += d; });
+  for (let i = 0; i < 150 && !/ready-800\.png/.test(said); i++) await new Promise((r) => setTimeout(r, 100));
+  child.kill("SIGTERM");
+  await new Promise((r) => child.on("exit", r));
+  assert.match(said, /ready-800\.png/);
 });

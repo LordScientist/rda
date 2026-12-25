@@ -97,6 +97,8 @@ const uniqueSlug = (u) => { const s = slug(u); let name = s; for (let i = 2; tak
 const shown = (u) => u.replace(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(?=\/)/i, "").replace(/^https?:\/\/(www\.)?/i, "");
 
 mkdirSync(outDir, { recursive: true });
+// Named as they are saved, so a run that is stopped halfway still says what it has.
+const keep = (line) => { if (!saved.length) console.log("Saved:"); saved.push(line); console.log("  " + line); };
 let b, blank = 0, skipped = 0;
 const saved = [], shots = [], fontNotes = [], sameThemes = [], absent = [], pointed = [], notFound = [];
 let sheets = [];
@@ -131,7 +133,7 @@ try {
           for (const s of p.shots) {
             const f = join(outDir, `${name}-point${p.shots.length > 1 ? s.numbers.join("") : ""}.png`);
             writeFileSync(f, s.png);
-            saved.push(f);
+            keep(f);
           }
           if (p.notes.length) pointed.push(`${name}: ${p.notes.join(", ")}`);
           for (const s of p.missing) notFound.push(`${name}: ${s}`);
@@ -145,7 +147,7 @@ try {
         const v = imageVariety(png);
         const isBlank = v.variedShare < 0.004;
         if (isBlank) blank++;
-        saved.push(file + (isBlank ? "   <- looks blank: check the page loaded and isn't waiting on a script" : ""));
+        keep(file + (isBlank ? "   <- looks blank: check the page loaded and isn't waiting on a script" : ""));
         if (parts > 0 && !isBlank) {
           // Parts a little taller than the screen, so sections are seen whole more often.
           const pageH = Math.min(12000, await evaluate(b, () => Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0)));
@@ -154,9 +156,9 @@ try {
             for (let i = 0; i < n; i++) {
               const y = i * partH, f = join(outDir, `${name}-part${i + 1}.png`);
               writeFileSync(f, await screenshot(b, { clip: { x: 0, y, width: w, height: Math.min(partH, pageH - y) } }));
-              saved.push(f);
+              keep(f);
             }
-            if (pageH > n * partH) saved.push(`(parts cover the top ${n * partH}px of ${pageH}px; raise --parts to see the rest)`);
+            if (pageH > n * partH) keep(`(parts cover the top ${n * partH}px of ${pageH}px; raise --parts to see the rest)`);
           }
         }
         if (frames > 0) {
@@ -171,7 +173,7 @@ try {
             await sleep(700);
             const f = join(outDir, `${name}-frame${i + 1}.png`);
             writeFileSync(f, await screenshot(b));
-            saved.push(f);
+            keep(f);
           }
         }
       }
@@ -194,7 +196,6 @@ if (!saved.length) {
   console.error(`Nothing was captured: all ${wanted} capture(s) failed (see the SKIP and BLOCKED lines above). Check each URL or path is right and the server is running.`);
   process.exit(2);
 }
-console.log("Saved:\n  " + saved.join("\n  "));
 if (pointed.length) console.log("\nNumbered on the picture:\n  " + pointed.join("\n  "));
 if (lost) console.log("\n" + lost);
 if (sheets.length) console.log("\nContact sheets (start here, then open the full images for detail):\n  " + sheets.join("\n  "));
