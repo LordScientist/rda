@@ -57,7 +57,8 @@ const OPEN = /^(MIT|ISC|Apache-2\.0|CC0-1\.0|BSD-\d-Clause|Unlicense|OFL-1\.1|CC
 // Words in an icon's name that say how it is drawn, not what it shows.
 const STYLE = new Set("outline outlined line linear light thin regular medium semibold bold black heavy fill filled solid duotone twotone duo bulk broken sharp round rounded baseline curved square-corners pixel 12 16 20 24 28 32 48".split(" "));
 const NEUTRAL = new Set("blank simple alt default base plain icon 1 2 3 4 5 6 01 02 03 04 05".split(" "));
-const SEEN_EVERYWHERE = new Set(["lucide", "heroicons", "material-symbols", "material-symbols-light", "ic", "mdi", "fa-solid", "fa-regular", "fa6-solid", "fa6-regular", "fa7-solid", "fa7-regular"]);
+// Taboo: the sets that arrive by default in component kits and generated pages.
+const taboo = (p) => /^(lucide|heroicons|feather|material-symbols|ic|mdi|bi|fa|fa\d?-(solid|regular|brands))(-light|-lab|-extended)?$/.test(p);
 
 /** Read a JSON file from the packages, or from the copy kept by an earlier run. */
 async function get(path) {
@@ -113,7 +114,7 @@ try {
   const info = await get("/@iconify/collections@latest/collections.json");
   const forScreens = (p) => /^(UI|Material)/.test(info[p].category || "") && !/Multicolor/.test(info[p].category) && !info[p].palette && info[p].total >= 400 && info[p].total <= 11000; // small ones lack icons later; huge ones are slow to fetch
   if (family && !info[family]) { console.error(`No family called ${family}. Use the name printed after --family on the first sheet.`); process.exit(1); }
-  const families = family ? [family] : shuffled(Object.keys(info).filter(forScreens), wanted.map((w) => w[0]).join());
+  const families = family ? [family] : shuffled(Object.keys(info).filter((p) => forScreens(p) && !taboo(p)), wanted.map((w) => w[0]).join());
   const closed = families.filter((p) => !OPEN.test(info[p].license?.spdx || ""));
   if (family && closed.length) { console.error(`${info[family].name} is under ${info[family].license?.title}, which could bind the user's own work. Choose another family.`); process.exit(1); }
   const usable = families.filter((p) => !closed.includes(p)), looked = family ? usable : usable.slice((pageNo - 1) * 16, pageNo * 16);
@@ -214,7 +215,7 @@ th{font-weight:600}thead td{font-size:13px;opacity:.7}.who{text-align:left;min-w
   console.log(`Sheet: ${png}\n`);
   chosen.forEach((s, i) => {
     const missing = wanted.filter((_, n) => !s.icons[n]).map((w) => w[0]), spdx = s.info.license.spdx;
-    console.log(`${i + 1} = ${s.info.name}, ${s.style}  (--family ${s.prefix}): ${s.kind}, ${s.count} of ${wanted.length} icons, ${spdx}${/^CC-BY/.test(spdx) ? " (asks for a credit)" : ""}, ${s.info.total} in the family${missing.length ? `; missing: ${missing.join(", ")}` : ""}${SEEN_EVERYWHERE.has(s.prefix) ? "; seen everywhere, so choose it only for a reason" : ""}`);
+    console.log(`${i + 1} = ${s.info.name}, ${s.style}  (--family ${s.prefix}): ${s.kind}, ${s.count} of ${wanted.length} icons, ${spdx}${/^CC-BY/.test(spdx) ? " (asks for a credit)" : ""}, ${s.info.total} in the family${missing.length ? `; missing: ${missing.join(", ")}` : ""}${taboo(s.prefix) ? "; taboo, because every generated page uses it: only if the user asks for it" : ""}`);
   });
   if (!family) console.log(`\nCompared ${pool.length} styles from ${looked.length - failed.length} families: page ${pageNo} of ${Math.ceil(usable.length / 16)} (--page ${pageNo % Math.ceil(usable.length / 16) + 1} for others). ${closed.length} left out for their licence.`);
   if (failed.length) console.log(`Couldn't fetch: ${failed.join(", ")}. The sheet doesn't cover them.`);

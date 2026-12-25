@@ -49,6 +49,13 @@ describe("icons", { concurrency: 3 }, () => {
     assert.match(r.stdout, /1 left out for their licence/i);
   });
 
+  test("the sets every generated page uses are not offered, but can be asked for by name", async (t) => {
+    const env = await index(t, { ...FAMILIES, lucide: { license: "ISC", icons: { home: thin, search: thin } }, "fa7-solid": { license: "MIT", icons: { home: solid, search: solid } } });
+    const sheet = await icons(t, env, "home,house", "search");
+    assert.doesNotMatch(sheet.stdout, /Lucide|Fa7/);
+    assert.match((await icons(t, env, "home", "search", "--family", "lucide")).stdout, /Lucide.*taboo/i);
+  });
+
   test("a family drawn the same as another is shown last, so the first rows really differ", async (t) => {
     const r = await icons(t, await index(t), "home,house", "search", "--show", "4");
     const rows = r.stdout.match(/\d+ = \w+, \w+/g).join(" ");

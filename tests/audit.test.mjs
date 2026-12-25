@@ -119,4 +119,38 @@ describe("audit", { concurrency: 3 }, () => {
     const r = await slop(t, "", cards("border:4px solid #d22") + cards("", `<b role="progressbar" style="position:absolute;left:0;top:0;width:100%;height:6px;background:#22d"></b>`) + tab + tab);
     assert.ok(!r.ids.includes("accent-stripe"), JSON.stringify(r));
   });
+
+  // Taboos: any one of them fails the page by itself.
+  const svg = (cls) => `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M4 4h16v16H4z"/></svg>`;
+  for (const [id, what, body] of [
+    ["em-dash", "an em dash in the copy", "<p>Study smarter&mdash;not longer.</p>"],
+    ["em-dash", "a spaced short dash used the same way", "<p>One plan &ndash; every course.</p>"],
+    ["em-dash", "two hyphens standing in for one", "<p>One plan -- every course.</p>"],
+    ["em-dash", "one hidden in a field's hint", '<input placeholder="Search&mdash;or browse" style="width:300px;height:44px">'],
+    ["generic-icons", "the icon set every generated page uses", `<p>${svg("lucide lucide-home")} Home</p>`],
+    ["generic-icons", "emoji standing in for icons", "<button>&#x1F680; Launch</button><button>&#x1F4DA; Learn</button>"],
+    ["accent-stripe", "coloured stripes on cards", cards("border-left:4px solid #d22")],
+  ]) test(`taboo: ${what}`, async (t) => {
+    const r = await slop(t, "", body);
+    assert.ok(r.ids.includes(id), JSON.stringify(r));
+    assert.match(r.fails, new RegExp(id));
+  });
+
+  test("not taboo: ranges, hyphenated words, code, and an icon family chosen with care", async (t) => {
+    const r = await slop(t, "", `<p>5&ndash;15 min, 07:00 &ndash; 09:00, well-made, pages 3-4.</p><pre>git log -- file</pre><p>${svg("ph ph-house")} Home</p>`);
+    assert.equal(r.fails, "[]");
+  });
+
+  test("a short dash between names in the page title is a separator; an em dash there is still taboo", async (t) => {
+    const titled = (title) => page("", "").replace("<title>Test page</title>", `<title>${title}</title>`);
+    const fails = async (title) => JSON.stringify((await audit(t, titled(title))).find("page", "slop", "FAIL"));
+    assert.equal(await fails("Today &ndash; Bloom"), "[]");
+    assert.match(await fails("Today &mdash; Bloom"), /em-dash/);
+  });
+
+  test("a taboo the user asked for themselves can be recorded", async (t) => {
+    const design = folder(t).write("DESIGN.md", "# Design\n<!-- rda-allow: em-dash, generic-icons -->\n");
+    const r = await slop(t, "", `<p>Old&mdash;and proud.</p><p>${svg("lucide")} Home</p>`, "--design", design);
+    assert.equal(r.fails, "[]", JSON.stringify(r));
+  });
 });
