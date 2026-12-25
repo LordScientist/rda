@@ -21,6 +21,8 @@ Three directions should be three different answers, not one answer three times. 
 - **B: Character.** Leans into the brand's personality: more expressive type, bolder colour.
 - **C: Unexpected.** A real stretch the user wouldn't have thought to ask for, still on-brief.
 
+These all grow out of the references. **After them comes "My imagination"**: one extra option, two at most, built on an idea of your own that no reference gave you, and labelled as yours. `references/imagination.md` says how to find it and what it may never do.
+
 If the user has a taste profile (`references/taste.md`), build one direction from it and make at least one step deliberately outside it, and label which is which.
 
 Before presenting, look at each direction and ask: "Is this what I'd produce for any similar brief?" If so, change the part that's generic.
@@ -70,6 +72,8 @@ Show all boards together, then a short summary:
 > **A: Quiet Ledger.** Zodiak and Switzer on warm paper white with an ink-blue accent. For readers who want to trust you before they buy.
 > **B: Night Market.** Clash Display on deep aubergine with a saffron accent. Loud and festive, matching the late-night menu.
 > **C: Hand Drawn.** Fraunces at full softness with hand-cut shapes. The most personal, closest to your sketches.
+>
+> **My imagination: The Reading Lamp.** My own idea, not from any reference. The page starts dim and the part you're reading is lit; the rest waits. What I'm unsure of: people who skim may want it all bright, so there is a switch.
 >
 > Slop check: no generic tells on any board.
 >

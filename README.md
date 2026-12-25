@@ -40,7 +40,7 @@ RDA stops and waits for you at three points:
 
 1. **Before installing anything.** It names the skill or package, who publishes it, and how widely it's used.
 2. **When it has no references.** It asks once whether you have any.
-3. **Before building.** It shows two or three directions, and you pick one, mix them, or reject them all.
+3. **Before building.** It shows two or three directions, plus an idea of its own, and you pick one, mix them, or reject them all.
 
 It also asks when your feedback could mean more than one thing. It outlines and numbers them on a picture, and you answer with a number.
 
@@ -51,7 +51,7 @@ It also asks when your feedback could mean more than one thing. It outlines and 
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
 5. **Fonts and icons.** Compares many fonts and icon families side by side, and chooses from the pictures instead of the names. If an icon is missing, it adapts an open one to match.
-6. **Directions.** Builds two or three different visual boards.
+6. **Directions.** Builds two or three different visual boards, then adds **"My imagination"**: one or two extra boards built on the agent's own idea. It can break design habits, but never your wishes, the goal or the product's rules.
 7. **You pick.** Your choice is written down in `DESIGN.md`.
 8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
 9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
