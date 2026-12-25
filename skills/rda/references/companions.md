@@ -4,6 +4,8 @@ The skills ecosystem changes every week: new skills appear, good ones improve, o
 
 The one fixed list in this file is a snapshot for when scouting is impossible (no internet, directory down). Treat it as out of date.
 
+The scout searches the same directory as find-skills (skills.sh), with many more searches, and scores what it finds.
+
 ## 1. Run the scout
 
 ```bash
@@ -45,13 +47,15 @@ The vocabulary lives in `scripts/scout_needs.json`, so adding a new need or the 
 - **Learning.** It looks at the best skills found for each need and finds words they share in their names but that are rare elsewhere: usually a new library, technique or product (for example "cinematic" for scroll storytelling, or "tsl" for WebGPU shaders). It searches those words in a second round and prints them. Words that keep coming up belong in `scout_needs.json`.
 - **Fair to newcomers.** A skill first seen under six months ago has its installs annualised, and one whose weekly installs are climbing fast gets a bonus, so a strong new skill isn't buried under older ones' totals. Relevant newcomers that weren't picked are listed under NEW AND RISING.
 
-**Reading.** For the most promising candidates per need, it reads the full description and the security-audit verdicts (Gen Agent Trust Hub, Socket, Snyk) from the skill's skills.sh page, and the repository's stars, last update and licence from GitHub. Re-uploaded copies of the same skill are dropped in favour of the most-installed one. Archived or deleted repositories are dropped.
+**Reading.** For the most promising candidates per need, it reads the full description and the security-audit verdicts (Gen Agent Trust Hub, Socket, Snyk) from the skill's skills.sh page, and the repository's stars, last update and licence from GitHub. Re-uploaded copies of the same skill are dropped in favour of the most-installed one. Archived or deleted repositories are dropped, and so are skills whose own description says they're retired. A skill made for one other product (Google Stitch, Shopify) is marked down unless the brief names that product.
 
 **Relevance (0-1).** How well the skill's name and description match the need and the brief. A need word in the skill's name counts most. Skills about something else (video, audio, slides, mobile platforms for a website, animation or illustration for a logo, one company's "official brand") are cut down unless the brief asks for that.
 
 **Quality (0-1).** Installs (1 million = full marks; annualised for skills under six months old), GitHub stars (100,000 = full marks), minus a penalty for a year without updates or an audit warning, plus a little for passing every audit or for fast weekly growth.
 
-**Final** = 0.55 x relevance + 0.45 x quality. A skill is only eligible with relevance of at least 0.45 and no failed audit, and only recommended with a final score of at least 0.6. One skill that serves several needs is recommended once. Anti-slop is a priority need: when a good anti-slop skill exists it always gets one of the recommendation slots (`references/anti-slop.md`).
+**Final** = 0.55 x relevance + 0.45 x quality. A skill is only eligible with relevance of at least 0.45 and no failed audit, and only recommended with a final score of at least 0.6. One skill that serves several needs is recommended once. Anti-slop is a priority need: when a good anti-slop skill exists it always gets one of the recommendation slots (`references/anti-slop.md`). A skill made for what this project is needs only 0.5, because such skills are newer and less popular.
+
+**This project first.** Every website needs type, layout and colour, so the best skills for those are the same every time (frontend-design, a typography skill, a layout skill). Useful, but if they were all the scout offered, every project would get the same advice. So what the product *is* gets the first claim on places: a mobile app, offline use, a shop, charts, a redesign, food, a portfolio, forms, reading, habits. The output marks each pick as "picked for this project" or "a usual pick". If it finds nothing specific it says so: run it again with `--need` for what's special about the product. RDA's own guides already cover much of what the usual picks do, so don't install one that only repeats them.
 
 ## 3. Check the recommendations
 

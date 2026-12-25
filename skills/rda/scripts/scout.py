@@ -98,6 +98,18 @@ def kind_off_topic(kind):
     return (set(VOCAB["off_topic"]["words"]) - allow) | set(KINDS[kind].get("off_topic", []))
 
 
+RETIRED = re.compile(r"^\W*(retired|deprecated|obsolete|superseded|discontinued)\b"
+                     r"|\b(this skill|it) (is|has been) (now )?(retired|deprecated|superseded|replaced|discontinued)\b"
+                     r"|\bno longer (maintained|supported)\b|\bkept (only )?for (projects|users|people) (that|who|which) (depend|rely)", re.I)
+
+
+def made_for_another_tool(text, brief):
+    """The product (Google Stitch, Shopify) this skill is made for, if the brief doesn't mention it.
+    A passing mention among several products doesn't count."""
+    named = [t for t in VOCAB["off_topic"]["tools"] if has_term(text, t)]
+    return named[0] if len(named) == 1 and not has_term(brief.lower(), named[0]) else None
+
+
 STOPWORDS = set("""a an the and or for with without of to in on at by from me my our we us you your
 i it its this that these those be is are was were make made build create design designs designed
 want need like some something cool nice good great best beautiful modern simple clean new site
@@ -117,6 +129,7 @@ any all every each other new set full complete comprehensive various specific co
 
 ELIGIBLE_RELEVANCE = 0.45
 RECOMMEND_MIN = 0.6  # below this, show the skill but do not recommend it
+PROJECT_MIN = 0.5    # a skill for what this project is may be less popular and still worth more
 
 
 # ---------------------------------------------------------------- network
@@ -621,6 +634,9 @@ def main(argv):
         s["relevance"] = {}
         for name, (qs, _, _, _) in needs.items():
             rel, hits, kw, off = score(s, name, text)
+            tool = made_for_another_tool(text, args.brief)
+            if tool:
+                rel, off = round(rel * 0.5, 3), off + [tool]
             if s["found_by"] & set(qs) or rel >= ELIGIBLE_RELEVANCE:
                 s["relevance"][name] = {"score": rel, "matched": hits + kw, "off_topic": off}
     phase(1.0)
@@ -640,6 +656,8 @@ def main(argv):
         gh = repos.get(s["source"])
         if gh and (gh.get("gone") or gh.get("archived")):
             continue
+        if RETIRED.search(s.get("description") or ""):
+            continue  # its author says to use something else
         s["github"] = gh if gh and "error" not in gh else None
         s["quality"], s["flags"] = quality(s, now)
         s["installed"] = s["skillId"] in installed
@@ -655,15 +673,27 @@ def main(argv):
     # 6. Recommend: best eligible per need, one skill covering several needs counts once.
     #    Priority needs (anti-slop) are filled first, so they always get a slot when a good skill exists.
     picks = {}
-    for name in sorted(needs, key=lambda n: n not in priority):
+    #    Typography, layout and the like are needed by every site, so their best skills are the same
+    #    every time. What this project is (an app, a shop, offline) gets the first claim on places.
+    general = set(kind_needs(kind))
+    order = sorted(needs, key=lambda n: (n in general, n == "your brief", n not in priority))
+    for name in order:
         for final, eligible, s in table.get(name, []):
-            if eligible and final >= RECOMMEND_MIN:
+            if name not in general and s["id"] in picks:
+                continue  # already chosen for another of the project's needs: look further down
+            if eligible and final >= (RECOMMEND_MIN if name in general else PROJECT_MIN):
                 picks.setdefault(s["id"], {"skill": s, "needs": [], "final": final})
                 picks[s["id"]]["needs"].append(name)
                 picks[s["id"]]["final"] = max(picks[s["id"]]["final"], final)
                 break
-    recommended = sorted(picks.values(), key=lambda p: (not set(p["needs"]) & priority, -p["final"]))[: args.max_picks]
-    recommended.sort(key=lambda p: -p["final"])
+    for p in picks.values():
+        p["for"] = "this project" if set(p["needs"]) - general else "most projects"
+    usual = sorted((p for p in picks.values() if p["for"] == "most projects"),
+                   key=lambda p: (not set(p["needs"]) & priority, -p["final"]))
+    specific = sorted((p for p in picks.values() if p["for"] == "this project"),
+                      key=lambda p: (p["needs"] == ["your brief"], -p["final"]))
+    specific = specific[: args.max_picks - min(len(usual), args.max_picks // 2)]
+    recommended = specific + usual[: args.max_picks - len(specific)]
     chosen = {p["skill"]["id"] for p in recommended}
 
     # New and rising: relevant skills under six months old, or growing fast, that weren't
@@ -704,7 +734,7 @@ def main(argv):
         "failed_searches": failed,
         "trending_considered": len(trending),
         "learned_terms": learned, "second_round_searches": round2,
-        "recommended": [dict(public(p["skill"]), needs=p["needs"], final=p["final"]) for p in recommended],
+        "recommended": [dict(public(p["skill"]), needs=p["needs"], final=p["final"], picked_for=p["for"]) for p in recommended],
         "new_and_rising": [dict(public(r["skill"]), need=r["need"]) for r in rising],
         "by_need": {n: [dict(public(s), final=f, eligible=e) for f, e, s in rows[: args.top]]
                     for n, rows in table.items()},
@@ -761,11 +791,15 @@ def main(argv):
         print("   none scored %.2f or more; continue with RDA's own guidance" % RECOMMEND_MIN)
     for i, p in enumerate(recommended, 1):
         s = p["skill"]
-        print("%d. %s/%s  final %.2f  for: %s" % (i, s["source"], s["skillId"], p["final"], ", ".join(p["needs"])))
+        print("%d. %s/%s  final %.2f  for: %s  [%s]" % (i, s["source"], s["skillId"], p["final"], ", ".join(p["needs"]),
+              "picked for this project" if p["for"] == "this project" else "a usual pick, good for most projects"))
         if s.get("description"):
             print("   %s" % s["description"][:160])
         print("   %s" % ("already installed" if s["installed"] else s["install"]))
         print("   %s" % s["page"])
+    if recommended and not specific:
+        print("\nNothing specific to this project was found, only the usual picks. Name what is special about it and run "
+              "again, for example: --need \"offline\" --need \"checkout\".")
     if rising:
         print("\nNEW AND RISING (relevant but less proven; worth a look, not a blind install):")
         for r in rising:
