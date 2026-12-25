@@ -67,7 +67,7 @@ With a Figma connection, you can instead lay the boards out as frames in a Figma
 
 ### Presenting
 
-Show all boards together, then a short summary:
+Send them through the senior review first (`references/senior-review.md`). Then show all boards together, with a short summary:
 
 > **A: Quiet Ledger.** Zodiak and Switzer on warm paper white with an ink-blue accent. For readers who want to trust you before they buy.
 > **B: Night Market.** Clash Display on deep aubergine with a saffron accent. Loud and festive, matching the late-night menu.

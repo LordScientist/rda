@@ -17,7 +17,7 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 1. **Do the stages in order.** Each ends with a file and a "done when" test. If `.rda/` exists, read it and resume at the first unfinished stage.
 2. **Look, don't assume.** Never judge or describe anything visual (a font, a reference, an icon, a board, a page, a scene) without a current image of it. Render it with the scripts, open the image, and write what you see in `.rda/looks.md`. If you can't view images, say so, rely on measurements, and ask the user to look. Details: `references/looking.md`.
 3. **Measure before claiming.** Prefer a script's result over your impression: the scout for skills, `check_fonts.py` for fonts, the audit for pages.
-4. **No slop.** Make every visible choice for a reason from this brief. No gradients on cards, buttons or panels; real icons and fonts, chosen from many. The audit's slop gate flags generic tells; the user decides what stays. `references/anti-slop.md`.
+4. **No slop.** Make every visible choice for a reason from this brief. **Four things are taboo everywhere**, in your own ideas too: gradients (or gradient lines) on cards, coloured stripes on card edges, em dashes in the text, and generic icons (`references/senior-review.md`). Fonts and icons are chosen from many. The audit's slop gate flags generic tells; the user decides what stays. `references/anti-slop.md`.
 5. **Keep messages short**: what you found, what you need from the user, nothing else.
 
 ## Pick the right weight
@@ -121,7 +121,9 @@ node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font
 **Then add your own: "My imagination".** Close the references, think freely, and build one extra board on an idea of yours that nobody asked for (two at most, and the second only if it's just as strong). Write at least twelve ideas first, then keep only what serves the brief's job, agrees with everything the user said, keeps the product's rules and works for everyone. It may break habits; it may not break any of those. Label the board as your idea and say what you're unsure of. How: `references/imagination.md`.
 
 Each direction, except your imagination, cites at least one niche leader and one award winner for what it borrows. Fix any fonts, contrast or slop FAIL. Open each board image and look: "Would I have made this for any similar brief?" Change whatever is generic. For a redesign, put each board beside the current product and the best niche leader and run the transformation check in `references/niche.md`.
-**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each board has an image, no fonts, contrast or slop FAIL, and an entry in `.rda/looks.md`.
+
+**Before the user sees any of it, send the senior review** (`references/senior-review.md`): one new subagent, acting as a senior design engineer, who made none of the boards. It criticises every one, your imagination most of all, looks for taboos and for anything the user has said they dislike, and marks each board show, fix first or drop. Fix what it finds, let it check once more, and only then show the boards.
+**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
 
 ### 7. Checkpoint 3: the user picks
 
@@ -195,4 +197,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).

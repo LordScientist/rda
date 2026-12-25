@@ -16,12 +16,14 @@ The opposite failure is real too: white background, thin grey borders, one defau
 
 ## 2. Measure: the slop parser
 
-`scripts/audit_page.mjs` checks every page and board for these measurable tells. Three or more fail the audit; any one is a warning to fix or justify.
+`scripts/audit_page.mjs` checks every page and board for these measurable tells. Three or more fail the audit; any one is a warning to fix or justify. **The four taboos fail on their own**, whoever had the idea, and only the user can lift one by asking for it (`references/senior-review.md`).
 
 | Tell (id) | What it detects | Usual fix |
 |---|---|---|
-| `card-gradient` | **Fails on its own.** Any visible gradient, in any colour, on a card, panel or button, or a gradient line or sheen inside one | A flat colour from DESIGN.md. Depth from surface steps, borders or a real shadow; richness from a photo, texture or drawing |
-| `accent-stripe` | Coloured stripes along the top or left edge of two or more cards | A label, a small mark, or the category's name; or nothing |
+| `card-gradient` | **Taboo.** Any visible gradient, in any colour, on a card, panel or button, or a gradient line or sheen inside one | A flat colour from DESIGN.md. Depth from surface steps, borders or a real shadow; richness from a photo, texture or drawing |
+| `em-dash` | **Taboo.** An em dash in any visible text, field hint or page title, or a spaced short dash or double hyphen used the same way | Two sentences, a comma, a colon or brackets |
+| `generic-icons` | **Taboo.** Lucide, Heroicons, Feather, Material, Font Awesome or Bootstrap Icons; emoji used as icons in navigation, buttons, headings | A family chosen by comparing many (`references/icons.md`), or words |
+| `accent-stripe` | **Taboo.** Coloured stripes along the top or left edge of two or more cards | A label, a small mark, or the category's name; or nothing |
 | `ai-gradient` | Blue, purple or pink gradient fills on page-wide bands or headings | A palette from DESIGN.md; a gradient only when it is real light (a sky, a scene) |
 | `gradient-text` | Text filled with a gradient | Solid text in an ink colour |
 | `glow` | Coloured glows on three or more elements | Depth from surface steps, borders, real shadows |
@@ -31,7 +33,6 @@ The opposite failure is real too: white background, thin grey borders, one defau
 | `pill-everything` | Nearly every box a pill or bubble | Two or three radii, used by size and role |
 | `uppercase-labels` | Small, widely tracked uppercase labels above sections | Sentence case, or let the heading stand alone |
 | `heavy-headings` | Headings at weight 800-900 | Hierarchy from size and space; heavy weight only as a deliberate signature |
-| `emoji-icons` | Emoji used as icons in navigation, buttons, headings | One icon family, or words (`references/icons.md`) |
 | `sparkle` | The ✨ character | Remove |
 | `icon-tiles` | Every icon sitting in its own tinted square | Bare icons in the text colour, or no icons |
 | `identical-cards` | Three or more equal cards, each icon + title + line | Vary by importance; prose; a list; one feature given room |

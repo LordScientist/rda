@@ -51,7 +51,7 @@ It also asks when your feedback could mean more than one thing. It outlines and 
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
 5. **Fonts and icons.** Compares many fonts and icon families side by side, and chooses from the pictures instead of the names. If an icon is missing, it adapts an open one to match.
-6. **Directions.** Builds two or three different visual boards, then adds **"My imagination"**: one or two extra boards built on the agent's own idea. It can break design habits, but never your wishes, the goal or the product's rules.
+6. **Directions.** Builds two or three different visual boards, then adds **"My imagination"**: one or two extra boards built on the agent's own idea. It can break design habits, but never your wishes, the goal or the product's rules. Before you see any board, a second agent reviews them all as a tough senior design engineer.
 7. **You pick.** Your choice is written down in `DESIGN.md`.
 8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
 9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
@@ -70,7 +70,7 @@ node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
   --theme light,dark --sheet
 ```
 
-**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 27 signs of generic design, such as gradients on cards:
+**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 28 signs of generic design. Four are never allowed: gradients on cards, coloured stripes on card edges, em dashes and generic icons:
 
 ```bash
 node scripts/audit_page.mjs http://localhost:3000

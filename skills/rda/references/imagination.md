@@ -32,7 +32,7 @@ Test the best few. An idea has to pass every line:
 | Ask | It fails when |
 |---|---|
 | Does it help with the job in the brief? | it slows down, hides or competes with what people came for |
-| Does it agree with everything the user said? | it breaks any wish, "always" or "never", even slightly |
+| Does it agree with everything the user said? | it breaks any wish, "always", "never" or taboo, even slightly |
 | Does it keep the product's rules and content? | it needs invented facts, new data, or features the product doesn't have |
 | Can everyone use it? | it depends on colour, sound, motion, speed or a perfect hand alone |
 | Is it still good on the hundredth visit? | it's a joke that gets old, or a wait that can't be skipped |
@@ -55,7 +55,9 @@ Build it as a full board like the others (`references/directions.md`), with the 
 - **Show the idea happening.** One still picture rarely explains a behaviour: show two or three moments side by side (full plate, half plate, empty plate).
 - **Label it.** Put "My imagination" and one line on what the idea is at the top of the board, and name the file `imagination.html` (and `imagination-2.html`).
 
-It passes the same font, contrast and slop checks. Being original doesn't excuse unreadable text.
+It passes the same font, contrast and slop checks. Being original doesn't excuse unreadable text, and it lifts no taboo: no gradients or gradient lines on cards, no stripes on card edges, no em dashes, no generic icons (`references/senior-review.md`).
+
+Then the senior design engineer reviews it, before the user does. They judge the idea and the execution apart, and may not mark an idea down for being strange. If they drop it, try your next best idea.
 
 ## 4. Show it honestly
 
