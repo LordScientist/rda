@@ -9,9 +9,10 @@ A design skill for AI coding agents. Ask for a website, a redesign or a logo, an
 
 | Before | After |
 |---|---|
-| ![A study app's daily page before: a dark page of similar rounded boxes, with small text throughout](docs/before.webp) | ![The same page after: the next study session set as a manga cover in huge condensed type with a slanted red band, the day as a strip of panels below](docs/after.webp) |
+| ![The Today page before: a dark page of similar rounded boxes, with small text throughout](docs/today-before.webp) | ![The Today page after: the next study session in huge condensed letters with a slanted red band, beside a gold player card with the student's scores](docs/today-after.webp) |
+| ![The Dashboard before: the rank shown as a small flower drawing in a plain box](docs/dashboard-before.webp) | ![The Dashboard after: the rank shown as a gold player card, with the next card to earn beside it](docs/dashboard-after.webp) |
 
-*The daily page of Bloom, a study app, redesigned with RDA over several rounds. Same page, same moment, same theme, with sample data. The app's header photo is left out here because its licence doesn't allow sharing.*
+*Two pages of Bloom, a study app, redesigned with RDA and then taken further with its owner over many rounds. Same pages, same moment, same theme, with sample data. The app's background photos are left out here because their licence doesn't allow sharing.*
 
 ## Why
 
