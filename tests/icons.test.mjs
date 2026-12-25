@@ -24,6 +24,7 @@ async function index(t, families = FAMILIES, status = 200) {
     const send = (o) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
     if (req.url.startsWith("/@iconify/collections@")) return send(Object.fromEntries(Object.entries(families).map(([p, f]) => [p, { name: p[0].toUpperCase() + p.slice(1), total: 900, license: { spdx: f.license, title: f.license }, author: { url: `https://${p}.example` }, category: f.category || "UI 24px", palette: false }])));
     const p = req.url.match(/^\/@iconify-json\/([\w-]+)@/)[1];
+    if (!families[p]) { res.writeHead(404); return res.end(); }
     send({ prefix: p, width: 24, height: 24, icons: Object.fromEntries(Object.entries(families[p].icons).map(([n, body]) => [n, { body }])), aliases: families[p].aliases || {} });
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
@@ -52,8 +53,26 @@ describe("icons", { concurrency: 3 }, () => {
   test("the sets every generated page uses are not offered, but can be asked for by name", async (t) => {
     const env = await index(t, { ...FAMILIES, lucide: { license: "ISC", icons: { home: thin, search: thin } }, "fa7-solid": { license: "MIT", icons: { home: solid, search: solid } } });
     const sheet = await icons(t, env, "home,house", "search");
-    assert.doesNotMatch(sheet.stdout, /Lucide|Fa7/);
+    assert.doesNotMatch(sheet.stdout, /= (Lucide|Fa7)/);
     assert.match((await icons(t, env, "home", "search", "--family", "lucide")).stdout, /Lucide.*taboo/i);
+  });
+
+  test("a taboo set under another name is left out, whether it copied the drawings or the whole list of names", async (t) => {
+    const names = ["home", "search", "bell", "star", "clock"], all = (body) => Object.fromEntries(names.map((n) => [n, body]));
+    const drawn = '<path fill="none" stroke="currentColor" stroke-width="2" d="M14 18V6a2 2 0 0 0-2-2H4"/>';
+    const renamed = Object.fromEntries(names.map((n) => [`${n}-line`, drawn.replace('width="2"', 'width="1.75"')]));
+    const env = await index(t, { lucide: { license: "ISC", icons: all(drawn) }, tracing: { license: "MIT", icons: renamed }, relisted: { license: "MIT", icons: all(thin) }, honest: { license: "MIT", icons: { ...all(solid), kiln: solid, pot: solid } } });
+    const sheet = await icons(t, env, ...names);
+    assert.doesNotMatch(sheet.stdout, /= (Tracing|Relisted)/);
+    assert.match(sheet.stdout, /= Honest/);
+    assert.match(sheet.stdout, /near-copies of a taboo set.*(Relisted.*Tracing|Tracing.*Relisted)/);
+    assert.match((await icons(t, env, ...names, "--family", "tracing")).stdout, /Tracing.*near-copy of Lucide/);
+  });
+
+  test("if the taboo sets can't be fetched, the sheet is still made and says what wasn't checked", async (t) => {
+    const r = await icons(t, await index(t), "home,house", "search");
+    assert.equal(r.code, 0);
+    assert.match(r.stdout, /not checked for copies/i);
   });
 
   test("a family drawn the same as another is shown last, so the first rows really differ", async (t) => {
