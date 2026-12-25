@@ -106,10 +106,14 @@ An audit can't judge taste. It catches what can be measured; you and the agent s
 
 ## Contributing
 
-Issues and pull requests are welcome. The skill is in [`skills/rda`](skills/rda): start with [`SKILL.md`](skills/rda/SKILL.md), which links to a guide for each step. The page tools have tests, which need Chrome but no packages:
+Issues and pull requests are welcome. The skill is in [`skills/rda`](skills/rda): start with [`SKILL.md`](skills/rda/SKILL.md), which links to a guide for each step. The scripts have tests, which need Chrome and Python 3.11 or newer, but no packages and no internet. Run both:
 
 ```bash
 node --test
+```
+
+```bash
+python3 -m unittest discover tests
 ```
 
 ## Licence
