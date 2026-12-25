@@ -18,7 +18,7 @@ Useful options:
 
 Reuse `.rda/scout.json` instead of scouting again when it's less than 30 days old and was made for the same brief. Older results are how a tool quietly falls behind.
 
-A run takes up to four minutes (`--budget`, default 240 seconds). It prints:
+A run usually takes two to four minutes, and never more than six (`--budget`, default 360 seconds). It prints:
 
 - progress figures ("Scouted 55 searches, saw 1791 skills, read 157 in detail");
 - the words it learned and searched in a second round;

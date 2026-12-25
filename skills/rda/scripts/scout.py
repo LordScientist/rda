@@ -55,6 +55,7 @@ import argparse
 import datetime as dt
 import glob
 import html
+import http.client
 import json
 import math
 import os
@@ -141,7 +142,7 @@ def fetch(url, accept_json=True, headers=None, timeout=12):
             return resp.status, (json.loads(body) if accept_json else body)
     except urllib.error.HTTPError as err:
         return err.code, None
-    except (urllib.error.URLError, TimeoutError, ValueError, ConnectionError):
+    except (OSError, ValueError, http.client.HTTPException):  # one bad answer must not end the run
         return 0, None
 
 
@@ -284,9 +285,15 @@ def has_term(text, term):
 
 
 def brief_keywords(brief):
-    """Meaningful words of the brief. Capitalised words after the first word are
-    treated as names ("Ember & Oak") and skipped: they don't describe the job."""
-    names = {w.lower() for w in re.findall(r"(?<=\s)[A-Z][a-zA-Z]+", " " + brief)[1:]}
+    """Meaningful words of the brief. Names ("Ember & Oak") are skipped: they don't describe
+    the job, and they shouldn't be sent to a search. A capitalised word counts as a name unless
+    it starts a sentence or is a technology (React); "Ember & ..." and "Ember's" always do."""
+    names = set()
+    for m in re.finditer(r"\b[A-Z][a-zA-Z]+", brief):
+        before, after = brief[: m.start()].rstrip(), brief[m.end():]
+        starts = not before or before[-1] in ".!?:;\n"
+        if m.group().lower() not in STACKS and (not starts or re.match(r"\s*&\s*[A-Z]|['\u2019]s\b", after)):
+            names.add(m.group().lower())
     seen = []
     for w in words(brief):
         w = w.strip(".-")
@@ -297,7 +304,13 @@ def brief_keywords(brief):
 
 def guess_kind(brief):
     b = " " + brief.lower() + " "
+    # "A website for my bakery, I already have a logo" is a website job: the site comes first,
+    # and the logo isn't simply the site's ("an app logo").
+    site = re.search(r"\b(website|web site|homepage|landing page|portfolio|web app|app|site)\b(?!\s+(logo|wordmark|icon))", b)
     for kind, spec in KINDS.items():
+        found = spec.get("detect") and re.search(spec["detect"], b)
+        if kind == "logo" and found and site and site.start() < found.start():
+            continue
         if spec.get("detect") and re.search(spec["detect"], b):
             return kind
     return "website"
