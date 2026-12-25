@@ -1,0 +1,60 @@
+# The senior review: before the user sees anything
+
+You made the boards, so you're the worst person to judge them. Before you show them, hand them to a **senior design engineer**: a new subagent with high standards who made none of it and owes it nothing. The user should only ever see work that has survived a hard look.
+
+This covers every board, and "My imagination" most of all: free ideas are where taste slips.
+
+## Taboos
+
+These are never acceptable, in any direction, whoever had the idea. Imagination doesn't lift them. The audit fails a board or page for any one of them:
+
+| Taboo (audit id) | Do this instead |
+|---|---|
+| Gradients on cards, buttons or panels, and gradient lines or sheens inside them (`card-gradient`) | a flat colour |
+| Coloured stripes along the edges of cards (`accent-stripe`) | say the category in words, or leave the card plain |
+| Em dashes in any text people read, or a spaced short dash or double hyphen in their place (`em-dash`) | two sentences, a comma, a colon or brackets |
+| Generic icons: the sets every generated page uses (Lucide, Heroicons, Feather, Material, Font Awesome, Bootstrap Icons), or emoji as icons (`generic-icons`) | a family chosen by comparing many (`references/icons.md`), adapted where it has gaps |
+
+Only the user can lift a taboo, by asking for it themselves, for this project. Never suggest it. If they do, record it in `DESIGN.md` with `rda-allow:`. An existing product that already uses one of these icon sets is told so, and the choice to change is the user's.
+
+The user's own dislikes count as taboos too: everything under "never" in the taste profile, and anything they have turned down in this project.
+
+## The review
+
+Render and audit every board first, so nobody spends judgement on what a script can catch. **Save a copy of every board before each round** (`.rda/directions/round-1/`), so the changes can be seen. Then send one subagent:
+
+> You are a senior design engineer. You've shipped products people love, and you've sent back more work than you've approved. Review these design boards before the client sees them. You made none of them. Be direct and specific; praise only what earns it.
+>
+> Read `.rda/brief.md`, everything the user has said about what they want and don't want: [their words], the taboos in `references/senior-review.md`, and `references/anti-slop.md`. Then open each board picture: [files]. Look before you read the notes that explain them.
+>
+> For each board, answer:
+> 1. **First three seconds:** what do you notice, and is it the right thing?
+> 2. **Would you put your name on it?** If not, what stops you?
+> 3. **Taboos and the user's own dislikes:** any at all, however small? Read every word on the board, too. Say how you checked. For icons, ask which family it is and whether it's a redraw of a banned one.
+> 4. **Does it look generated?** Name the exact part that gives it away.
+> 5. **Craft:** spacing, alignment, type, colour, icons, image crops. Where is it careless?
+> 6. **Can it be built** well, for phones, both themes, long names, missing pictures and slow connections? What breaks first? One still board can't show all of that: mark each point **fix on the board** or **decide before building**.
+> 7. **Are the facts right?** Names, prices, counts, dates and labels, against the product's own data.
+> 8. **Does it do the job** in the brief better than what exists now?
+>
+> For "My imagination", judge the idea and the execution apart. **Don't mark an idea down for being strange, unfamiliar or without a reference: that's its purpose.** Mark it down if it works against the brief, breaks something the user said, tires on the tenth visit, or is only decoration.
+>
+> Then compare them all: are they really different answers, or one answer in different clothes?
+>
+> Write `.rda/directions/review.md`. For each board give a verdict, **show**, **fix first** or **drop**, with at most five points, the most serious first. Each point names the place on the board, what's wrong, and one concrete fix. Change nothing yourself.
+
+## After it
+
+1. **Check each point on the picture.** The reviewer can be wrong. Where you disagree, write one line saying why. "I like it" isn't a reason.
+2. **Fix** everything marked "fix first", then render and audit again.
+3. **Send the same reviewer the new pictures once**, to confirm the fixes and catch anything they broke. Two rounds at most. Expect "fix first" on every board in the first round: that's a strict reviewer, not a failure. After the second round make only small fixes, and tell the user that nobody else has seen them. Keep the points marked "decide before building" for stage 8.
+4. **Dropped** boards are replaced or left out. A dropped imagination board goes back to the list of ideas in `.rda/imagination.md` for the next best one. If that falls too, show none and say so.
+5. **Then show the user**, with one line on what the review changed: "A senior reviewer sent B back once: the prices were too small to read outdoors. Fixed." If something was left unfixed, say that too.
+
+A taboo is never shown to the user as an open question. It's fixed, or the board isn't shown.
+
+**Without subagents**, take a real break from the work: open the pictures fresh, without your notes, and answer the eight questions in writing as if someone else had made them. Tell the user that no separate reviewer was available.
+
+## Later
+
+The same reviewer isn't needed for every small change. Call for one again when a screen is redesigned after the build, or before new imagery or a logo goes to the user. The finished product gets the full specialist audit (`references/specialists.md`).

@@ -1,6 +1,6 @@
 ---
 name: rda
-description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it scouts the open skills ecosystem for the best current skills, studies the leaders of the project's niche and award-winning work, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from, then builds and checks the result with screenshots, scripted audits and specialist reviewers, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
+description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it scouts the open skills ecosystem for the best current skills, studies the leaders of the project's niche and award-winning work, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from plus an original idea of its own, then builds and checks the result with screenshots, scripted audits and specialist reviewers, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
 license: MIT
 ---
 
@@ -17,13 +17,13 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 1. **Do the stages in order.** Each ends with a file and a "done when" test. If `.rda/` exists, read it and resume at the first unfinished stage.
 2. **Look, don't assume.** Never judge or describe anything visual (a font, a reference, an icon, a board, a page, a scene) without a current image of it. Render it with the scripts, open the image, and write what you see in `.rda/looks.md`. If you can't view images, say so, rely on measurements, and ask the user to look. Details: `references/looking.md`.
 3. **Measure before claiming.** Prefer a script's result over your impression: the scout for skills, `check_fonts.py` for fonts, the audit for pages.
-4. **No slop.** Make every visible choice for a reason from this brief. No gradients on cards, buttons or panels; real icons and fonts, chosen from many. The audit's slop gate flags generic tells; the user decides what stays. `references/anti-slop.md`.
+4. **No slop.** Make every visible choice for a reason from this brief. **Four things are taboo everywhere**, in your own ideas too: gradients (or gradient lines) on cards, coloured stripes on card edges, em dashes in the text, and generic icons (`references/senior-review.md`). Fonts and icons are chosen from many. The audit's slop gate flags generic tells; the user decides what stays. `references/anti-slop.md`.
 5. **Keep messages short**: what you found, what you need from the user, nothing else.
 
 ## Pick the right weight
 
 - **Full pipeline**: a new website or page, a 3D site, a redesign, a new logo or identity. Run every stage. When the user asks for a whole product to look better ("make it look nice", "polished", "sleek", "modern"), that's a redesign, even if it already has a style: the current look becomes one option among the directions, not the answer. The result must transform it (`references/niche.md`, step 5).
-- **Light pass**: one part of a page (a section, the fonts, a component) in a project whose direction the user is happy with (`DESIGN.md`, brand files, an established style). Skip stages 2-4 and present 2-3 options for that part. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit. If unsure whether the user is happy with the current direction, ask in one line.
+- **Light pass**: one part of a page (a section, the fonts, a component) in a project whose direction the user is happy with (`DESIGN.md`, brand files, an established style). Skip stages 2-4 and present 2-3 options for that part, plus one from your imagination. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit. If unsure whether the user is happy with the current direction, ask in one line.
 - **Audit only**: the user wants existing work reviewed, not changed. Write a short brief from the product itself, capture every screen, run the script audit, then the specialists (`references/specialists.md`, steps 1 to 3). Report what's good and what needs fixing, most important first, and ask what to fix.
 - **No pipeline**: a precise instruction ("make the button #1A73E8"). Just do it, once you know which thing on the screen it means (see "Feedback" below).
 
@@ -31,7 +31,7 @@ If the user says to skip ahead ("just build it", "surprise me"), say in one line
 
 ## The three checkpoints
 
-Stop and wait for the user at exactly these points. Everywhere else, proceed.
+Stop and wait for the user only here, and only when the point applies: with nothing to install, or with references already in hand, there is nothing to stop for. Everywhere else, proceed.
 
 1. **Before installing anything** (a skill or a package): name it, its publisher, its numbers (installs, stars, audits), what it adds, and the install command. Wait for a yes.
 2. **When there are no references**: ask once whether they have sketches, screenshots, brand files, sites they like or a Figma file. If not, say you'll research examples yourself, and continue.
@@ -118,12 +118,16 @@ Make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex va
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
 ```
 
-Each direction cites at least one niche leader and one award winner for what it borrows. Fix any fonts, contrast or slop FAIL. Open each board image and look: "Would I have made this for any similar brief?" Change whatever is generic. For a redesign, put each board beside the current product and the best niche leader and run the transformation check in `references/niche.md`.
-**Done when** each board has an image, no fonts, contrast or slop FAIL, and an entry in `.rda/looks.md`.
+**Then add your own: "My imagination".** Close the references, think freely, and build one extra board on an idea of yours that nobody asked for (two at most, and the second only if it's just as strong). Write at least twelve ideas first, then keep only what serves the brief's job, agrees with everything the user said, keeps the product's rules and works for everyone. It may break habits; it may not break any of those. Label the board as your idea and say what you're unsure of. How: `references/imagination.md`.
+
+Each direction, except your imagination, cites at least one niche leader and one award winner for what it borrows. Fix any fonts, contrast or slop FAIL. Open each board image and look: "Would I have made this for any similar brief?" Change whatever is generic. For a redesign, put each board beside the current product and the best niche leader and run the transformation check in `references/niche.md`.
+
+**Before the user sees any of it, send the senior review** (`references/senior-review.md`): one new subagent, acting as a senior design engineer, who made none of the boards. It criticises every one, your imagination most of all, looks for taboos and for anything the user has said they dislike, and marks each board show, fix first or drop. Fix what it finds, let it check once more, and only then show the boards.
+**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
 
 ### 7. Checkpoint 3: the user picks
 
-Show the boards with their one-line reasons and a one-line slop result, then stop. The user may pick one, mix parts, or reject all; if they reject all, ask what felt wrong and make new directions. Then write the chosen direction as `DESIGN.md` at the project root (format in `references/directions.md`), including icons, and any slop tell the user chose to keep.
+Show the boards with their one-line reasons and a one-line slop result, "My imagination" last and labelled, then stop. The user may pick one, mix parts, or reject all; if they reject all, ask what felt wrong and make new directions. Then write the chosen direction as `DESIGN.md` at the project root (format in `references/directions.md`), including icons, and any slop tell the user chose to keep.
 **Done when** `DESIGN.md` exists and matches what the user chose.
 
 ### 8. Build
@@ -158,7 +162,7 @@ If the project showed clear preferences (something the user said, or the same ch
 3. **References**: the user's sketches (files, attachments, Figma), or checkpoint 2. Capture marks with `scripts/look.mjs` and reverse-design them for principles, never shapes.
 4. **6-8 SVG concepts** across different approaches (wordmark, lettermark, symbol, combination, emblem), avoiding the stock marks listed in `references/logo.md`. Check and render lettering fonts with `scripts/check_fonts.py` and `scripts/specimen.mjs`.
 5. **Test** every concept on one sheet at 16px and 32px, black on white, white on dark, and in colour; capture it with `scripts/look.mjs` and look. Cut any that fail at 16px or in one colour.
-6. **Shortlist 3** on a test-sheet image, each with why it passed and what it says.
+6. **Shortlist 3** on a test-sheet image, plus one mark from your imagination (`references/imagination.md`), each with why it passed and what it says.
 7. **Checkpoint 3**: the user picks. Refine optical balance, spacing and stroke weights; add a small-size variant if needed.
 8. **Export** SVG (colour, black, white, text outlined) and transparent PNGs at 16-1024px, plus `USAGE.md`. Then offer taste-profile entries as in stage 10.
 
@@ -193,4 +197,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).

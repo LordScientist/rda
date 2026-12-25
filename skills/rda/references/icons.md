@@ -33,7 +33,7 @@ Use one icon family per project. Pick it the way you pick a body face: by how it
 
 Judge the drawings, not the name. Look for: one stroke and one corner radius throughout; shapes you recognise at 16px without the label; no icon that looks heavier than its neighbours; and enough icons left in the family for what the project will need next. An index can also be wrong: check that each icon shows what its name says.
 
-Families seen everywhere (Lucide, Heroicons, Material, Font Awesome) are well made, but they're what every generated page uses. Choose one only for a reason you can state, and match its stroke to the type.
+Families seen everywhere (Lucide, Heroicons, Feather, Material, Font Awesome, Bootstrap Icons) are well made, but they're what every generated page uses, so they're **taboo** in RDA and the audit fails them. The user can still ask for one, or keep the one their product already has.
 
 **Credit where it's asked.** `CC-BY` families want their author named somewhere in the product. Keep the `SOURCE.md` that `--save` writes.
 

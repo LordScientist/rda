@@ -379,6 +379,19 @@ function slopChecks(H, expectedFonts) {
     if ((EMOJI.test(first) && !NOT_EMOJI.test(first)) || (EMOJI.test(last) && !NOT_EMOJI.test(last))) add("emoji-icons", el);
   }
   if ((tells["emoji-icons"] || []).length < 2) delete tells["emoji-icons"];
+
+  // Em dashes, and the short dash or double hyphen used in their place. Ranges (07:00 - 09:00) and code are fine.
+  const DASH = /\u2014|(?<![\d:])\s\u2013\s|\s\u2013\s(?!\d)|[a-z,.]\s?--\s?[a-z]/i;
+  const dashed = new Set(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (DASH.test(n.textContent) && el && !el.closest("pre, code, kbd, samp, script, style, noscript, template, textarea") && visible(el)) dashed.add(el);
+  }
+  for (const el of document.querySelectorAll("[placeholder], [title], [aria-label], img[alt]")) {
+    if (["placeholder", "title", "aria-label", "alt"].some((a) => DASH.test(el.getAttribute(a) || "")) && visible(el)) dashed.add(el);
+  }
+  for (const el of dashed) add("em-dash", el, { text: snippet(el) || el.getAttribute("placeholder") || el.getAttribute("title") || el.getAttribute("aria-label") || el.getAttribute("alt") });
+  if (/\u2014/.test(document.title)) (tells["em-dash"] ||= []).push({ where: "the page title", text: document.title.slice(0, 60) });
   if (/✨/.test(document.body.innerText)) tells["sparkle"] = [{ where: "the ✨ character appears in the page" }];
 
   // Copy
@@ -685,13 +698,24 @@ function judgePage(name, r, isMobile) {
   if (r.small.length) add(name, "small text", "WARN", `${r.small.length} text element(s) under 12px`, r.small);
 }
 
+// Never acceptable, whoever had the idea. Any one of these fails the page by itself.
+const TABOO = {
+  "card-gradient": "use a flat colour from DESIGN.md",
+  "accent-stripe": "name the category in words, or leave the card plain",
+  "em-dash": "write two sentences, or use a comma, a colon or brackets",
+  "generic-icons": "compare families with scripts/icons.mjs and choose one that suits the type",
+};
+// Icon sets that arrive by default in component kits and generated pages.
+const GENERIC_ICONS = ["Lucide", "Heroicons", "Feather", "Material", "Font Awesome", "Bootstrap Icons"];
+
 const SLOP_LABELS = {
+  "em-dash": "em dashes in the text", "generic-icons": "the default icon sets, or emoji used as icons",
   "card-gradient": "gradients on cards, buttons or panels", "accent-stripe": "coloured stripes along the edge of cards",
   "gradient-text": "gradient-filled text", "ai-gradient": "blue/purple/pink gradient fills", glow: "coloured glows on 3+ elements",
   glass: "frosted glass on 3+ surfaces", blobs: "blurred blobs or orbs behind content", "background-grid": "decorative grid or dot pattern background",
   "transition-all": "transition: all on many elements", "pill-everything": "pill or bubble shapes on nearly everything",
   "uppercase-labels": "small tracked uppercase labels (eyebrows)", "heavy-headings": "headings at weight 800-900",
-  "emoji-icons": "emoji used as icons", sparkle: "the ✨ sparkle", "hype-copy": "hype words in the copy",
+  sparkle: "the ✨ sparkle", "hype-copy": "hype words in the copy",
   "vague-social-proof": "unsourced social proof", "placeholder-content": "placeholder content",
   "template-sections": "the stock landing-page section sequence", "badge-above-headline": "pill badge above the headline",
   "identical-cards": "identical icon-title-text cards", "icon-tiles": "every icon in its own tinted tile",
@@ -704,8 +728,7 @@ const SLOP_LABELS = {
 function judgeSlop(tells) {
   const ids = Object.keys(tells), active = ids.filter((id) => !allowed.includes(id)), accepted = ids.filter((id) => allowed.includes(id));
   for (const id of active) add("page", "slop", "WARN", `${id}: ${SLOP_LABELS[id] || id}`, tells[id]);
-  // This one fails alone: a gradient on a card is the quickest way to look generated, and a flat colour always works.
-  if (active.includes("card-gradient")) add("page", "slop", "FAIL", 'card-gradient: use a flat colour from DESIGN.md, or record it with "rda-allow: card-gradient" if the user chose it', tells["card-gradient"]);
+  for (const id of active.filter((x) => TABOO[x])) add("page", "slop", "FAIL", `taboo, ${id}: ${TABOO[id]}. Only the user can lift this, by asking for it themselves (then record "rda-allow: ${id}")`, tells[id]);
   if (active.length >= 3) add("page", "slop", "FAIL", `${active.length} tells of generic, generated design (${active.join(", ")}). Rework them, or record the ones the user accepts with "rda-allow:" in DESIGN.md`);
   else if (!active.length) add("page", "slop", "PASS", accepted.length ? `no tells beyond those the user accepted (${accepted.join(", ")})` : "no generic-design tells found");
 }
@@ -764,8 +787,12 @@ try {
     judgePage(name, r, mobile);
     if (errors.length) add(name, "errors", "WARN", `${errors.length} JavaScript error(s) while loading`, [...new Set(errors)].map((e) => ({ error: e })));
     if (name !== "mobile") {
-      judgeSlop(await inPage(b, slopChecks, expectedFonts));
-      judgeIcons(await inPage(b, iconChecks));
+      const tells = await inPage(b, slopChecks, expectedFonts), icons = await inPage(b, iconChecks);
+      const generic = [...icons.families.filter((f) => GENERIC_ICONS.includes(f)).map((f) => ({ where: `${f} icons` })), ...(tells["emoji-icons"] || [])];
+      delete tells["emoji-icons"];
+      if (generic.length) tells["generic-icons"] = generic;
+      judgeSlop(tells);
+      judgeIcons(icons);
       if (await js(b, "window.__rda3d ? window.__rda3d.contexts : 0")) gl = await measure3d(b, net);
       const iframes = await js(b, `[...document.querySelectorAll("iframe")].map(f => f.src).filter(s => /spline|sketchfab|vectary|shapediver|playcanvas/i.test(s))`);
       if (iframes?.length) add("page", "3d", "WARN", `3D embedded in an iframe can't be measured here; check its weight and fallback by hand: ${iframes.join(", ")}`);

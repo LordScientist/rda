@@ -57,7 +57,8 @@ const OPEN = /^(MIT|ISC|Apache-2\.0|CC0-1\.0|BSD-\d-Clause|Unlicense|OFL-1\.1|CC
 // Words in an icon's name that say how it is drawn, not what it shows.
 const STYLE = new Set("outline outlined line linear light thin regular medium semibold bold black heavy fill filled solid duotone twotone duo bulk broken sharp round rounded baseline curved square-corners pixel 12 16 20 24 28 32 48".split(" "));
 const NEUTRAL = new Set("blank simple alt default base plain icon 1 2 3 4 5 6 01 02 03 04 05".split(" "));
-const SEEN_EVERYWHERE = new Set(["lucide", "heroicons", "material-symbols", "material-symbols-light", "ic", "mdi", "fa-solid", "fa-regular", "fa6-solid", "fa6-regular", "fa7-solid", "fa7-regular"]);
+// Taboo: the sets that arrive by default in component kits and generated pages.
+const taboo = (p) => /^(lucide|heroicons|feather|material-symbols|ic|mdi|bi|fa|fa\d?-(solid|regular|brands))(-light|-lab|-extended)?$/.test(p);
 
 /** Read a JSON file from the packages, or from the copy kept by an earlier run. */
 async function get(path) {
@@ -78,6 +79,21 @@ async function get(path) {
     } catch (e) { last = e.message; }
   }
   throw Object.assign(new Error(`the icon packages couldn't be reached (${last}). Try again later.`), { offline: true });
+}
+
+/** Every line an icon is drawn with, spaces aside. Very short ones (a tick, a dot) are the same everywhere. */
+const lines = (body) => [...body.matchAll(/\sd="([^"]{16,})"/g)].map((m) => m[1].replace(/\s+/g, ""));
+
+/**
+ * Whether a family is another one under a new name: it has the same list of icons, redrawn, or a tenth
+ * or more of the original's icons are drawn with its exact lines, perhaps at another thickness.
+ */
+function copied(icons, original) {
+  const own = Object.keys(icons), theirs = Object.keys(original);
+  if (own.length < 5) return false;
+  if (own.filter((n) => original[n]).length >= 0.9 * own.length) return true;
+  const known = new Set(theirs.flatMap((n) => lines(original[n].body)));
+  return own.filter((n) => lines(icons[n].body).some((d) => known.has(d))).length >= 0.1 * Math.min(own.length, theirs.length);
 }
 
 /** The same shuffle for the same icons, so pages don't overlap but projects start from different families. */
@@ -113,15 +129,18 @@ try {
   const info = await get("/@iconify/collections@latest/collections.json");
   const forScreens = (p) => /^(UI|Material)/.test(info[p].category || "") && !/Multicolor/.test(info[p].category) && !info[p].palette && info[p].total >= 400 && info[p].total <= 11000; // small ones lack icons later; huge ones are slow to fetch
   if (family && !info[family]) { console.error(`No family called ${family}. Use the name printed after --family on the first sheet.`); process.exit(1); }
-  const families = family ? [family] : shuffled(Object.keys(info).filter(forScreens), wanted.map((w) => w[0]).join());
+  const families = family ? [family] : shuffled(Object.keys(info).filter((p) => forScreens(p) && !taboo(p)), wanted.map((w) => w[0]).join());
   const closed = families.filter((p) => !OPEN.test(info[p].license?.spdx || ""));
   if (family && closed.length) { console.error(`${info[family].name} is under ${info[family].license?.title}, which could bind the user's own work. Choose another family.`); process.exit(1); }
   const usable = families.filter((p) => !closed.includes(p)), looked = family ? usable : usable.slice((pageNo - 1) * 16, pageNo * 16);
   if (!looked.length) { console.error(`There are only ${Math.ceil(usable.length / 16)} pages of families.`); process.exit(1); }
-  const sets = new Map(), data = {}, failed = [];
+  const sets = new Map(), data = {}, failed = [], originals = {}, copies = new Map();
+  await each(["lucide", "heroicons"].filter((p) => info[p] && p !== family), async (p) => { try { originals[p] = (await get(`/@iconify-json/${p}@latest/icons.json`)).icons; } catch {} });
   await each(looked, async (prefix) => {
     let d;
     try { d = data[prefix] = await get(`/@iconify-json/${prefix}@latest/icons.json`); } catch (e) { failed.push(prefix); if (failed.length === looked.length) throw e; return; }
+    const original = Object.keys(originals).find((p) => copied(d.icons, originals[p]));
+    if (original) { copies.set(prefix, original); if (!family) return; }
     const names = [...Object.keys(d.icons).filter((n) => !d.icons[n].hidden), ...Object.keys(d.aliases || {})];
     for (const name of names) wanted.forEach((words, n) => words.forEach((word, rank) => {
       const m = name.includes(word) && styleOf(name, word);
@@ -214,9 +233,11 @@ th{font-weight:600}thead td{font-size:13px;opacity:.7}.who{text-align:left;min-w
   console.log(`Sheet: ${png}\n`);
   chosen.forEach((s, i) => {
     const missing = wanted.filter((_, n) => !s.icons[n]).map((w) => w[0]), spdx = s.info.license.spdx;
-    console.log(`${i + 1} = ${s.info.name}, ${s.style}  (--family ${s.prefix}): ${s.kind}, ${s.count} of ${wanted.length} icons, ${spdx}${/^CC-BY/.test(spdx) ? " (asks for a credit)" : ""}, ${s.info.total} in the family${missing.length ? `; missing: ${missing.join(", ")}` : ""}${SEEN_EVERYWHERE.has(s.prefix) ? "; seen everywhere, so choose it only for a reason" : ""}`);
+    console.log(`${i + 1} = ${s.info.name}, ${s.style}  (--family ${s.prefix}): ${s.kind}, ${s.count} of ${wanted.length} icons, ${spdx}${/^CC-BY/.test(spdx) ? " (asks for a credit)" : ""}, ${s.info.total} in the family${missing.length ? `; missing: ${missing.join(", ")}` : ""}${copies.has(s.prefix) ? `; a near-copy of ${info[copies.get(s.prefix)].name}, which is taboo: only if the user asks for it` : ""}${taboo(s.prefix) ? "; taboo, because every generated page uses it: only if the user asks for it" : ""}`);
   });
   if (!family) console.log(`\nCompared ${pool.length} styles from ${looked.length - failed.length} families: page ${pageNo} of ${Math.ceil(usable.length / 16)} (--page ${pageNo % Math.ceil(usable.length / 16) + 1} for others). ${closed.length} left out for their licence.`);
+  if (!family && copies.size) console.log(`Left out as near-copies of a taboo set: ${[...copies].map(([p, o]) => `${info[p].name} (${info[o].name})`).join(", ")}.`);
+  if (!Object.keys(originals).length && !taboo(family)) console.log("Not checked for copies of the taboo sets: Lucide and Heroicons couldn't be fetched. Compare by eye.");
   if (failed.length) console.log(`Couldn't fetch: ${failed.join(", ")}. The sheet doesn't cover them.`);
 
   if (save) {
