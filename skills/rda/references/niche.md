@@ -79,4 +79,4 @@ If a direction fails these questions, it's a polish, not a redesign. Push it fur
 ## Fonts and icons from the evidence
 
 - **Fonts.** Note what the leaders and award winners actually use: `look.mjs` prints it. Many use commercial faces. Find free faces with the same qualities (skeleton, width, contrast, mood) on Google Fonts or Fontshare, and render them side by side with the original in a specimen (`references/typography.md`).
-- **Icons.** Leaders use mature icon families or a professionally drawn set. Use an established family (`references/icons.md`). Never draw a new icon set yourself unless the user asks for one: icons drawn by an agent read as amateur next to a mature family.
+- **Icons.** Leaders use mature icon families or a professionally drawn set. Compare many open families on the icons this project needs (`scripts/icons.mjs`) and offer the user two or three that differ clearly. Where a family has a gap, combine or adapt open icons to match it (`references/icons.md`, section 6).

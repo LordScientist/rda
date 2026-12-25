@@ -123,3 +123,14 @@ test("a page that sends you on just after loading is captured where it ends up",
   assert.equal(r.code, 0, r.stderr);
   assert.deepEqual(pixel(join(out.dir, images(out.dir)[0]), 5, 5), GREEN);
 });
+
+test("a desktop capture has a mouse and a phone capture has a finger, as on real devices", async (t) => {
+  // Many apps put their hover styles inside @media (hover: hover); without a mouse they never switch on.
+  const site = await serve(t, { "/p": page("body{background:#c00}@media(hover:hover) and (pointer:fine){body{background:#0a0}}@media(hover:none) and (pointer:coarse){body{background:#00c}}") });
+  const out = folder(t);
+  const r = await run("look.mjs", `${site}/p`, "--widths", "1200,390", "--parts", "0", "--wait", "50", "--out", out.dir);
+  assert.equal(r.code, 0, r.stderr);
+  const [desktop, phone] = images(out.dir);
+  assert.deepEqual(pixel(join(out.dir, desktop), 5, 5), [0, 170, 0]);
+  assert.deepEqual(pixel(join(out.dir, phone), 5, 5), [0, 0, 204]);
+});

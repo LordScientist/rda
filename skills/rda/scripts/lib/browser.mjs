@@ -49,46 +49,73 @@ for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]
 /**
  * Start a headless browser with one tab. WebGL runs on the software renderer
  * (SwiftShader), so 3D scenes render, slowly, on machines without a GPU.
+ *
+ * A headless browser says it has no mouse, which switches off every hover style, and whether it has one
+ * is fixed when it starts. So phone pages get a second browser, started the first time open() needs it.
+ * The two share nothing: a page that signs in has to do it in each (storageScript does).
  */
 export async function launch() {
-  const bin = findChrome();
-  if (!bin) throw new Error("No Chrome, Chromium or Edge found. Set CHROME_PATH to the browser binary.");
-  const profile = mkdtempSync(join(tmpdir(), "rda-browser-"));
-  const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile,
-    "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--enable-unsafe-swiftshader",
-    "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
-  running.set(proc, profile);
-  const portFile = join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
-  if (!existsSync(portFile)) { dispose(proc); throw new Error("The browser did not start."); }
-  const port = readFileSync(portFile, "utf8").split("\n")[0];
-  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
-  const { webSocketDebuggerUrl } = await res.json();
-  const ws = new WebSocket(webSocketDebuggerUrl);
-  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error("Could not connect to the browser.")); });
-
-  let id = 0;
-  const pending = new Map(), listeners = new Set();
-  ws.onmessage = (e) => {
-    const msg = JSON.parse(e.data);
-    if (msg.id && pending.has(msg.id)) {
-      const { ok, fail } = pending.get(msg.id); pending.delete(msg.id);
-      msg.error ? fail(new Error(msg.error.message)) : ok(msg.result);
-    } else if (msg.method) listeners.forEach((l) => l(msg));
-  };
-  const send = (method, params = {}) => new Promise((ok, fail) => {
-    pending.set(++id, { ok, fail }); ws.send(JSON.stringify({ id, method, params }));
-  });
+  const listeners = new Set(), enabled = new Map(), browsers = {};
+  let current;
+  const start = (kind) => connect(kind, (msg, from) => { if (from === current) listeners.forEach((l) => l(msg)); });
+  const send = (method, params = {}) => { if (method.endsWith(".enable")) enabled.set(method, params); return current.send(method, params); };
   const on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
   const waitFor = (method, ms) => new Promise((ok) => {
     const off = on((m) => { if (m.method === method) { clearTimeout(t); off(); ok(true); } });
     const t = setTimeout(() => { off(); ok(false); }, ms);
   });
-  const close = () => { try { ws.close(); } catch {} dispose(proc); };
-
+  /** Switch to the browser with a mouse or the one with a touch screen. */
+  const device = async (mobile) => {
+    const kind = mobile ? "touch" : "mouse", isNew = !browsers[kind];
+    current = browsers[kind] ||= await start(kind);
+    if (isNew) for (const [method, params] of enabled) await current.send(method, params);
+  };
+  const close = () => Object.values(browsers).forEach((x) => x.close());
+  await device(false);
   await send("Page.enable");
   await send("Runtime.enable");
-  return { send, on, waitFor, close };
+  return { send, on, waitFor, device, close };
+}
+
+/** Start one browser process and connect to its tab. */
+async function connect(kind, onEvent) {
+  const bin = findChrome();
+  if (!bin) throw new Error("No Chrome, Chromium or Edge found. Set CHROME_PATH to the browser binary.");
+  const profile = mkdtempSync(join(tmpdir(), "rda-browser-"));
+  const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile,
+    "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--enable-unsafe-swiftshader",
+    "--hide-scrollbars", "--mute-audio",
+    ...(kind === "mouse" ? ["--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"] : []),
+    "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
+  running.set(proc, profile);
+  const portFile = join(profile, "DevToolsActivePort");
+  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
+  if (!existsSync(portFile)) { dispose(proc); throw new Error("The browser did not start."); }
+  // The port file appears a moment before the browser answers on it, longer on a busy computer.
+  let webSocketDebuggerUrl;
+  for (let i = 0; !webSocketDebuggerUrl; i++) {
+    try {
+      const port = readFileSync(portFile, "utf8").split("\n")[0];
+      ({ webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json());
+    } catch (e) { if (i === 50) { dispose(proc); throw new Error(`The browser started but doesn't answer: ${e.message}`); } await sleep(100); }
+  }
+  const ws = new WebSocket(webSocketDebuggerUrl);
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error("Could not connect to the browser.")); });
+
+  let id = 0;
+  const pending = new Map(), self = {};
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { ok, fail } = pending.get(msg.id); pending.delete(msg.id);
+      msg.error ? fail(new Error(msg.error.message)) : ok(msg.result);
+    } else if (msg.method) onEvent(msg, self);
+  };
+  const send = (method, params = {}) => new Promise((ok, fail) => {
+    pending.set(++id, { ok, fail }); ws.send(JSON.stringify({ id, method, params }));
+  });
+  const close = () => { try { ws.close(); } catch {} dispose(proc); };
+  return Object.assign(self, { send, close });
 }
 
 /**
@@ -159,6 +186,7 @@ export function refusal({ status, title, text, local }) {
  */
 export async function open(b, url, { width = 1440, height = 900, mobile = false, settle = 800, scale = 1,
   theme = "", reducedMotion = false, noWebGL = false, beforeLoad = "", patience = 30000 } = {}) {
+  await b.device(mobile);
   await b.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile });
   await b.send("Emulation.setTouchEmulationEnabled", mobile ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
   await b.send("Emulation.setEmulatedMedia", {

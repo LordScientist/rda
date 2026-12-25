@@ -72,6 +72,8 @@ There are two layers. The audit script measures everything that can be measured,
 4. **Look.** Open the screenshots in `.rda/audit/` and compare them with the chosen direction board, writing what you see in `.rda/looks.md` (`references/looking.md`). For scroll-driven pages and 3D, capture frames down the page with `node scripts/look.mjs <url> --frames 8 --out .rda/look` and compare them with the storyboard. Work through the checklist below and list the differences that matter, most visible first. For example: "hero is 30% shorter than the board, so the headline wraps to four lines", "accent used on six elements, board uses it only on the main button".
 5. **Run the audit again** after fixing. **Stop** at 0 FAIL with every WARN fixed or justified and the visual list empty, or after three rounds. If something still can't be matched, tell the user what and why.
 
+6. **Send the specialists**, then the final auditor (`references/specialists.md`). They judge what the script can't: whether the flow makes sense, the spacing groups things, the motion helps.
+
 If you can't see images, say so in your report and rely on the audit. Don't claim a visual match you couldn't check.
 
 ### Checklist

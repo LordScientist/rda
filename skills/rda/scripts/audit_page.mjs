@@ -259,11 +259,66 @@ function slopChecks(H, expectedFonts) {
     return { c, x: nums[0] || 0, y: nums[1] || 0, blur: nums[2] || 0 };
   });
 
+  // Does this background blend from one colour to another, where a person would see it? Flat colours that
+  // meet at a hard edge, tiny repeated patterns and differences too small to notice don't count.
+  const layers = (v) => { const out = [""]; let depth = 0; for (const ch of v) { if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && !depth) out.push(""); else out[out.length - 1] += ch; } return out.map((x) => x.trim()); };
+  const blends = (s) => layers(s.backgroundImage || "none").some((layer, i) => {
+    if (!/^(linear|radial|conic)-gradient\(/.test(layer)) return false;
+    const size = layers(s.backgroundSize), px = (size[i % size.length].match(/[\d.]+px/g) || []).map(parseFloat);
+    if (px.length && px.every((v) => v <= 40)) return false;
+    const stops = layers(layer.slice(layer.indexOf("(") + 1, -1)).flatMap((part) => {
+      const c = colours(part)[0];
+      if (!c) return [];
+      const at = part.replace(/rgba?\([^)]+\)/, "").match(/-?[\d.]+(%|px|deg)/g) || [null];
+      return at.map((a) => ({ c, at: a }));
+    });
+    return stops.slice(1).some(({ c, at }, k) => {
+      const { c: d, at: from } = stops[k], step = at && from && at.replace(/[-\d.]+/, "") === from.replace(/[-\d.]+/, "") ? parseFloat(at) - parseFloat(from) : null;
+      if (step !== null && step <= (/px/.test(at) ? 2 : 1)) return false;
+      return Math.max(...["r", "g", "b"].map((k) => Math.abs(c[k] * c.a - d[k] * d.a)), Math.abs(c.a - d.a) * 255) > 12;
+    });
+  });
+  // Shading over a photo, video or scene (one colour, or all dark, or all light) is there to keep text readable.
+  const scrim = (el, s) => {
+    const cs = colours(s.backgroundImage).filter((c) => c.a > 0);
+    const all = (test) => cs.every((c) => ["r", "g", "b"].every((k) => test(c[k], k)));
+    if (!all((v, k) => Math.abs(v - cs[0][k]) <= 12) && !all((v) => v <= 100) && !all((v) => v >= 200)) return false;
+    if (/url\(/.test(s.backgroundImage)) return true;
+    const r = rect(el), over = (m) => { const q = rect(m); return q.width * q.height > 0 && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; };
+    if ([...document.querySelectorAll("img, video, canvas")].some((m) => visible(m) && over(m))) return true;
+    for (let e = el; e && e !== document.body; e = e.parentElement) if (/url\(/.test(getComputedStyle(e).backgroundImage)) return true;
+    return false;
+  };
+  const moving = new Set(document.getAnimations().filter((a) => a.effect?.getTiming?.().iterations === Infinity).map((a) => a.effect.target));
+
+  // Coloured stripes along the top or left edge of cards
+  const stripe = (el, s, r) => {
+    if (r.width < 120 || r.height < 56 || el.matches("blockquote, nav *, [role=tab], [role=tablist] *, [role=progressbar], [aria-current], [aria-selected]")) return false;
+    const w = (side) => parseFloat(s[`border${side}Width`]) || 0, c = (side) => H.parse(s[`border${side}Color`]);
+    const boxy = (H.parse(s.backgroundColor)?.a || 0) > 0.05 || ["Top", "Right", "Bottom", "Left"].some((x) => w(x) > 0);
+    for (const [side, other] of [["Top", "Bottom"], ["Left", "Right"]]) if (w(side) >= 3 && w(side) >= w(other) * 2 && saturated(c(side))) return true;
+    return boxy && [...el.children].some((k) => {
+      const ks = getComputedStyle(k), q = rect(k);
+      if (!visible(k) || k.matches("[role=progressbar], progress, meter") || !saturated(H.parse(ks.backgroundColor))) return false;
+      return (q.width >= r.width * 0.9 && q.height >= 2 && q.height <= 8 && Math.abs(q.top - r.top) <= 3) || (q.height >= r.height * 0.9 && q.width >= 2 && q.width <= 8 && Math.abs(q.left - r.left) <= 3);
+    });
+  };
+
   for (const el of all) {
     const s = st(el), r = rect(el), big = r.width * r.height >= area * 0.02;
     const bgImg = s.backgroundImage || "none";
     // Gradient text
     if ((s.webkitBackgroundClip === "text" || s.backgroundClip === "text") && /gradient/.test(bgImg)) add("gradient-text", el);
+    // Any visible gradient on a card, a button, or a line or sheen inside one. Bands as wide as the page are judged below.
+    if (r.width < innerWidth * 0.95 && r.width >= 24 && r.height >= 2 && !/^(H\d|HTML|BODY|MAIN)$/.test(el.tagName) && !moving.has(el)) {
+      for (const [part, ps] of [["", s], ["::before", getComputedStyle(el, "::before")], ["::after", getComputedStyle(el, "::after")]]) {
+        if (part && (ps.content === "none" || ps.display === "none")) continue;
+        if (/text/.test(ps.webkitBackgroundClip || ps.backgroundClip) || !blends(ps) || scrim(el, ps)) continue;
+        add("card-gradient", el, { ...(part && { drawn_with: part }), colours: colours(ps.backgroundImage).map(H.hex).join(" ") });
+        break;
+      }
+    }
+    if (stripe(el, s, r)) add("accent-stripe", el);
     // Blue/purple/pink gradients: the most over-used colour treatment in generated UI
     if (/gradient/.test(bgImg) && (big || /^(BUTTON|A|H1|H2)$/.test(el.tagName))) {
       const stops = colours(bgImg).filter(saturated).map(hsl);
@@ -291,7 +346,7 @@ function slopChecks(H, expectedFonts) {
   }
   if ((tells["_transition-all"] || []).length >= 6) tells["transition-all"] = tells["_transition-all"].slice(0, 8).map((el) => ({ where: where(el) }));
   delete tells["_transition-all"];
-  for (const [id, min] of [["glow", 3], ["glass", 3]]) if ((tells[id] || []).length < min) delete tells[id];
+  for (const [id, min] of [["glow", 3], ["glass", 3], ["accent-stripe", 2]]) if ((tells[id] || []).length < min) delete tells[id];
 
   // Pill or bubble shapes on everything
   const boxed = all.filter((el) => {
@@ -631,6 +686,7 @@ function judgePage(name, r, isMobile) {
 }
 
 const SLOP_LABELS = {
+  "card-gradient": "gradients on cards, buttons or panels", "accent-stripe": "coloured stripes along the edge of cards",
   "gradient-text": "gradient-filled text", "ai-gradient": "blue/purple/pink gradient fills", glow: "coloured glows on 3+ elements",
   glass: "frosted glass on 3+ surfaces", blobs: "blurred blobs or orbs behind content", "background-grid": "decorative grid or dot pattern background",
   "transition-all": "transition: all on many elements", "pill-everything": "pill or bubble shapes on nearly everything",
@@ -648,6 +704,8 @@ const SLOP_LABELS = {
 function judgeSlop(tells) {
   const ids = Object.keys(tells), active = ids.filter((id) => !allowed.includes(id)), accepted = ids.filter((id) => allowed.includes(id));
   for (const id of active) add("page", "slop", "WARN", `${id}: ${SLOP_LABELS[id] || id}`, tells[id]);
+  // This one fails alone: a gradient on a card is the quickest way to look generated, and a flat colour always works.
+  if (active.includes("card-gradient")) add("page", "slop", "FAIL", 'card-gradient: use a flat colour from DESIGN.md, or record it with "rda-allow: card-gradient" if the user chose it', tells["card-gradient"]);
   if (active.length >= 3) add("page", "slop", "FAIL", `${active.length} tells of generic, generated design (${active.join(", ")}). Rework them, or record the ones the user accepts with "rda-allow:" in DESIGN.md`);
   else if (!active.length) add("page", "slop", "PASS", accepted.length ? `no tells beyond those the user accepted (${accepted.join(", ")})` : "no generic-design tells found");
 }

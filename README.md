@@ -30,6 +30,7 @@ Ask for what you want in your own words:
 - "Redesign this app, it looks generic"
 - "Make a 3D landing page for my game"
 - "Design me a logo"
+- "Audit my design and tell me what to fix"
 
 It helps to put things you like in an `inspiration/` folder first: screenshots, sketches, brand files, saved images. If you have none, RDA finds its own references.
 
@@ -49,11 +50,11 @@ It also asks when your feedback could mean more than one thing. It outlines and 
 2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and scores them by relevance, use, updates and security audits.
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
-5. **Fonts and icons.** Checks that each font really exists, and chooses from rendered samples instead of names.
+5. **Fonts and icons.** Compares many fonts and icon families side by side, and chooses from the pictures instead of the names. If an icon is missing, it adapts an open one to match.
 6. **Directions.** Builds two or three different visual boards.
 7. **You pick.** Your choice is written down in `DESIGN.md`.
 8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
-9. **Self-check.** Audits the result, fixes what fails, and compares it with the board you chose.
+9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
 10. **Taste.** Offers to remember what you liked. It saves only what you approve.
 
 Logos and 3D sites have their own versions of these steps. A small, exact request, such as "make this button blue", skips all of it.
@@ -69,7 +70,7 @@ node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
   --theme light,dark --sheet
 ```
 
-**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 25 signs of generic design:
+**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 27 signs of generic design, such as gradients on cards:
 
 ```bash
 node scripts/audit_page.mjs http://localhost:3000
@@ -79,6 +80,12 @@ node scripts/audit_page.mjs http://localhost:3000
 
 ```bash
 node scripts/specimen.mjs "Fraunces" "Mona Sans" --text "Your headline here"
+```
+
+**Compare icon families** on the icons you need. The first run fetches a few MB and keeps a copy:
+
+```bash
+node scripts/icons.mjs home,house search calendar --text "Start here"
 ```
 
 **Find skills** for a job (takes up to four minutes):

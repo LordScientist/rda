@@ -10,7 +10,7 @@ Design is judged with the eyes. A model that calls a font "elegant" from its nam
 |---|---|---|
 | A reference site | `node scripts/look.mjs <url> --out .rda/refs` (`--frames 6` for scroll and 3D sites) | `.rda/refs/*.png` |
 | Fonts and pairings | `node scripts/specimen.mjs "Display" "Body" --text "<real headline>" --out .rda/fonts` | `.rda/fonts/*.png` |
-| Icon families | an icon sheet, then `node scripts/look.mjs .rda/icons.html --widths 900 --out .rda/icons` | `.rda/icons/*.png` |
+| Icon families | `node scripts/icons.mjs home,house search calendar --text "<a real label>" --out .rda/icons` | `.rda/icons/*.png` |
 | Direction boards | `node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "..." --out .rda/directions/a` | `.rda/directions/a/board.png` |
 | The built page | `node scripts/audit_page.mjs <url> --design DESIGN.md --out .rda/audit` | `.rda/audit/*.png` |
 | Scroll stories and 3D | `node scripts/look.mjs <url> --frames 8 --out .rda/look` | `.rda/look/*-frame*.png` |
