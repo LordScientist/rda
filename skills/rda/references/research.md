@@ -6,10 +6,32 @@ The goal of research is understanding, not a mood board. For every reference, yo
 
 Pick sources that fit the brief. Spend minutes, not hours: 5 to 8 strong references beat 30 skimmed ones.
 
+**Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Open at least:
+
+- **three designer galleries** from the lists below, of at least two kinds. For an app, one must show real app screens;
+- **the niche's own leaders** (`references/niche.md`);
+- **the user's world**: Pinterest, archives and museums, street and print design from where the audience lives.
+
+Search each gallery for the subject ("recipe", "checkout", "progress"), not only its front page. Keep a list at the top of `.rda/research.md` as you go, so the user can see where the ideas came from and what was skipped:
+
+```md
+## Where I looked
+| Source | Searched for | Result |
+|---|---|---|
+| Refero | meal planner, "choose one of three" | 2 kept: ... |
+| Page Flows | food app onboarding | opened, nothing fit |
+| Mobbin | - | needs an account; the user doesn't have one |
+| Land-book | - | refuses automated visits, and no browser the user can see |
+```
+
+A source on the lists that you didn't open needs a reason in that table. "Not needed" isn't one.
+
 Galleries come and go, and taste moves. The list below was current in December 2026. If one has closed or gone stale, skip it, and search for the galleries designers are using now. Prefer recent entries (the last year or so) so the references reflect current craft rather than last decade's trends.
 
 **Websites**
 - [Awwwards](https://www.awwwards.com): award-judged sites, strong on ambitious and interactive work. Filter by category.
+- [CSS Design Awards](https://www.cssdesignawards.com) and [The FWA](https://thefwa.com): daily award winners, a different jury from Awwwards.
+- [Httpster](https://httpster.net): thousands of well-made sites by style and type, less showy than the award sites.
 - [Godly](https://godly.website): curated, very current web design, browsable by style.
 - [Land-book](https://land-book.com): landing pages, portfolios and product sites by category.
 - [Minimal Gallery](https://minimal.gallery): restrained, typography-led sites.
@@ -32,7 +54,8 @@ For 3D references, study the scene as a film, not a picture: camera moves, light
 - [Fonts In Use](https://fontsinuse.com): an archive of typography across media, searchable by typeface.
 
 **Apps and UI**
-- [Mobbin](https://mobbin.com): real app screens and flows (account required for most content).
+- [Mobbin](https://mobbin.com): real app screens and flows, the largest collection. Most of it needs an account: ask the user once whether they have one. If they do, they sign in themselves in a browser you share, or send you screenshots.
+- [ScreensDesign](https://screensdesign.com): recordings and screens of top-chart apps; part of it is open.
 - [Refero](https://refero.design) and [Page Flows](https://pageflows.com): app and web screens and flows, searchable by category and pattern.
 - [Apple Design Awards](https://developer.apple.com/design/awards/): winners and finalists, the strongest signal of app craft.
 
@@ -52,6 +75,10 @@ node scripts/look.mjs https://a-3d-site.com --frames 6 --widths 1440 --out .rda/
 ```
 
 This saves a full-page image of each site at desktop and mobile widths, cut into screen-sized parts you can read (tall full-page images shrink to illegibility when viewed), and prints the fonts each site really uses (and, with `--frames`, screens down the page, for scroll-driven and 3D work). Open the images and write the teardown from what you see. If you can't see images, read the pages' text and computed styles with a browser tool, and say in the teardown that it's based on measurements, not on looking.
+
+**Which doors open.** In December 2026, `look.mjs` could open Awwwards, CSS Design Awards, The FWA, Httpster, Minimal Gallery, Refero, Page Flows and ScreensDesign. Land-book, Lapa Ninja and SiteInspire refused automated visits, and Godly didn't answer: use a browser tool the user can see for those, and if a site still shows a check, leave it and pick another. Pinterest answers "too many requests" after about three quick searches, so space them out.
+
+**The user's own accounts.** A shared browser may already be signed in (Pinterest often is). Say so, search only, and don't open their boards, save, like or follow anything unless they asked. Look at store pages in the browser; saving screenshots or images from them is a download, so ask first.
 
 Some sites block headless browsers, show a cookie banner over part of the page, or are captured mid-animation. Judge around a banner, say when a capture may show an intro state, and try another reference rather than fighting a wall. If you have no browser at all, use web search and page fetching, or ask the user to share screenshots of sites they like.
 

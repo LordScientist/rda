@@ -73,8 +73,8 @@ class Network:
         return [urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0] for u in self.asked if "/api/search" in u]
 
 
-def run(network, brief="website with bold typography", *more):
-    """Run the whole scout. Returns (exit code, report)."""
+def run(network, brief="website with bold typography", *more, text=False):
+    """Run the whole scout. Returns (exit code, report), or with text=True what it prints for people."""
     scout.SKIPPED.clear()
     scout._search_times.clear()
     out, err = io.StringIO(), io.StringIO()
@@ -83,7 +83,9 @@ def run(network, brief="website with bold typography", *more):
             mock.patch.object(scout, "installed_skills", return_value={"layout-grid"}), \
             mock.patch.dict(os.environ, {"GITHUB_TOKEN": "", "GH_TOKEN": ""}), \
             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        code = scout.main(["--brief", brief, "--json", *more])
+        code = scout.main(["--brief", brief, *([] if text else ["--json"]), *more])
+    if text:
+        return code, out.getvalue()
     return code, json.loads(out.getvalue()) if out.getvalue().startswith("{") else err.getvalue()
 
 
@@ -152,6 +154,62 @@ class WholeRun(unittest.TestCase):
             run(Network(), "website with bold typography", "--save", path)
             with open(path) as f:
                 self.assertEqual(json.load(f)["kind"], "website")
+
+
+MIXED = SKILLS + [
+    skill("app/mobile", "mobile-app-ui", "Mobile app UI design: touch, navigation, screens", 16000),
+    skill("app/offline", "pwa-offline-first", "Offline-first PWA interface and sync states for web apps", 5000),
+    skill("app/start", "ux-onboarding", "Onboarding and first-run UX for apps", 4000),
+    skill("shop/ui", "ecommerce-design", "Ecommerce store design: product page, cart and checkout UI", 9000),
+    skill("data/viz", "dashboard-design", "Dashboard and chart design for data-heavy interfaces", 7000),
+]
+
+
+class DependsOnTheProject(unittest.TestCase):
+    """Two different products must not get the same list."""
+    FOOD = "offline meal app for students"
+    SHOP = "online shop for handmade bags with a simple checkout"
+
+    def picks(self, brief, skills=MIXED):
+        _, r = run(Network(skills=skills), brief)
+        return {s["skillId"]: s["picked_for"] for s in r["recommended"]}
+
+    def test_an_app_and_a_shop_get_different_skills(self):
+        food, shop = self.picks(self.FOOD), self.picks(self.SHOP)
+        self.assertEqual({k for k, v in food.items() if v == "this project"} & {"mobile-app-ui", "pwa-offline-first"}, {"mobile-app-ui", "pwa-offline-first"})
+        self.assertEqual(shop.get("ecommerce-design"), "this project")
+        self.assertNotIn("ecommerce-design", food)
+        self.assertNotIn("mobile-app-ui", shop)
+
+    def test_a_skill_made_for_another_tool_is_left_out_unless_that_tool_is_named(self):
+        stitch = MIXED + [skill("tool/taste", "taste-design", "Anti-generic design taste for Google Stitch: UI design standards", 900000)]
+        self.assertNotIn("taste-design", self.picks("website for a museum", stitch))
+        self.assertIn("taste-design", self.picks("website for a museum, made in Google Stitch", stitch))
+
+    def test_retired_skills_are_left_out(self):
+        for words in ("Retired: website design is part of design-pro now.", "DEPRECATED. Use design-pro for website design.",
+                      "The original website design skill v1, kept for projects that depend on its exact behaviour.",
+                      "Website design. This skill has been superseded by design-pro.", "Website design. No longer maintained."):
+            old = SKILLS + [skill("old/one", "web-design-old", words, 900000)]
+            _, r = run(Network(skills=old), "website for a museum", "--top", "50")
+            self.assertNotIn("web-design-old", json.dumps(r["recommended"] + r["new_and_rising"]), words)
+        for words in ("Website design that replaces deprecated CSS and retired patterns", "Website design for moved and archived pages"):
+            fine = SKILLS + [skill("ok/one", "web-design-ok", words, 900000)]
+            _, r = run(Network(skills=fine), "website for a museum", "--top", "50")
+            self.assertIn("web-design-ok", json.dumps(r["by_need"]), words)
+
+    def test_a_pottery_studio_is_not_a_designers_portfolio(self):
+        cases = MIXED + [skill("a/case", "case-study-writer", "Case study design decisions for designers, portfolio UI", 90000)]
+        self.assertNotIn("case-study-writer", self.picks("website for a pottery studio", cases))
+
+    def test_the_usual_picks_take_at_most_half_the_places(self):
+        food = self.picks(self.FOOD)
+        self.assertEqual(sum(v == "most projects" for v in food.values()), 2, food)
+        self.assertIn("anti-slop", food)
+
+    def test_the_usual_picks_fill_in_when_nothing_specific_exists_and_that_is_said(self):
+        self.assertEqual(set(self.picks("website for a museum", SKILLS).values()), {"most projects"})
+        self.assertIn("Nothing specific to this project", run(Network(), "website for a museum", text=True)[1])
 
 
 class Brief(unittest.TestCase):

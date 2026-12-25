@@ -27,7 +27,7 @@ Find four to six products that are **shipped, current and loved**. Signals, stro
 - Design awards for products: [Apple Design Awards](https://developer.apple.com/design/awards/) winners and finalists, Google Play's yearly "best of", [Webby Awards](https://www.webbyawards.com) apps and sites, [Red Dot](https://www.red-dot.org) interface design.
 - Store editorial: App Store "App of the Day" and Editors' Choice, Play Store Editors' Choice.
 - Real use: many ratings at a high average, a well-known brand, steady updates in the last year.
-- Product galleries by category: [Mobbin](https://mobbin.com), [Refero](https://refero.design), [Page Flows](https://pageflows.com) for app screens; [Land-book](https://land-book.com) and [Lapa Ninja](https://www.lapa.ninja) for sites by industry.
+- Product galleries by category: [Mobbin](https://mobbin.com), [Refero](https://refero.design), [Page Flows](https://pageflows.com) and [ScreensDesign](https://screensdesign.com) for app screens; [Land-book](https://land-book.com) and [Lapa Ninja](https://www.lapa.ninja) for sites by industry.
 - A web search: "best <category> app 2026", "<category> app design", "<neighbour> app UI". Prefer shipped products over Dribbble and Behance concepts. Concepts can't be used, so they never had to solve the real problem.
 
 Capture and look at each one, as in `references/research.md`. For apps, use the product's own site, its store screenshots, or gallery screens through a browser tool. `look.mjs` prints the fonts each site really uses; note them.
@@ -36,6 +36,7 @@ Write a short teardown per leader, then two lists:
 
 - **Conventions**: what three or more leaders do. These are what users expect: the core screen's layout, how progress is shown, navigation, density, onboarding, empty states. Keep them unless the brief says otherwise.
 - **Differentiators**: what one leader does that the others don't, and that people praise it for.
+- **Taken**: the colours, shapes and phrases a leader already owns in this market, so the user's product isn't mistaken for theirs. Check what colours mean where the audience lives, too: some belong to a political party, a bank or a football club.
 
 ## 3. Find award winners for expression
 

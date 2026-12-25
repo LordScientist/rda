@@ -67,7 +67,7 @@ Find the best skills in the ecosystem *today* for this exact brief. Never rely o
 python3 scripts/scout.py --brief "<the user's request, in their words>" --save .rda/scout.json
 ```
 
-The scout runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it. Add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
+The scout runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Each pick is marked as chosen for this project or as a usual pick that suits most projects; the usual ones take at most half the places when better-fitting skills exist. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it. Describe what the product is and does in the brief ("offline", "checkout", "tracks progress"), because that's what brings in the skills made for it, and add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
 
 For each recommended skill, open its page and SKILL.md and confirm it fits; drop any that don't. Offer find-skills if it isn't installed. Ask once for all installs (checkpoint 1). Method, fallbacks and the conflict order: `references/companions.md`.
 **Done when** `.rda/scout.json` exists and the user has answered the install question (or nothing was worth installing).
@@ -83,14 +83,14 @@ Then name the project's niche and find its leaders: the best shipped products in
 
 ### 4. Reverse-design
 
-Pick 7-10 strong references in three groups: the user's own, three or four niche leaders, and three or four award winners from the galleries in `references/research.md` (3D galleries for 3D briefs), chosen for what the niche lacks. Capture every one and look at it:
+Search at least three designer galleries of two kinds, one of them showing real app screens when the product is an app, and list every source you opened or skipped, with the reason (`references/research.md`, "Where I looked"). Then pick 7-10 strong references in three groups: the user's own, three or four niche leaders, and three or four award winners (from 3D galleries for 3D briefs), chosen for what the niche lacks. Capture every one and look at it:
 
 ```bash
 node scripts/look.mjs <url> <url> ... --out .rda/refs          # add --frames 6 for scroll or 3D sites
 ```
 
 Write a teardown of each in `.rda/research.md` using the template there (type, grid, colour, hierarchy, imagery, icons, motion, signature move, feel, borrow, leave). End with 3-5 principles, each traced to a reference. Then fill in the reference matrix in `.rda/niche.md`: structure from the niche, expression from the award winners and the user's world. Borrow principles, never identities.
-**Done when** every reference has an image and a teardown, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
+**Done when** every reference has an image and a teardown, "Where I looked" names three or more galleries that were really opened, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
 
 ### 5. Fonts and icons
 
