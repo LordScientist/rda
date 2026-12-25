@@ -12,7 +12,11 @@ A design skill for AI coding agents. Ask for a website, a redesign or a logo, an
 | ![The Today page before: a dark page of similar rounded boxes, with small text throughout](docs/today-before.webp) | ![The Today page after: the next study session in huge condensed letters with a slanted red band, beside a gold player card with the student's scores](docs/today-after.webp) |
 | ![The Dashboard before: the rank shown as a small flower drawing in a plain box](docs/dashboard-before.webp) | ![The Dashboard after: the rank shown as a gold player card, with the next card to earn beside it](docs/dashboard-after.webp) |
 
-*Two pages of Bloom, a study app, redesigned with RDA and then taken further with its owner over many rounds. Same pages, same moment, same theme, with sample data. The app's background photos are left out here because their licence doesn't allow sharing.*
+| Today, in light | Dashboard, in light |
+|---|---|
+| ![The new Today page in the light theme: black condensed letters on white, the red band and the gold player card](docs/today-after-light.webp) | ![The new Dashboard in the light theme: white cards, with the gold player card on a dark panel](docs/dashboard-after-light.webp) |
+
+*Two pages of Bloom, a study app, redesigned with RDA and then taken further with its owner over many rounds. Each before and after shows the same page at the same moment, in the same theme, with sample data. The app's background photos are left out here because their licence doesn't allow sharing.*
 
 ## Why
 
