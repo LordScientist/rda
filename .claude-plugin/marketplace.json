@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-marketplace.json",
+  "name": "lordscientist",
+  "description": "Design tools for coding agents, by LordScientist",
+  "owner": {
+    "name": "LordScientist",
+    "url": "https://github.com/LordScientist"
+  },
+  "plugins": [
+    {
+      "name": "rda",
+      "source": "./",
+      "description": "Studies real work, shows a few design directions to choose from, builds the one you pick, then checks it.",
+      "category": "design"
+    }
+  ]
+}

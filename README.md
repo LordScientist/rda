@@ -14,23 +14,43 @@ Ask an agent to "build me a website" and you usually get the same page: the defa
 
 ## Install
 
+**In Claude Code**, install it as a plugin. Run these in your shell:
+
+```bash
+claude plugin marketplace add LordScientist/rda
+```
+
+```bash
+claude plugin install rda@lordscientist
+```
+
+To get a newer version later:
+
+```bash
+claude plugin update rda@lordscientist
+```
+
+**In other agents**, such as Codex or Cursor, use the [skills](https://github.com/vercel-labs/skills) installer:
+
 ```bash
 npx skills add LordScientist/rda
 ```
 
-This uses the [skills](https://github.com/vercel-labs/skills) installer, which works with Claude Code, Codex, Cursor and many other agents. To install by hand, copy the `skills/rda` folder into your agent's skills folder (for Claude Code, `~/.claude/skills/rda`).
+Choose one way, not both, or your agent will see the skill twice. To install by hand, copy the `skills/rda` folder into your agent's skills folder (for Claude Code, `~/.claude/skills/rda`).
 
 You need Python 3, Node 22 or newer, and Chrome, Chromium or Edge. The scripts use no other packages. RDA has been run so far on Linux with Claude Code; if something breaks elsewhere, please open an issue.
 
 ## Use
 
-Ask for what you want in your own words:
+Ask for what you want in your own words, and RDA starts by itself. As a plugin you can also call it with `/rda:rda`.
 
 - "Build me a portfolio site for a ceramic artist"
 - "Redesign this app, it looks generic"
 - "Make a 3D landing page for my game"
 - "Design me a logo"
 - "Audit my design and tell me what to fix"
+
+A full redesign takes a while and uses a good part of your plan: it searches, opens many sites, draws several boards and sends reviewers. For something small, say so, and it does a light pass.
 
 It helps to put things you like in an `inspiration/` folder first: screenshots, sketches, brand files, saved images. If you have none, RDA finds its own references.
 
@@ -43,6 +63,8 @@ RDA stops and waits for you at three points:
 3. **Before building.** It shows two or three directions, plus an idea of its own, and you pick one, mix them, or reject them all.
 
 It also asks when your feedback could mean more than one thing. It outlines and numbers them on a picture, and you answer with a number.
+
+Everything it finds and makes goes in a `.rda/` folder in your project: captures, notes, boards and reviews. Keep that folder out of public repositories, because it holds pictures of other people's sites.
 
 ## What happens, step by step
 
@@ -104,9 +126,11 @@ The scout searches skills.sh with words from your brief, so leave out anything p
 
 An audit can't judge taste. It catches what can be measured; you and the agent still have to look.
 
+**Known limits.** This is an early version (0.1). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
+
 ## Contributing
 
-Issues and pull requests are welcome. The skill is in [`skills/rda`](skills/rda): start with [`SKILL.md`](skills/rda/SKILL.md), which links to a guide for each step. The scripts have tests, which need Chrome and Python 3.11 or newer, but no packages and no internet. Run both:
+Issues and pull requests are welcome. The skill is in [`skills/rda`](skills/rda): start with [`SKILL.md`](skills/rda/SKILL.md), which links to a guide for each step. The scripts have tests, which need Chrome and Python 3.11 or newer, but no packages and no internet. Run both, then check the plugin files:
 
 ```bash
 node --test
@@ -115,6 +139,12 @@ node --test
 ```bash
 python3 -m unittest discover tests
 ```
+
+```bash
+claude plugin validate .
+```
+
+When you release a change, raise `version` in `.claude-plugin/plugin.json`: people who installed the plugin stay on the old one until it changes.
 
 ## Licence
 
