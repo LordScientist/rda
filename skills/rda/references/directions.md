@@ -1,6 +1,6 @@
 # Directions: building, presenting, recording
 
-A direction is a complete, buildable proposal. The user should be able to look at a board for ten seconds and know whether it's right.
+A direction is a complete, buildable proposal that starts from a moment (`references/spark.md`), not from a layout. The user should be able to look at a board for ten seconds and know whether it's right.
 
 ## What a direction contains
 
@@ -10,20 +10,22 @@ A direction is a complete, buildable proposal. The user should be able to look a
 - **Layout**: the concept in one sentence, plus a rough wireframe of the hero and one content section.
 - **Icons**: the family, size and stroke, chosen to match the type (`references/icons.md`), or "none" if the direction doesn't need them.
 - **For 3D directions**: a still of the hero shot, material swatches and a three-to-five-shot camera storyboard (`references/3d.md`).
-- **Signature move**: the one memorable thing (an oversized headline, a single bold colour field, an unusual grid, a typographic texture). Spend boldness here and keep everything else calm.
+- **Signature move**: the direction's moment, the thing that happens which people would describe to a friend. An oversized headline or a bold colour can carry it, but isn't one on its own. Spend boldness here and keep everything else calm.
 - **Reason**: one line linking the direction to the brief and the references ("Built for trust: a sober serif and plenty of space, borrowing the restraint of Reference 2.").
 
 ## Make the directions genuinely different
 
 Three directions should be three different answers, not one answer three times. Vary at least two of: type personality (serif or sans, quiet or loud), colour temperature and contrast, density and layout structure. A useful pattern:
 
-- **A: Safe and strong.** The clearest, most conventional answer to the brief, done well.
+- **A: Clear.** The answer that is easiest to understand and trust, with a moment that makes the clarity itself memorable. Clear isn't plain: if A would suit any similar brief, it isn't done.
 - **B: Character.** Leans into the brand's personality: more expressive type, bolder colour.
 - **C: Unexpected.** A real stretch the user wouldn't have thought to ask for, still on-brief.
 
 These all grow out of the references. **After them comes "My imagination"**: one extra option, two at most, built on an idea of your own that no reference gave you, and labelled as yours. `references/imagination.md` says how to find it and what it may never do.
 
 If the user has a taste profile (`references/taste.md`), build one direction from it and make at least one step deliberately outside it, and label which is which.
+
+Different means different first screens, not different paint. If two have the headline, the picture and the list in the same places, they are one direction: `node scripts/compare_boards.mjs` says so.
 
 Before presenting, look at each direction and ask: "Is this what I'd produce for any similar brief?" If so, change the part that's generic.
 
@@ -34,7 +36,7 @@ Each board is a single image, roughly 1600x1000px, containing:
 1. The direction name and its one-line reason.
 2. A type specimen: the display face at headline size on a real headline from the brief, and the body face on a real paragraph, with font names and weights labelled.
 3. Palette swatches with hex values and roles.
-4. A hero mock-up at small scale, using the real fonts and colours: the actual layout idea, not a placeholder grid.
+4. The first screen, using the real fonts, colours and content, **at least two-thirds of the board**, in an element marked `data-first-screen`. It is what the user judges; the rest is notes. The moment works in it when the file is opened live, and two or three small frames show it happening.
 5. A row of the real icons at size beside a line of body text, if the direction uses icons.
 
 ### Rendering a board

@@ -35,6 +35,7 @@ Test the best few properly. The others need only a few words on why they were dr
 | Does it agree with everything the user said? | it breaks any wish, "always", "never" or taboo, even slightly |
 | Does it keep the product's rules and content? | it needs invented facts, new data, or features the product doesn't have |
 | Can everyone use it? | it depends on colour, sound, motion, speed or a perfect hand alone |
+| Is the idea the page itself? | it's a switch, a mode or a widget on top of an ordinary page: without it you'd have one of the other directions |
 | Is it still good on the hundredth visit? | it's a joke that gets old, or a wait that can't be skipped |
 | Can it be built here, by us, within the project's limits? | it needs a budget, download size or technology the project can't carry |
 | Is it really yours? | you can name the product it came from; then it's a reference, and belongs in the other directions |
