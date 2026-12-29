@@ -81,7 +81,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. It then goes to the sources, Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community (a script checks that it really did), writes down what it learned for this and later projects, and shows you a wall of pictures to react to. Only then does it invent, and it shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
 2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com) for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. It asks once, installs what you approve, and a script checks that everything it installed was really used.
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
-4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
+4. **Match.** You choose one great example. RDA measures how it's built, then builds yours beside it until the two hold up next to each other. Then it makes it yours: your content, your pictures, your own signature. It never takes someone's logo, words, pictures or code.
 5. **Fonts and icons.** Compares many fonts and icon families side by side, and chooses from the pictures instead of the names. If an icon is missing, it adapts an open one to match.
 6. **Directions.** Builds two or three different visual boards, each around a **moment**: something that happens which you'd describe to a friend. A script checks that they aren't one layout in different colours. Then it adds **"My imagination"**: one or two extra boards built on the agent's own idea. It can break design habits, but never your wishes, the goal or the product's rules. Before you see any board, a second agent reviews them all as a tough senior design engineer.
 7. **You pick.** Your choice is written down in `DESIGN.md`.
@@ -106,6 +106,12 @@ node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
 
 ```bash
 python3 scripts/study.py "portfolio website" --feeling "one light carving a face"
+```
+
+**Take a great site apart**, and put yours beside it:
+
+```bash
+node scripts/dissect.mjs https://an-award-site.com --beside http://localhost:3000
 ```
 
 **Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 28 signs of generic design. Four are never allowed: gradients on cards, coloured stripes on card edges, em dashes and generic icons:
@@ -142,13 +148,13 @@ The scout searches skills.sh and awesomeclaudeplugins.com with words from your b
 
 ## What it won't do
 
-- Copy a site's identity. It learns from references; it doesn't clone them.
+- Copy a site's identity. It matches how great work is built, then makes it yours; nobody should mistake one for the other.
 - Get around a site that blocks automated visits. It tells you, and asks for a screenshot instead.
 - Ship images without raising the licence question. Most pictures on Pinterest, for example, aren't free to reuse.
 
 An audit can't judge taste. It catches what can be measured; you and the agent still have to look.
 
-**Known limits.** This is an early version (0.2). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
+**Known limits.** This is an early version (0.3). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
 
 ## Contributing
 

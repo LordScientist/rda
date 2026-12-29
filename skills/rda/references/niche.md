@@ -62,7 +62,7 @@ End `.rda/niche.md` with a table, one row per design dimension:
 
 Rules:
 - Take structure and usability from the niche. Take expression from the award winners and the user's world.
-- Never take both the structure and the look from one source. That makes a clone, and it can infringe on someone else's identity.
+- Matching one great target closely is how to reach its level (`references/match.md`). Finish by making it the user's: nobody should mistake it for the original.
 - Every direction in stage 6 cites at least one niche leader and one award winner, by name, for what it borrows.
 
 **Done when** the matrix is filled in and every cell traces to a reference you captured and looked at.

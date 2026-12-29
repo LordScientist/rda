@@ -8,8 +8,8 @@ Usage:
 
 What it does, in order:
 
- 1. Builds many short searches: a set for the kind of job (website, 3d or
-    logo, defined in scout_needs.json) plus searches made from the brief's own
+ 1. Builds many short searches: a set for the kind of job (website, 3d,
+    motion or logo, defined in scout_needs.json) plus searches made from the brief's own
     words and any --need given. The directory returns nothing for long phrases,
     so volume comes from many short queries.
  2. Collects every result from skills.sh (often several hundred skills), plus
@@ -376,7 +376,7 @@ def guess_kind(brief):
     site = re.search(r"\b(website|web site|homepage|landing page|portfolio|web app|app|site)\b(?!\s+(logo|wordmark|icon))", b)
     for kind, spec in KINDS.items():
         found = spec.get("detect") and re.search(spec["detect"], b)
-        if kind == "logo" and found and site and site.start() < found.start():
+        if kind in ("logo", "motion") and found and site and site.start() < found.start():
             continue
         if spec.get("detect") and re.search(spec["detect"], b):
             return kind
@@ -587,7 +587,7 @@ def main(argv):
     for name, spec in VOCAB["optional"].items():
         if brief_words & set(spec["triggers"]) and name not in needs:
             needs[name] = (list(spec["searches"]), set(spec["terms"]), set(spec.get("require", [])), set(spec.get("off_topic", [])))
-    kind_word = {"logo": "logo", "3d": "3d"}.get(kind, "website")
+    kind_word = {"logo": "logo", "3d": "3d", "motion": "motion graphics"}.get(kind, "website")
     stack = [w for w in keywords if w in STACKS]
     subject = [w for w in keywords if w not in STACKS][:6]
     # The word that shows it's about websites can't be the brief's own word again: a tracker for an

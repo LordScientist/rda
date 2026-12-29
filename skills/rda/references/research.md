@@ -118,7 +118,7 @@ A good "Borrow" line is transferable: "one enormous serif headline, everything e
 
 ## Originality
 
-Reverse design means learning from a reference's decisions, not reproducing its identity. Never reproduce another brand's logo, illustrations, photography, copy, or a page layout so close it could be mistaken for theirs. If the user asks for something "exactly like" a specific site, build in that site's spirit (its type logic, density and tone) and say so.
+Match how it's built as closely as you can: structure, distances, layers, movement, timing (`references/match.md`). Never take its logo, words, photographs, films, illustrations or code, and never leave it so close that a visitor could mistake one for the other. If the user asks for something "exactly like" a specific site, match its quality and movement, make the identity theirs, and say so.
 
 ## Keep what you learned
 

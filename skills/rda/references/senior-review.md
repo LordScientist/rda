@@ -55,7 +55,7 @@ Render and audit every board first, so nobody spends judgement on what a script 
 
 A taboo is never shown to the user as an open question. It's fixed, or the board isn't shown.
 
-**If you may not start subagents without being asked**, ask at the first checkpoint (`SKILL.md`). Don't decide for the user that no review is needed.
+**If you may not start subagents without being asked**, ask in your first questions. Don't decide for the user that no review is needed.
 
 **Without subagents at all**, take a real break from the work: open the pictures fresh, without your notes, and answer the ten questions in writing as if someone else had made them. You'll be too kind, so drop your weakest board and replace it. Say in the message that shows the boards that no separate reviewer saw them.
 

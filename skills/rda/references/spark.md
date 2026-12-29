@@ -35,7 +35,7 @@ Capture at least **three expressive references while they move** (`look.mjs --fr
 
 A thumbnail in a gallery doesn't count: it shows the colours, not the experience. Neither does a leader's page that is only plain text. When sites don't load, try them in a browser tool, give them longer, or choose others. **A slow connection makes this step slower; it doesn't make it optional.** If you truly can't reach three, tell the user before you design, not after.
 
-This is a second, closer look, once the takes have shown which way to go. The first look (`references/questions.md`, step 4) comes before any idea.
+Best of all, take the one the user chooses as your target and match it first (`references/match.md`). This is a second, closer look, once the takes have shown which way to go. The first look (`references/questions.md`, step 4) comes before any idea.
 
 ## 4. Give every direction a moment
 

@@ -326,6 +326,27 @@ class Installed(unittest.TestCase):
                 self.assertLessEqual({"hallmark", "frontend-design"}, scout.installed_skills(home))
 
 
+class MotionGraphics(unittest.TestCase):
+    """A film isn't a website, and the tools for films aren't off topic when a film is what's asked for."""
+    FILM = SKILLS + [skill("remo/tion", "remotion-best-practices", "Remotion: programmatic video, motion graphics, titles and transitions in React", 90000),
+                     skill("lot/tie", "lottie-animator", "Create Lottie motion graphics and animated icons", 20000)]
+
+    def test_is_its_own_kind_of_job(self):
+        for brief in ("motion graphics video that introduces a study app", "a 20 second animated intro for my channel", "an explainer video for our clinic",
+                      "a title sequence for a short film", "motion graphics for my website launch"):
+            self.assertEqual(scout.guess_kind(brief), "motion", brief)
+        for brief in ("website with motion graphics in the hero", "landing page with scroll animation", "portfolio site with an intro animation"):
+            self.assertNotEqual(scout.guess_kind(brief), "motion", brief)
+
+    def test_brings_the_tools_for_it(self):
+        ids = [s["skillId"] for s in run(Network(skills=self.FILM), "motion graphics video that introduces a study app")[1]["recommended"]]
+        self.assertIn("remotion-best-practices", ids)
+
+    def test_a_website_still_does_not_get_video_tools(self):
+        ids = [s["skillId"] for s in run(Network(skills=self.FILM), "website for a museum")[1]["recommended"]]
+        self.assertNotIn("remotion-best-practices", ids)
+
+
 class Expressive(unittest.TestCase):
     """Work that has to impress needs skills for that, not only for type and layout."""
     WOW = SKILLS + [skill("wow/web", "awwwards-3d", "Immersive, cinematic award websites with WebGL, GSAP and page transitions", 9000)]
