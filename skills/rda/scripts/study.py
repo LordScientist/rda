@@ -132,6 +132,9 @@ def start_table(path):
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     ap = argparse.ArgumentParser(description="Prepare a visit to the sources, using what was learned before.")
     ap.add_argument("subject")
     ap.add_argument("--feeling", default="")

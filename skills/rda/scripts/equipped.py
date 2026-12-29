@@ -57,6 +57,9 @@ def start_table(path, picks):
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     ap = argparse.ArgumentParser(description="Check that found skills and plugins were decided on and used.")
     ap.add_argument("table")
     ap.add_argument("--final", action="store_true")
@@ -86,7 +89,7 @@ def main(argv):
             if len(why.split()) < 2 or LAZY.search(why):
                 todo.append('%s: "%s" isn\'t a reason. Open its page and say what doesn\'t fit, in two words or more.' % (pick["id"], decision))
         elif not low.startswith("declined"):
-            todo.append("%s: no decision yet. Open its page, then ask the user for all installs in one message." % pick["id"])
+            todo.append("%s: no decision yet (installed, already here, declined by the user, or dropped: <why>). Open its page, then ask the user for all installs in one message." % pick["id"])
     if todo:
         print("NOT YET. The scout found these for a reason:")
         for t in todo:

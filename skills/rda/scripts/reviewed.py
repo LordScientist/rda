@@ -84,8 +84,11 @@ def check(folder):
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     if len(argv) != 1:
-        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        print(__doc__.strip())
         return 1
     todo = check(argv[0])
     if todo:

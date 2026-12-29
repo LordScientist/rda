@@ -27,9 +27,12 @@ from study import read
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     folder = (argv + [""])[argv.index("--dir") + 1] if "--dir" in argv else ".rda"
     if not argv or argv[0] not in ("start", "finish") or not folder:
-        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        print(__doc__.strip())
         return 1
     finish, at = argv[0] == "finish", lambda name: os.path.join(folder, name)
     waived = {}

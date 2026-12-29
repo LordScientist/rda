@@ -8,7 +8,7 @@ license: MIT
 
 Great design already exists, and somebody had to work it out. RDA goes to it, measures how it's done, matches it with the user's own content, and then makes it theirs. What it prevents: inventing from memory, and getting something new, tidy and dull.
 
-Paths are relative to this folder. Work files go in `.rda/` at the project root. Scripts need Python 3, Node 22+ and Chrome.
+Run the scripts **from the project root**, with the full path to this folder (`python3 <this folder>/scripts/gate.py start`): they read and write `.rda/` where you run them. Any script with `--help` shows the exact format it expects. Scripts need Python 3, Node 22+ and Chrome.
 
 ## Fixed, and free
 
@@ -31,13 +31,13 @@ Paths are relative to this folder. Work files go in `.rda/` at the project root.
 
 - **A precise change**: just do it.
 - **A known job** (a cart, a settings page): state your assumptions, skip the questions, still match the best example of its kind.
-- **"Take this one and..."**: copy the whole thing, movement included, before changing anything. Then change one thing at a time while they watch. Carrying over only its fonts and colours is starting again.
+- **"Take this one and..."**: copy the whole thing, movement included, before changing anything. Then change one thing at a time while they watch. Carrying over only its fonts and colours is starting again. Their site is the target, as in step 1.
 - **Taste decides it** (a portfolio, a launch, a brand): all the steps below.
 - **A redesign with many screens**: these steps for the first screen, then `references/full-pipeline.md`.
 
 ## The steps
 
-**1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. If they bring an example, it is the target: go to step 4.
+**1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. If they bring an example, it is the target: do step 2, then go to step 4. There is no need to visit the sources; note it in `.rda/waived.md` as `- sources: the user brought the target. User: "<their words>"`.
 
 **2. Equip.** Find what this job needs, whatever it is: a website, an app, 3D, a logo.
 
@@ -49,7 +49,7 @@ It searches skills.sh, awesomeclaudeplugins.com, Anthropic's official and commun
 
 Open the picks, drop the misfits, ask once, install them yourself, and read their instructions **before** you build. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
 
-**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open **every** source in a browser tool, several tabs at once, and go through the best site of every live gallery to its end. Keep a picture of each and short notes, and show the user a wall. Let them choose **one target**: the site or piece they wish were theirs.
+**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open **every** source in a browser tool, several tabs at once, and go through the best site of every live gallery to its end. Save a picture of each in `.rda/refs/`, with your browser tool or `node scripts/look.mjs <url> --out .rda/refs`; if neither can save one, ask the user for a screenshot. Keep short notes, and show the user a wall. Let them choose **one target**: the site or piece they wish were theirs.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
@@ -62,11 +62,13 @@ python3 scripts/gate.py start
 node scripts/dissect.mjs <target url> --out .rda/match
 ```
 
-**5. Match it.** Build the first screen and its main movement with the user's own content, at the target's level: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. **Build with the pictures open, never from what you remember of them.** Smaller parts may come from other sources: a project page from one, a transition from another. **Go back to each inspiration at least twice**: put your part next to its picture, fix the biggest gap, and compare again. Keep the record in `.rda/inspired.md` (`looked.py` shows the table).
+**5. Match it.** Build the first screen and its main movement with the user's own content, at the target's level: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. **Build with the pictures open, never from what you remember of them.** Smaller parts may come from other sources: a project page from one, a transition from another. **Go back to each inspiration at least twice**: put your part next to its picture, fix the biggest gap, and compare again. Keep the record in `.rda/inspired.md` (`looked.py --help` shows the table).
 
 ```bash
 node scripts/pair.mjs .rda/refs/<picture>.png <your page or picture> --out .rda/pairs/<part>-1.png
-``` This is where the quality comes from, so spend your time here (`references/match.md`).
+```
+
+This is where the quality comes from, so spend your time here (`references/match.md`).
 
 ```bash
 node scripts/dissect.mjs <target url> --beside <your url> --out .rda/match
@@ -76,7 +78,7 @@ node scripts/dissect.mjs <target url> --beside <your url> --out .rda/match
 
 **7. Show it live, early.** One screen that moves beats ten that don't. Take the reaction, change **one thing at a time**, and keep what they liked. Don't start over unless they say the direction itself is wrong; then change the target, not the details. If something doesn't land, ask which part missed.
 
-**8. Finish.** Build the rest to the same level. Run the audit, look at every screen on desktop and phone, and compare. **Then send subagents to check it**: two specialists on different subjects (design, and motion, type or use), each new to the work, and after your fixes a third for the last word (`references/specialists.md`). Each writes its review in `.rda/reviews/`, and you answer every point (`reviewed.py` shows the format). Then keep what you learned.
+**8. Finish.** Build the rest to the same level. Run the audit, look at every screen on desktop and phone, and compare. **Then send subagents to check it**: two specialists on different subjects (design, and motion, type or use), each new to the work, and after your fixes a third for the last word (`references/specialists.md`). Each writes its review in `.rda/reviews/`, and you answer every point (`reviewed.py --help` shows the format). Then keep what you learned.
 
 ```bash
 node scripts/audit_page.mjs <url> --out .rda/audit

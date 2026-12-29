@@ -42,6 +42,18 @@ class Gate(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn("GATE CLOSED: inspired", r.stdout)
 
+    def test_help_shows_the_whole_format(self):
+        for name, word in (("looked", "| Part of our page | Picture |"), ("reviewed", "Round: final"), ("equipped", "declined by the user"), ("gate", "waived.md"), ("study", "--feeling")):
+            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, name + ".py"), "--help"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, name)
+            self.assertIn(word, r.stdout, name)
+
+    def test_the_instructions_are_well_formed(self):
+        with open(os.path.join(SCRIPTS, "..", "SKILL.md"), encoding="utf-8") as f:
+            fences = [line.rstrip("\n") for line in f if line.startswith("```")]
+        self.assertEqual(len(fences) % 2, 0)
+        self.assertEqual(set(fences[1::2]), {"```"}, "a closing fence stands alone")
+
     def test_a_missing_folder_name_is_not_a_crash(self):
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 1)

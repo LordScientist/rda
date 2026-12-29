@@ -79,7 +79,9 @@ def check(path):
             continue  # counted below
         if not result.lower().startswith("opened"):
             why = re.sub(r"^(refused|blocked|closed)\W*", "", result, flags=re.I)
-            if is_lazy(why):
+            if not re.match(r"refused|blocked|closed", result, re.I) and result:
+                todo.append('%s: Result has to start with "opened" or "refused: <why>", not "%s".' % (name, result))
+            elif is_lazy(why):
                 todo.append('%s: "%s" isn\'t a reason. Wait longer or use a browser tool, then say in three words or more what really happened.' % (name, why or result))
 
             continue
@@ -158,10 +160,13 @@ def use_problems(path):
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(__doc__.strip())
+        return 0
     used, only = "--used" in argv or "--inspired" in argv, "--inspired" in argv
     argv = [a for a in argv if a not in ("--used", "--inspired")]
     if len(argv) != 1:
-        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        print(__doc__.strip())
         return 1
     todo, opened = ([], 0) if only else check(argv[0])
     if used:

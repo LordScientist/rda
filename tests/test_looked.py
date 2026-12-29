@@ -99,6 +99,11 @@ class Looked(unittest.TestCase):
         gone = [v for k, v in ROWS.items() if k not in ("The FWA", "Inside 7")] + ["| The FWA | x | refused: HTTP 403 | | |", "| Inside: the best of The FWA | x | refused: HTTP 403 | | |"]
         self.assertEqual(self.check(gone)[0], 0, "nothing to go inside when the gallery itself refuses")
 
+    def test_says_which_words_it_reads(self):
+        code, out = self.check([v.replace("| opened | {p}/be.png", "| visited | {p}/be.png") for v in ROWS.values()])
+        self.assertEqual(code, 1)
+        self.assertIn('"opened" or "refused', out)
+
     def test_no_source_is_left_out(self):
         code, out = self.check([v for k, v in ROWS.items() if k not in ("Refero", "The FWA")])
         self.assertEqual(code, 1)
