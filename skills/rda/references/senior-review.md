@@ -28,7 +28,7 @@ Render and audit every board first, so nobody spends judgement on what a script 
 > Read `.rda/brief.md`, everything the user has said about what they want and don't want: [their words], the taboos in `references/senior-review.md`, and `references/anti-slop.md`. Then open each board picture: [files]. Look before you read the notes that explain them.
 >
 > For each board, answer:
-> 1. **First three seconds:** what do you notice, and is it the right thing?
+> 1. **First three seconds:** what do you notice, and is it the right thing? Do you want to see more? Say it honestly: moved, interested or unmoved.
 > 2. **Would you put your name on it?** If not, what stops you?
 > 3. **Taboos and the user's own dislikes:** any at all, however small? Read every word on the board, too. Say how you checked. For icons, ask which family it is and whether it's a redraw of a banned one.
 > 4. **Does it look generated?** Name the exact part that gives it away.
@@ -36,24 +36,27 @@ Render and audit every board first, so nobody spends judgement on what a script 
 > 6. **Can it be built** well, for phones, both themes, long names, missing pictures and slow connections? What breaks first? One still board can't show all of that: mark each point **fix on the board** or **decide before building**.
 > 7. **Are the facts right?** Names, prices, counts, dates and labels, against the product's own data.
 > 8. **Does it do the job** in the brief better than what exists now?
+> 9. **What is the moment?** Say in one sentence what happens that you'd tell a colleague about, from the picture and the live page, not the notes. If you can't, there isn't one. Then swap in another name and photo: is it still just as good? Then it's a template.
 >
 > For "My imagination", judge the idea and the execution apart. **Don't mark an idea down for being strange, unfamiliar or without a reference: that's its purpose.** Mark it down if it works against the brief, breaks something the user said, tires on the tenth visit, or is only decoration.
 >
 > Then compare them all: are they really different answers, or one answer in different clothes?
 >
-> Write `.rda/directions/review.md`. For each board give a verdict, **show**, **fix first** or **drop**, with at most five points, the most serious first. Each point names the place on the board, what's wrong, and one concrete fix. Change nothing yourself.
+> Write `.rda/directions/review.md`. For each board give a verdict, **show**, **fix first** or **drop**. A board that is correct but leaves you unmoved, or has no moment, is **drop**, not "show": the client is paying for more than tidy. Give at most five points, the most serious first. Each point names the place on the board, what's wrong, and one concrete fix. Change nothing yourself.
 
 ## After it
 
 1. **Check each point on the picture.** The reviewer can be wrong. Where you disagree, write one line saying why. "I like it" isn't a reason.
 2. **Fix** everything marked "fix first", then render and audit again.
-3. **Send the same reviewer the new pictures once**, to confirm the fixes and catch anything they broke. Two rounds at most. Expect "fix first" on every board in the first round: that's a strict reviewer, not a failure. After the second round make only small fixes, and tell the user that nobody else has seen them. Keep the points marked "decide before building" for stage 8.
+3. **Send the same reviewer the new pictures once**, to confirm the fixes and catch anything they broke. Two rounds at most. Expect "fix first" or "drop" in the first round: that's a strict reviewer, not a failure. Fixing details doesn't rescue a board dropped for having no moment; give it a new one. After the second round make only small fixes, and tell the user that nobody else has seen them. Keep the points marked "decide before building" for stage 8.
 4. **Dropped** boards are replaced or left out. A dropped imagination board goes back to the list of ideas in `.rda/imagination.md` for the next best one. If that falls too, show none and say so.
 5. **Then show the user**, with one line on what the review changed: "A senior reviewer sent B back once: the prices were too small to read outdoors. Fixed." If something was left unfixed, say that too.
 
 A taboo is never shown to the user as an open question. It's fixed, or the board isn't shown.
 
-**Without subagents**, take a real break from the work: open the pictures fresh, without your notes, and answer the eight questions in writing as if someone else had made them. Tell the user that no separate reviewer was available.
+**If you may not start subagents without being asked**, ask at the first checkpoint (`SKILL.md`). Don't decide for the user that no review is needed.
+
+**Without subagents at all**, take a real break from the work: open the pictures fresh, without your notes, and answer the nine questions in writing as if someone else had made them. You'll be too kind, so drop your weakest board and replace it. Say in the message that shows the boards that no separate reviewer saw them.
 
 ## Later
 

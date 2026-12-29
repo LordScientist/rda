@@ -2,6 +2,7 @@
 Run from the repo root with: python3 -m unittest discover tests"""
 import contextlib
 import datetime as dt
+import gzip
 import http.client
 import io
 import json
@@ -37,11 +38,19 @@ SKILLS = [
 ]
 
 
-class Network:
-    """Answers urlopen for skills.sh and GitHub. `fail(url)` may raise or return an HTTP status."""
+def plugins(repo, stars, *entries, about="", updated=10, **more):
+    """One repository in the plugin directory. Each entry is (plugin name, description)."""
+    owner, name = repo.split("/")
+    return {"owner": owner, "repo_name": name, "stargazers_count": stars, "description": about, "plugins_count": len(entries),
+            "plugins": [{"name": n, "description": d} for n, d in entries], "pushed_at": ago(updated).isoformat(), "license": "MIT", "archived": False, **more}
 
-    def __init__(self, skills=SKILLS, fail=lambda url: None, repo=None):
+
+class Network:
+    """Answers urlopen for skills.sh, GitHub and the plugin directory. `fail(url)` may raise or return an HTTP status."""
+
+    def __init__(self, skills=SKILLS, fail=lambda url: None, repo=None, directory=(), zipped=False):
         self.skills, self.fail, self.repo, self.asked = skills, fail, repo or {}, []
+        self.directory, self.zipped = list(directory), zipped
 
     def __call__(self, req, timeout=None):
         url = req.full_url
@@ -58,6 +67,12 @@ class Network:
             body = json.dumps({"skills": [{k: v for k, v in s.items() if k[0] != "_"} for s in hits]})
         elif u.path == "/trending":
             body = ""
+        elif u.netloc == "awesomeclaudeplugins.com":
+            q = urllib.parse.parse_qs(u.query)["q"][0].lower()
+            body = json.dumps({"repos": [r for r in self.directory if any(w in json.dumps(r).lower().replace("-", " ") for w in q.split())]})
+        elif u.netloc == "raw.githubusercontent.com":
+            r = next(r for r in self.directory if u.path.startswith("/%s/%s/" % (r["owner"], r["repo_name"])))
+            body = json.dumps({"name": r["owner"] + "-market", "plugins": [{"name": p["name"]} for p in r["plugins"]]})
         elif u.netloc == "api.github.com":
             body = json.dumps({"stargazers_count": 5000, "pushed_at": ago(10).isoformat(), "created_at": ago(900).isoformat(),
                                "license": {"spdx_id": "MIT"}, **self.repo.get(u.path[len("/repos/"):], {})})
@@ -65,12 +80,12 @@ class Network:
             p = next(s for s in self.skills if "/" + s["id"] == u.path)["_page"]
             body = '<script type="application/ld+json">%s</script><h2>First Seen</h2><p>%s</p><h2>Security Audits</h2><a>One</a><b>%s</b><a>Two</a><b>%s</b>' % (
                 json.dumps({"description": p["description"]}), ago(p["seen"]).strftime("%b %d, %Y"), *p["audits"])
-        answer = io.BytesIO(body.encode())
+        answer = io.BytesIO(gzip.compress(body.encode()) if self.zipped else body.encode())
         answer.status = 200
         return answer
 
     def searches(self):
-        return [urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0] for u in self.asked if "/api/search" in u]
+        return [urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0] for u in self.asked if "/api/search" in u or "/api/catalog" in u]
 
 
 def run(network, brief="website with bold typography", *more, text=False):
@@ -210,6 +225,99 @@ class DependsOnTheProject(unittest.TestCase):
     def test_the_usual_picks_fill_in_when_nothing_specific_exists_and_that_is_said(self):
         self.assertEqual(set(self.picks("website for a museum", SKILLS).values()), {"most projects"})
         self.assertIn("Nothing specific to this project", run(Network(), "website for a museum", text=True)[1])
+
+
+DIRECTORY = [
+    plugins("bold/web", 2000, ("awwwards", "Build award-caliber websites: art direction, motion, WebGL and page transitions"), ("jury", "Scores a website the way a jury would")),
+    plugins("clean/slop", 70000, ("hallmark", "Removes generic AI slop from website design"), about="Anti-slop design skill"),
+    plugins("huge/market", 50000, *[("tool-%d" % i, "A tool for servers") for i in range(300)], ("web-animation", "Scroll animation and motion for websites")),
+    plugins("some/trader", 90000, ("portfolio-tracker", "Track your stocks and investment portfolio")),
+    plugins("old/dead", 90000, ("web-motion", "Motion and scroll animation for websites"), archived=True),
+]
+PORTFOLIO = "portfolio website for an illustrator"
+
+
+class Plugins(unittest.TestCase):
+    """Claude Code plugins, from awesomeclaudeplugins.com."""
+
+    def test_finds_plugins_that_fit_and_says_how_to_install_them(self):
+        code, r = run(Network(directory=DIRECTORY), PORTFOLIO)
+        found = {p["id"]: p for p in r["recommended_plugins"]}
+        self.assertEqual(code, 0)
+        self.assertIn("bold/web#awwwards", found)
+        self.assertEqual(found["bold/web#awwwards"]["install"], ["/plugin marketplace add bold/web", "/plugin install awwwards@bold-market"])
+        self.assertEqual(found["bold/web#awwwards"]["page"], "https://awesomeclaudeplugins.com/bold/web")
+
+    def test_leaves_out_other_trades_and_archived_repositories(self):
+        _, r = run(Network(directory=DIRECTORY), PORTFOLIO)
+        ids = [p["skillId"] for p in r["recommended_plugins"]]
+        self.assertNotIn("portfolio-tracker", ids)
+        self.assertNotIn("web-motion", ids)
+
+    def test_one_plugin_among_hundreds_does_not_get_all_of_its_marketplaces_stars(self):
+        alone = {"github": {"stars": 50000}, "siblings": 1}
+        crowded = {"github": {"stars": 50000}, "siblings": 300}
+        self.assertGreater(scout.plugin_quality(alone, NOW)[0], scout.plugin_quality(crowded, NOW)[0] + 0.3)
+        self.assertIn("one of 300", " ".join(scout.plugin_quality(crowded, NOW)[1]))
+
+    def test_a_plugin_whose_repository_is_already_a_skill_pick_is_not_offered_twice(self):
+        same = [plugins("good/slop", 90000, ("anti-slop-plugin", "Removes generic AI slop from website design"))]
+        _, r = run(Network(directory=same), PORTFOLIO)
+        self.assertIn("good/slop", [s["source"] for s in r["recommended"]])
+        self.assertEqual(r["recommended_plugins"], [])
+
+    def test_a_directory_that_does_not_answer_is_said_and_does_not_stop_the_run(self):
+        down = lambda u: 503 if "awesomeclaudeplugins" in u else None
+        code, r = run(Network(fail=down, directory=DIRECTORY), PORTFOLIO)
+        self.assertEqual((code, r["plugins_checked"], r["recommended_plugins"]), (0, False, []))
+        self.assertIn("no plugins were considered", run(Network(fail=down), PORTFOLIO, text=True)[1])
+
+    def test_an_install_command_that_cannot_be_confirmed_is_not_invented(self):
+        _, r = run(Network(fail=lambda u: 404 if "raw.github" in u else None, directory=DIRECTORY), PORTFOLIO)
+        self.assertTrue(r["recommended_plugins"])
+        self.assertEqual({str(p["install"]) for p in r["recommended_plugins"]}, {"None"})
+
+    def test_asks_the_directory_politely(self):
+        net = Network(directory=DIRECTORY)
+        run(net, PORTFOLIO)
+        asked = [u for u in net.asked if "/api/catalog" in u]
+        self.assertTrue(0 < len(asked) <= 24, len(asked))
+        self.assertEqual(len(asked), len(set(asked)))
+
+    def test_reads_compressed_answers(self):
+        self.assertTrue(run(Network(directory=DIRECTORY, zipped=True), PORTFOLIO)[1]["recommended_plugins"])
+
+    def test_prints_the_plugins_for_people(self):
+        text = run(Network(directory=DIRECTORY), PORTFOLIO, text=True)[1]
+        self.assertIn("PLUGINS", text)
+        self.assertIn("/plugin install awwwards@bold-market", text)
+
+
+class Installed(unittest.TestCase):
+    def test_sees_plugins_added_in_the_desktop_app(self):
+        with tempfile.TemporaryDirectory() as home:
+            base = os.path.join(home, ".config", "Claude", "local-agent-mode-sessions", "a", "b", "rpm", "plugin_1")
+            os.makedirs(os.path.join(base, ".claude-plugin")), os.makedirs(os.path.join(base, "skills", "x"))
+            with open(os.path.join(base, ".claude-plugin", "plugin.json"), "w") as f:
+                json.dump({"name": "hallmark"}, f)
+            with open(os.path.join(base, "skills", "x", "SKILL.md"), "w") as f:
+                f.write("---\nname: frontend-design\n---\n")
+            with mock.patch.dict(os.environ, {"HOME": home, "USERPROFILE": home}):
+                self.assertLessEqual({"hallmark", "frontend-design"}, scout.installed_skills(home))
+
+
+class Expressive(unittest.TestCase):
+    """Work that has to impress needs skills for that, not only for type and layout."""
+    WOW = SKILLS + [skill("wow/web", "awwwards-3d", "Immersive, cinematic award websites with WebGL, GSAP and page transitions", 9000)]
+
+    def test_a_portfolio_or_a_launch_gets_them(self):
+        for brief in (PORTFOLIO, "launch page for a new speaker", "a memorable site for a festival"):
+            _, r = run(Network(skills=self.WOW), brief)
+            self.assertIn("awwwards-3d", [s["skillId"] for s in r["recommended"]], brief)
+
+    def test_a_quiet_tool_does_not(self):
+        _, r = run(Network(skills=self.WOW), "admin page for a clinic's bookings")
+        self.assertNotIn("awwwards-3d", [s["skillId"] for s in r["recommended"]])
 
 
 class Brief(unittest.TestCase):

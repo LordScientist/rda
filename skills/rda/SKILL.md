@@ -18,7 +18,9 @@ Paths such as `references/...` and `scripts/...` are relative to the folder cont
 2. **Look, don't assume.** Never judge or describe anything visual (a font, a reference, an icon, a board, a page, a scene) without a current image of it. Render it with the scripts, open the image, and write what you see in `.rda/looks.md`. If you can't view images, say so, rely on measurements, and ask the user to look. Details: `references/looking.md`.
 3. **Measure before claiming.** Prefer a script's result over your impression: the scout for skills, `check_fonts.py` for fonts, the audit for pages.
 4. **No slop.** Make every visible choice for a reason from this brief. **Four things are taboo everywhere**, in your own ideas too: gradients (or gradient lines) on cards, coloured stripes on card edges, em dashes in the text, and generic icons (`references/senior-review.md`). Fonts and icons are chosen from many. The audit's slop gate flags generic tells; the user decides what stays. `references/anti-slop.md`.
-5. **Keep messages short**: what you found, what you need from the user, nothing else.
+5. **Not broken isn't good.** The checks only catch mistakes. Every direction also needs a moment: something that happens which people would describe to a friend. Aim for it from the brief onwards (`references/spark.md`).
+6. **Never skip quietly.** When a stage can't be finished (sites didn't load, the scout was thin, no reviewer was sent), say so in the next message, before the user judges the result.
+7. **Keep messages short**: what you found, what you need from the user, nothing else.
 
 ## Pick the right weight
 
@@ -33,7 +35,7 @@ If the user says to skip ahead ("just build it", "surprise me"), say in one line
 
 Stop and wait for the user only here, and only when the point applies: with nothing to install, or with references already in hand, there is nothing to stop for. Everywhere else, proceed.
 
-1. **Before installing anything** (a skill or a package): name it, its publisher, its numbers (installs, stars, audits), what it adds, and the install command. Wait for a yes.
+1. **Before installing anything** (a skill, a plugin or a package): name it, its publisher, its numbers (installs, stars, audits), what it adds, and the install command. Wait for a yes. RDA also uses reviewers that didn't make the work (stages 6 and 9). If your setup starts subagents only when the user asks, ask for both in this one message, even when there is nothing to install.
 2. **When there are no references**: ask once whether they have sketches, screenshots, brand files, sites they like or a Figma file. If not, say you'll research examples yourself, and continue.
 3. **Before building**: the user picks a direction. Building the wrong direction well is still building the wrong direction.
 
@@ -50,27 +52,32 @@ What: <the thing, in one line>
 For: <who uses it>
 Job: <the one thing the page must achieve>
 Feel: <three concrete words; not clean, modern, sleek, minimal or premium>
+Ambition: <quiet tool / confident / showpiece (references/spark.md)>
+They light up at: <their own best work, what they've praised or saved>
+They turned down: <what they've called boring, generic or not them>
 World: <the place or material this belongs near, e.g. "clay, glaze and kilns">
 Content: <what real content exists, or what you'll write>
 Constraints: <brand colours, fonts, framework, deadlines>
-3D: <no / yes, and the reason it earns its place (references/3d.md)>
+3D: <yes / no / show one direction with it, and why (references/3d.md)>
 ```
+
+Read `references/spark.md` now: it says how to set the ambition and find out what moves this user. "Official" or "professional" sets the tone, not a limit on how good it may look, and you don't rule out 3D, film or motion for them.
 
 If a taste profile exists (`.rda/taste.md` or `~/.rda/taste.md`), read it and say in one line that you're using it (`references/taste.md`). Tell the user your assumptions in one short message; don't wait here.
 **Done when** every heading has an answer.
 
-### 2. Scout skills
+### 2. Scout skills and plugins
 
-Find the best skills in the ecosystem *today* for this exact brief. Never rely on a remembered list.
+Find the best skills and plugins *today* for this exact brief. Never rely on a remembered list.
 
 ```bash
 python3 scripts/scout.py --brief "<the user's request, in their words>" --save .rda/scout.json
 ```
 
-The scout runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Each pick is marked as chosen for this project or as a usual pick that suits most projects; the usual ones take at most half the places when better-fitting skills exist. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it. Describe what the product is and does in the brief ("offline", "checkout", "tracks progress"), because that's what brings in the skills made for it, and add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
+The scout searches two places: skills.sh for skills, and awesomeclaudeplugins.com for Claude Code plugins, which it lists apart. It runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Each pick is marked as chosen for this project or as a usual pick that suits most projects; the usual ones take at most half the places when better-fitting skills exist. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it, and tell the user if it stays thin. Describe what the product is and does in the brief ("offline", "checkout", "tracks progress"), because that's what brings in the skills made for it, and add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
 
-For each recommended skill, open its page and SKILL.md and confirm it fits; drop any that don't. Offer find-skills if it isn't installed. Ask once for all installs (checkpoint 1). Method, fallbacks and the conflict order: `references/companions.md`.
-**Done when** `.rda/scout.json` exists and the user has answered the install question (or nothing was worth installing).
+For each recommended skill and plugin, open its page and its own instructions and confirm it fits; drop any that don't. For a plugin, read its hooks and servers too: they run on the user's machine. Keep `.rda/skills.md` with one line each: opened, what it's for and which stage will use it, or why it was dropped. A list nobody opened is the same as no scouting. Offer find-skills if it isn't installed. Ask once for all installs (checkpoint 1). Method, fallbacks and the conflict order: `references/companions.md`.
+**Done when** `.rda/scout.json` exists and isn't thin, every pick has its line in `.rda/skills.md`, and the user has answered the install question (or nothing was worth installing).
 
 ### 3. References
 
@@ -89,8 +96,10 @@ Search at least three designer galleries of two kinds, one of them showing real 
 node scripts/look.mjs <url> <url> ... --out .rda/refs          # add --frames 6 for scroll or 3D sites
 ```
 
+At least three must be expressive work you have seen moving, not thumbnails; if sites won't load, use a browser tool or choose others (`references/spark.md`, step 3).
+
 Write a teardown of each in `.rda/research.md` using the template there (type, grid, colour, hierarchy, imagery, icons, motion, signature move, feel, borrow, leave). End with 3-5 principles, each traced to a reference. Then fill in the reference matrix in `.rda/niche.md`: structure from the niche, expression from the award winners and the user's world. Borrow principles, never identities.
-**Done when** every reference has an image and a teardown, "Where I looked" names three or more galleries that were really opened, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
+**Done when** every reference has an image and a teardown, three expressive ones were seen moving, "Where I looked" names three or more galleries that were really opened, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
 
 ### 5. Fonts and icons
 
@@ -112,22 +121,32 @@ node scripts/icons.mjs home,house search calendar "<the project's own subjects>"
 
 ### 6. Directions
 
-Make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, build one direction from it and make at least one step outside it. Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
+**Start each direction from its moment, not its layout** (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, build one direction from it and make at least one step outside it. Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
 
 ```bash
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
 ```
 
+Finish the first screen and the moment, and nothing else: no inner pages before the user has picked.
+
 **Then add your own: "My imagination".** Close the references, think freely, and build one extra board on an idea of yours that nobody asked for (two at most, and the second only if it's just as strong). Write at least twelve ideas first, then keep only what serves the brief's job, agrees with everything the user said, keeps the product's rules and works for everyone. It may break habits; it may not break any of those. Label the board as your idea and say what you're unsure of. How: `references/imagination.md`.
 
 Each direction, except your imagination, cites at least one niche leader and one award winner for what it borrows. Fix any fonts, contrast or slop FAIL. Open each board image and look: "Would I have made this for any similar brief?" Change whatever is generic. For a redesign, put each board beside the current product and the best niche leader and run the transformation check in `references/niche.md`.
 
+Then check that they're really different, and look at the sheet it saves:
+
+```bash
+node scripts/compare_boards.mjs .rda/directions/a.html .rda/directions/b.html .rda/directions/c.html .rda/directions/imagination.html
+```
+
+Boards marked ALIKE are one layout in other colours: change one or drop it. Then run the swap, remove and friend tests in `references/spark.md`, step 5.
+
 **Before the user sees any of it, send the senior review** (`references/senior-review.md`): one new subagent, acting as a senior design engineer, who made none of the boards. It criticises every one, your imagination most of all, looks for taboos and for anything the user has said they dislike, and marks each board show, fix first or drop. Fix what it finds, let it check once more, and only then show the boards.
-**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
+**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each has a moment that passes the four tests, no two are ALIKE, each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
 
 ### 7. Checkpoint 3: the user picks
 
-Show the boards with their one-line reasons and a one-line slop result, "My imagination" last and labelled, then stop. The user may pick one, mix parts, or reject all; if they reject all, ask what felt wrong and make new directions. Then write the chosen direction as `DESIGN.md` at the project root (format in `references/directions.md`), including icons, and any slop tell the user chose to keep.
+Show the boards with their one-line reasons and a one-line slop result, "My imagination" last and labelled, then stop. The user may pick one, mix parts, or reject all; if they reject all, don't adjust the boards: go back to `references/spark.md`, step 7, and start from a new moment. Then write the chosen direction as `DESIGN.md` at the project root (format in `references/directions.md`), including icons, and any slop tell the user chose to keep.
 **Done when** `DESIGN.md` exists and matches what the user chose.
 
 ### 8. Build
@@ -183,10 +202,11 @@ A 3D site runs the website pipeline with these additions, all detailed in `refer
 
 | Need | Preferred | Fallback |
 |---|---|---|
-| Find current skills | `scripts/scout.py` (vocabulary in `scripts/scout_needs.json`), find-skills | `npx skills find <query>`; web search; the snapshot in `references/companions.md` |
+| Find current skills and plugins | `scripts/scout.py` (vocabulary in `scripts/scout_needs.json`), find-skills | `npx skills find <query>`; the search box on awesomeclaudeplugins.com; web search; the snapshot in `references/companions.md` |
 | Verify fonts | `scripts/check_fonts.py` (Python 3, internet) | The font's Google Fonts or Fontshare page |
 | See fonts | `scripts/specimen.mjs` | Each font's specimen page on its library, captured with a browser tool |
 | See pages, references, boards, sheets | `scripts/look.mjs` (Node 22+, Chrome/Chromium/Edge; set `CHROME_PATH` if not found) | A browser tool (Playwright, Chrome DevTools); ask the user for screenshots |
+| Tell whether options are really different | `scripts/compare_boards.mjs` | Small grey copies of the first screens, side by side |
 | Measure a page or board | `scripts/audit_page.mjs` | The checklist in `references/build-and-check.md`, applied to screenshots |
 | Review by subject | Subagents, one per specialist (`references/specialists.md`) | The same reviews done one after another by the lead agent |
 | Browse galleries | A browser tool | Web search and page fetch; ask for screenshots |
@@ -197,4 +217,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).

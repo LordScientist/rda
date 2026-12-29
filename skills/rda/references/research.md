@@ -24,7 +24,9 @@ Search each gallery for the subject ("recipe", "checkout", "progress"), not only
 | Land-book | - | refuses automated visits, and no browser the user can see |
 ```
 
-A source on the lists that you didn't open needs a reason in that table. "Not needed" isn't one.
+A source on the lists that you didn't open needs a reason in that table. "Not needed" isn't one, and neither is "slow connection": wait longer, or open it in a browser tool.
+
+**Three of the references must be expressive work seen moving**, for any brief above a quiet tool (`references/spark.md`, step 3). If award winners fail to load, open others from the same list until you have three.
 
 Galleries come and go, and taste moves. The list below was current in December 2026. If one has closed or gone stale, skip it, and search for the galleries designers are using now. Prefer recent entries (the last year or so) so the references reflect current craft rather than last decade's trends.
 

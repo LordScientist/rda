@@ -2,7 +2,7 @@
   "_readme": [
     "Vocabulary for scripts/scout.py. Edit this file, not the code, to teach the scout new words.",
     "kinds: the jobs RDA does. 'detect' is a regular expression matched against the brief; the first kind that matches wins (website is the default). 'extends' copies another kind's needs first.",
-    "needs: each has 'searches' (short queries sent to skills.sh; long phrases return nothing) and 'terms' (words in a skill's name or description that show it serves the need). Optional: 'require' (the skill must mention one of these words), 'off_topic' (words that mark a skill as being about something else) and 'priority' (always give this need a recommendation slot when a good skill exists).",
+    "needs: each has 'searches' (short queries sent to skills.sh; long phrases return nothing) and 'terms' (words in a skill's name or description that show it serves the need). Optional: 'require' (the skill must mention one of these words), 'off_topic' (words that mark a skill as being about something else), 'allow' (for optional needs: words from the shared off_topic list that are fine here) and 'priority' (always give this need a recommendation slot when a good skill exists).",
     "optional: what this particular project needs, added only when the brief contains one of a need's 'triggers'. At least half the recommendations come from these when good ones exist, so that different projects get different skills.",
     "off_topic: words that mark a skill as being about another job, and 'tools': products a skill may be made for, which rule it out unless the brief names that product; dropped for a kind listed in its 'allow'.",
     "The scout also learns words from each run's best skills and searches them in a second round; it prints them, and those that keep coming up belong here."
@@ -70,6 +70,12 @@
     }
   },
   "optional": {
+    "standout": {"searches": ["awwwards", "immersive website", "creative frontend", "scroll animation", "gsap"],
+        "terms": ["awwwards", "award", "cinematic", "immersive", "creative", "scrollytelling", "scroll", "parallax", "gsap", "webgl", "shaders", "page transitions", "motion", "interactive"],
+        "require": ["website", "websites", "web", "site", "sites", "frontend", "landing", "page", "pages"],
+        "off_topic": ["video editing", "phaser", "unity", "godot", "ads"],
+        "allow": ["3d", "lottie", "video"],
+        "triggers": ["portfolio", "photographer", "artist", "illustrator", "agency", "launch", "festival", "exhibition", "concert", "campaign", "showcase", "immersive", "cinematic", "impressive", "stunning", "memorable", "wow", "unforgettable"]},
     "mobile app": {"searches": ["mobile app design", "mobile app ui", "app ui design"],
         "terms": ["mobile app", "mobile", "touch", "thumb", "bottom navigation", "app ui", "app design"],
         "require": ["design", "ui", "ux", "interface", "visual", "screens", "screen"],
