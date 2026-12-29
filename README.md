@@ -78,12 +78,12 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 
 ## What happens, step by step
 
-1. **Brief.** Who it's for, what it must do, and how it should feel, in concrete words.
-2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and scores them by relevance, use, updates and security audits.
+1. **Brief.** Who it's for, what it must do, how it should feel, how bold it should be, and what you've loved or turned down before.
+2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com) for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. It asks before installing anything.
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
 5. **Fonts and icons.** Compares many fonts and icon families side by side, and chooses from the pictures instead of the names. If an icon is missing, it adapts an open one to match.
-6. **Directions.** Builds two or three different visual boards, then adds **"My imagination"**: one or two extra boards built on the agent's own idea. It can break design habits, but never your wishes, the goal or the product's rules. Before you see any board, a second agent reviews them all as a tough senior design engineer.
+6. **Directions.** Builds two or three different visual boards, each around a **moment**: something that happens which you'd describe to a friend. A script checks that they aren't one layout in different colours. Then it adds **"My imagination"**: one or two extra boards built on the agent's own idea. It can break design habits, but never your wishes, the goal or the product's rules. Before you see any board, a second agent reviews them all as a tough senior design engineer.
 7. **You pick.** Your choice is written down in `DESIGN.md`.
 8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
 9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
@@ -120,13 +120,19 @@ node scripts/specimen.mjs "Fraunces" "Mona Sans" --text "Your headline here"
 node scripts/icons.mjs home,house search calendar --text "Start here"
 ```
 
-**Find skills** for a job (takes up to four minutes):
+**Check that your options really differ.** It maps where things sit on each first screen, ignoring colours and fonts:
+
+```bash
+node scripts/compare_boards.mjs a.html b.html c.html
+```
+
+**Find skills and plugins** for a job (takes up to four minutes):
 
 ```bash
 python3 scripts/scout.py --brief "portfolio site for a ceramic artist"
 ```
 
-The scout searches skills.sh with words from your brief, so leave out anything private.
+The scout searches skills.sh and awesomeclaudeplugins.com with words from your brief, so leave out anything private.
 
 ## What it won't do
 
@@ -136,7 +142,7 @@ The scout searches skills.sh with words from your brief, so leave out anything p
 
 An audit can't judge taste. It catches what can be measured; you and the agent still have to look.
 
-**Known limits.** This is an early version (0.1). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
+**Known limits.** This is an early version (0.2). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
 
 ## Contributing
 
