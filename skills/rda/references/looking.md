@@ -14,6 +14,7 @@ Design is judged with the eyes. A model that calls a font "elegant" from its nam
 | Direction boards | `node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "..." --out .rda/directions/a` | `.rda/directions/a/board.png` |
 | The built page | `node scripts/audit_page.mjs <url> --design DESIGN.md --out .rda/audit` | `.rda/audit/*.png` |
 | Scroll stories and 3D | `node scripts/look.mjs <url> --frames 8 --out .rda/look` | `.rda/look/*-frame*.png` |
+| A site that waits behind an entrance ("Enter", a loading screen with a button) | `node scripts/look.mjs <url> --enter "View site" --frames 8 --out .rda/refs` | the frames; without `--enter` you'd be judging the door |
 | App screens behind a sign-in | `node scripts/look.mjs <url> --storage .rda/state.json --out .rda/look` (the audit takes `--storage` too) | `.rda/look/*.png` |
 | Every screen of an app | `node scripts/look.mjs --screens .rda/screens.md --base <url> --theme light,dark --sheet --parts 0 --out .rda/after` | `contact-sheet-*.png` first, then the full images |
 | What a comment points at | `node scripts/look.mjs <url> --point "<selector>" --point "<selector>" --out .rda/which` | `.rda/which/*-point*.png` |
