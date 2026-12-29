@@ -34,9 +34,15 @@ What it does, in order:
         final          = 0.55 * relevance + 0.45 * quality
     Only candidates with relevance >= 0.45 and no failed audit are eligible,
     and only eligible ones with a final score >= 0.6 are recommended.
+ 4b. Meanwhile, searches the Claude Code plugin directory
+    (awesomeclaudeplugins.com, about 290,000 plugins) for the same needs. Plugins
+    have no install counts or audits, so they are scored on relevance, stars
+    (a marketplace's stars are shared among its plugins) and recent updates,
+    and listed apart, with install commands confirmed from the repository.
  5. Prints a ranked table per need, a RECOMMENDED list (the best eligible
     skill per need, at most --max-picks, with install commands; installed
-    ones marked) and up to three NEW AND RISING skills worth a look.
+    ones marked), up to three PLUGINS and up to three NEW AND RISING skills
+    worth a look.
 
 Scores are evidence, not verdicts: open the top picks' SKILL.md before use.
 
@@ -53,7 +59,9 @@ eligible, 2 bad usage, 3 skills.sh unreachable, 4 evidence too thin to trust
 
 import argparse
 import datetime as dt
+import functools
 import glob
+import gzip
 import html
 import http.client
 import json
@@ -68,6 +76,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 # skills.sh moved to www.skills.sh in December 2026; the bare domain redirects there.
@@ -75,6 +84,13 @@ SEARCH_URL = "https://www.skills.sh/api/search?q=%s&limit=%d"
 PAGE_URL = "https://www.skills.sh/%s/%s"
 GITHUB_URL = "https://api.github.com/repos/%s"
 UA = "Mozilla/5.0 (compatible; rda-scout)"
+
+# The plugin directory's public search: https://awesomeclaudeplugins.com/llms.txt describes it.
+# It allows 100 requests a minute; one run makes at most PLUGIN_SEARCHES.
+PLUGIN_SEARCH_URL = "https://awesomeclaudeplugins.com/api/catalog?q=%s&sort=stars-desc&pageSize=30"
+PLUGIN_PAGE_URL = "https://awesomeclaudeplugins.com/%s"
+MARKETPLACE_URL = "https://raw.githubusercontent.com/%s/HEAD/.claude-plugin/marketplace.json"
+PLUGIN_SEARCHES, MAX_PLUGINS = 24, 3
 
 TRENDING_URL = "https://www.skills.sh/trending"
 
@@ -148,14 +164,15 @@ def fetch(url, accept_json=True, headers=None, timeout=12):
     if remaining() <= 1:
         SKIPPED.append(url)
         return 0, None
-    req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip", **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=min(timeout, remaining())) as resp:
-            body = resp.read().decode("utf-8", "replace")
+            raw = resp.read()
+            body = (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode("utf-8", "replace")
             return resp.status, (json.loads(body) if accept_json else body)
     except urllib.error.HTTPError as err:
         return err.code, None
-    except (OSError, ValueError, http.client.HTTPException):  # one bad answer must not end the run
+    except (OSError, EOFError, ValueError, zlib.error, http.client.HTTPException):  # one bad answer must not end the run
         return 0, None
 
 
@@ -198,6 +215,36 @@ def search(query, limit):
                 now = time.monotonic()
                 _search_times[:] = [now] * SEARCH_LIMIT
     return None
+
+
+def search_plugins(query):
+    """Repositories with plugins that match, or None if the plugin directory didn't answer."""
+    status, data = fetch(PLUGIN_SEARCH_URL % urllib.parse.quote(query[:32]), timeout=25)
+    return data.get("repos") or [] if status == 200 and isinstance(data, dict) else None
+
+
+def plugin_entries(repo):
+    """Each plugin of one directory record, in the shape the scout uses for skills."""
+    source = "%s/%s" % (repo.get("owner"), repo.get("repo_name"))
+    listed = [p for p in repo.get("plugins") or [] if p.get("name")]
+    siblings = max(repo.get("plugins_count") or 0, len(listed))
+    alone = siblings == 1  # then the repository's own name and description are about this plugin too
+    for p in listed:
+        yield {"id": "%s#%s" % (source, p["name"]), "source": source, "skillId": p["name"],
+               "name": p["name"] + (" " + repo["repo_name"] if alone else ""), "siblings": siblings,
+               "description": " ".join(filter(None, [p.get("description"), repo.get("description") if alone else ""])),
+               "github": {"stars": repo.get("stargazers_count") or 0, "pushed_at": repo.get("pushed_at"),
+                          "archived": bool(repo.get("archived")), "licence": repo.get("license") or "none"}}
+
+
+def plugin_install(plugin):
+    """The two install commands, from the repository's own marketplace file, or None if it can't be confirmed."""
+    status, data = fetch(MARKETPLACE_URL % plugin["source"])
+    if status != 200 or not isinstance(data, dict) or not data.get("name"):
+        return None
+    if plugin["skillId"] not in [p.get("name") for p in data.get("plugins") or [] if isinstance(p, dict)]:
+        return None
+    return ["/plugin marketplace add %s" % plugin["source"], "/plugin install %s@%s" % (plugin["skillId"], data["name"])]
 
 
 def read_page(skill):
@@ -293,8 +340,13 @@ def words(text):
     return re.findall(r"[a-z0-9][a-z0-9.+-]*", text.lower())
 
 
+@functools.lru_cache(maxsize=None)  # the vocabulary has outgrown re's own cache of 512
+def _term(term):
+    return re.compile(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])")
+
+
 def has_term(text, term):
-    return re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", text) is not None
+    return term in text and _term(term).search(text) is not None
 
 
 def brief_keywords(brief):
@@ -408,6 +460,24 @@ def quality(skill, now):
     return round(max(0.0, min(1.0, q)), 3), flags
 
 
+def plugin_quality(plugin, now):
+    """Score 0-1 from stars and updates. The directory has no installs or audits. Stars belong to
+    the repository, so a plugin among hundreds in one marketplace gets only its share of them."""
+    gh, siblings, flags = plugin["github"], max(1, plugin.get("siblings") or 1), ["no install count or audit"]
+    q = min(1.0, math.log10(gh["stars"] / siblings + 1) / 5.0)
+    if siblings > 5:
+        flags.append("one of %d in its marketplace" % siblings)
+    if gh.get("pushed_at"):
+        days = (now - dt.datetime.fromisoformat(gh["pushed_at"].replace("Z", "+00:00"))).days
+        plugin["days_since_update"] = days
+        if days > 365:
+            q -= 0.15
+            flags.append("not updated for a year")
+    if gh.get("licence") == "none":
+        flags.append("no licence")
+    return round(max(0.0, q), 3), flags
+
+
 def fetch_trending():
     """Skill ids from the skills.sh trending list, or [] if it can't be read."""
     status, page = fetch(TRENDING_URL, accept_json=False, timeout=25)
@@ -448,6 +518,7 @@ def learn_terms(top_texts, all_texts, known):
 
 
 def installed_skills(project_dir):
+    """Names of the skills and plugins already here, including plugins added in the Claude desktop app."""
     names = set()
     home = os.path.expanduser("~")
     patterns = [os.path.join(d, "*", "SKILL.md") for d in (
@@ -455,6 +526,19 @@ def installed_skills(project_dir):
         os.path.join(home, ".codex", "skills"), os.path.join(project_dir, ".claude", "skills"),
         os.path.join(project_dir, ".agents", "skills"))]
     patterns.append(os.path.join(home, ".claude", "plugins", "**", "skills", "*", "SKILL.md"))
+    manifests = [os.path.join(home, ".claude", "plugins", "**", ".claude-plugin", "plugin.json")]
+    for app in (os.path.join(home, ".config", "Claude"), os.path.join(home, "Library", "Application Support", "Claude"),
+                os.path.join(os.environ.get("APPDATA") or home, "Claude")):
+        plugin = os.path.join(app, "local-agent-mode-sessions", "*", "*", "rpm", "plugin_*")
+        patterns.append(os.path.join(plugin, "skills", "*", "SKILL.md"))
+        manifests.append(os.path.join(plugin, ".claude-plugin", "plugin.json"))
+    for pattern in manifests:
+        for path in glob.glob(pattern, recursive=True)[:2000]:
+            try:
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    names.add(json.load(f)["name"])
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
     for pattern in patterns:
         for path in glob.glob(pattern, recursive=True)[:2000]:
             try:
@@ -495,6 +579,7 @@ def main(argv):
 
     # 1. Needs and their searches. Each need: queries, terms, required words, extra off-topic words.
     needs = {}
+    allowed = {name: set(spec.get("allow", [])) for name, spec in VOCAB["optional"].items()}
     for name, spec in kind_needs(kind).items():
         needs[name] = (list(spec["searches"]), set(spec["terms"]), set(spec.get("require", [])), set(spec.get("off_topic", [])))
     for name, spec in VOCAB["optional"].items():
@@ -503,8 +588,10 @@ def main(argv):
     kind_word = {"logo": "logo", "3d": "3d"}.get(kind, "website")
     stack = [w for w in keywords if w in STACKS]
     subject = [w for w in keywords if w not in STACKS][:6]
+    # The word that shows it's about websites can't be the brief's own word again: a tracker for an
+    # investment portfolio isn't for a portfolio site.
     needs["your brief"] = (["%s %s" % (w, kind_word) for w in subject] + stack, set(subject) | set(stack),
-                           set(KINDS[kind]["kind_terms"]), set())
+                           set(KINDS[kind]["kind_terms"]) - set(subject), set())
     for extra in args.need:
         needs[extra] = ([extra], set(brief_keywords(extra)) or {extra.lower()}, set(), set())
     priority = {n for n, spec in kind_needs(kind).items() if spec.get("priority")}
@@ -517,6 +604,13 @@ def main(argv):
     if len(queries) > SEARCH_LIMIT:
         print("Running %d searches; skills.sh allows %d a minute, so this takes about %d minutes."
               % (len(queries), 30, math.ceil(len(queries) / SEARCH_LIMIT)), file=sys.stderr)
+    # The plugin directory is a different site with its own allowance, so it is searched at the same
+    # time. This project's own needs go first, then what every project needs.
+    first = sorted(needs, key=lambda n: (n in kind_needs(kind) and n not in priority, n in kind_needs(kind)))
+    wanted = [q for i in range(2) for n in first for q in needs[n][0][i:i + 1] if q.strip()]
+    plugin_queries = list(dict.fromkeys(wanted))[:PLUGIN_SEARCHES]
+    plugin_pool = ThreadPoolExecutor(max_workers=4)
+    plugin_jobs = {q: plugin_pool.submit(search_plugins, q) for q in plugin_queries}
     results = run_searches(queries)
     # Networks and the directory have bad minutes: retry what failed, waiting longer each time.
     # (search() already paces itself to the directory's rate limit.)
@@ -527,6 +621,7 @@ def main(argv):
         time.sleep(wait)
         results.update(run_searches(retry))
     if all(r is None for r in results.values()):
+        plugin_pool.shutdown(cancel_futures=True)
         print("Could not reach skills.sh. Fall back to `npx skills find <query>`, a web search, "
               "or the snapshot in references/companions.md.", file=sys.stderr)
         return 3
@@ -553,7 +648,7 @@ def main(argv):
     def score(s, name, text=None):
         qs, terms, require, extra_off = needs[name]
         text = text if text is not None else name_text(s)
-        return relevance(text, terms, keywords, off_topic | extra_off, brief_words, name_text(s), require or None)
+        return relevance(text, terms, keywords, (off_topic - allowed.get(name, set())) | extra_off, brief_words, name_text(s), require or None)
 
     def full_text(s):
         return name_text(s) + " " + (s.get("description") or "").lower().replace("-", " ")
@@ -672,29 +767,68 @@ def main(argv):
 
     # 6. Recommend: best eligible per need, one skill covering several needs counts once.
     #    Priority needs (anti-slop) are filled first, so they always get a slot when a good skill exists.
-    picks = {}
     #    Typography, layout and the like are needed by every site, so their best skills are the same
     #    every time. What this project is (an app, a shop, offline) gets the first claim on places.
     general = set(kind_needs(kind))
-    order = sorted(needs, key=lambda n: (n in general, n == "your brief", n not in priority))
-    for name in order:
-        for final, eligible, s in table.get(name, []):
-            if name not in general and s["id"] in picks:
-                continue  # already chosen for another of the project's needs: look further down
-            if eligible and final >= (RECOMMEND_MIN if name in general else PROJECT_MIN):
-                picks.setdefault(s["id"], {"skill": s, "needs": [], "final": final})
-                picks[s["id"]]["needs"].append(name)
-                picks[s["id"]]["final"] = max(picks[s["id"]]["final"], final)
-                break
-    for p in picks.values():
-        p["for"] = "this project" if set(p["needs"]) - general else "most projects"
-    usual = sorted((p for p in picks.values() if p["for"] == "most projects"),
-                   key=lambda p: (not set(p["needs"]) & priority, -p["final"]))
-    specific = sorted((p for p in picks.values() if p["for"] == "this project"),
-                      key=lambda p: (p["needs"] == ["your brief"], -p["final"]))
-    specific = specific[: args.max_picks - min(len(usual), args.max_picks // 2)]
-    recommended = specific + usual[: args.max_picks - len(specific)]
+    def choose(table, places):
+        picks = {}
+        for name in sorted(needs, key=lambda n: (n in general, n == "your brief", n not in priority)):
+            for final, eligible, s in table.get(name, []):
+                if name not in general and s["id"] in picks:
+                    continue  # already chosen for another of the project's needs: look further down
+                if eligible and final >= (RECOMMEND_MIN if name in general else PROJECT_MIN):
+                    picks.setdefault(s["id"], {"skill": s, "needs": [], "final": final})
+                    picks[s["id"]]["needs"].append(name)
+                    picks[s["id"]]["final"] = max(picks[s["id"]]["final"], final)
+                    break
+        for p in picks.values():
+            p["for"] = "this project" if set(p["needs"]) - general else "most projects"
+        usual = sorted((p for p in picks.values() if p["for"] == "most projects"),
+                       key=lambda p: (not set(p["needs"]) & priority, -p["final"]))
+        specific = sorted((p for p in picks.values() if p["for"] == "this project"),
+                          key=lambda p: (p["needs"] == ["your brief"], -p["final"]))
+        specific = specific[: places - min(len(usual), places // 2)]
+        return specific, specific + usual[: places - len(specific)]
+    specific, recommended = choose(table, args.max_picks)
     chosen = {p["skill"]["id"] for p in recommended}
+
+    # 7. Plugins, judged the same way, leaving out any whose repository is already a skill pick.
+    found = {q: job.result() for q, job in plugin_jobs.items()}
+    plugin_pool.shutdown()
+    plugins_checked = any(repos_ is not None for repos_ in found.values())
+    seen_plugins, plugin_repos = {}, set()
+    for q, batch in found.items():
+        for repo in batch or []:
+            plugin_repos.add((repo.get("owner"), repo.get("repo_name")))
+            for p in plugin_entries(repo):
+                seen_plugins.setdefault(p["id"], dict(p, found_by=set()))["found_by"].add(q)
+    taken = {p["skill"]["source"].lower() for p in recommended}
+    best_copy = {}
+    for p in seen_plugins.values():
+        if p["github"]["archived"] or p["source"].lower() in taken or RETIRED.search(p["description"]):
+            continue
+        p["quality"], p["flags"] = plugin_quality(p, now)
+        key = p["skillId"].lower()  # marketplaces relist each other's plugins: keep the best-starred
+        if key not in best_copy or p["quality"] > best_copy[key]["quality"]:
+            best_copy[key] = p
+    plugin_table = {}
+    for p in best_copy.values():
+        text = full_text(p)
+        tool = made_for_another_tool(text, args.brief)
+        for name in needs:
+            if not any(t in text for t in needs[name][1]):
+                continue  # thousands of plugins: skip the full check when no word of the need appears
+            rel = score(p, name, text)[0] * (0.5 if tool else 1)
+            if rel >= ELIGIBLE_RELEVANCE:
+                p.setdefault("relevance", {})[name] = {"score": round(rel, 3)}
+                plugin_table.setdefault(name, []).append((round(0.55 * rel + 0.45 * p["quality"], 3), True, p))
+    for rows in plugin_table.values():
+        rows.sort(key=lambda row: -row[0])
+    plugin_picks = choose(plugin_table, MAX_PLUGINS)[1]
+    with ThreadPoolExecutor(max_workers=MAX_PLUGINS) as pool:
+        for p, install in zip(plugin_picks, pool.map(lambda p: plugin_install(p["skill"]), plugin_picks)):
+            p["skill"].update(install=install, page=PLUGIN_PAGE_URL % p["skill"]["source"],
+                              installed=p["skill"]["skillId"] in installed)
 
     # New and rising: relevant skills under six months old, or growing fast, that weren't
     # picked. Less proven, so listed separately for the agent to consider, not installed blindly.
@@ -713,7 +847,7 @@ def main(argv):
     def public(s):
         keep = ("id", "source", "skillId", "installs", "description", "audits", "github", "quality",
                 "flags", "installed", "install", "page", "relevance", "days_since_update", "age_days",
-                "first_seen", "weekly", "growth", "trending")
+                "first_seen", "weekly", "growth", "trending", "siblings")
         out = {k: s.get(k) for k in keep}
         out["found_by"] = sorted(s["found_by"])
         return out
@@ -735,6 +869,8 @@ def main(argv):
         "trending_considered": len(trending),
         "learned_terms": learned, "second_round_searches": round2,
         "recommended": [dict(public(p["skill"]), needs=p["needs"], final=p["final"], picked_for=p["for"]) for p in recommended],
+        "plugins_checked": plugins_checked, "plugin_searches": len(plugin_queries), "plugins_seen": len(seen_plugins),
+        "recommended_plugins": [dict(public(p["skill"]), needs=p["needs"], final=p["final"], picked_for=p["for"]) for p in plugin_picks],
         "new_and_rising": [dict(public(r["skill"]), need=r["need"]) for r in rising],
         "by_need": {n: [dict(public(s), final=f, eligible=e) for f, e, s in rows[: args.top]]
                     for n, rows in table.items()},
@@ -746,7 +882,7 @@ def main(argv):
 
     if args.json:
         print(json.dumps(report, indent=2))
-        return 4 if problems else (0 if recommended else 1)
+        return 4 if problems else (0 if recommended or plugin_picks else 1)
 
     if problems:
         print("WARNING: THIN EVIDENCE (%s). skills.sh or the network was unreliable during this run, "
@@ -757,6 +893,10 @@ def main(argv):
           % (len(queries), len(pool_), len(detail) + copies, copies, kind))
     if trending:
         print("Also considered the %d skills on the skills.sh trending list." % len(trending))
+    if plugins_checked:
+        print("Also searched awesomeclaudeplugins.com: %d plugins in %d repositories." % (len(seen_plugins), len(plugin_repos)))
+    else:
+        print("awesomeclaudeplugins.com didn't answer, so no plugins were considered. Run again, or search it by hand.")
     if round2:
         print("Learned from the best skills and searched in a second round: %s" % ", ".join(round2))
     if failed:
@@ -800,6 +940,19 @@ def main(argv):
     if recommended and not specific:
         print("\nNothing specific to this project was found, only the usual picks. Name what is special about it and run "
               "again, for example: --need \"offline\" --need \"checkout\".")
+    if plugin_picks:
+        print("\nPLUGINS (Claude Code only; a plugin can run code of its own, so read its hooks and servers before asking to install):")
+        for i, p in enumerate(plugin_picks, 1):
+            s = p["skill"]
+            print("%d. %s from %s  final %.2f  for: %s  [%s]  (%s stars; %s)" % (i, s["skillId"], s["source"], p["final"],
+                  ", ".join(p["needs"]), "picked for this project" if p["for"] == "this project" else "a usual pick",
+                  s["github"]["stars"], ", ".join(s["flags"])))
+            print("   %s" % s["description"][:160])
+            print("   already installed" if s["installed"] else "   " + "\n   ".join(s["install"]) if s["install"]
+                  else "   install command not confirmed: see the repository, https://github.com/%s" % s["source"])
+            print("   %s" % s["page"])
+    elif plugins_checked:
+        print("\nPLUGINS: none fit well enough to suggest.")
     if rising:
         print("\nNEW AND RISING (relevant but less proven; worth a look, not a blind install):")
         for r in rising:
@@ -810,7 +963,7 @@ def main(argv):
             if s.get("description"):
                 print("   %s" % s["description"][:160])
             print("   %s" % s["page"])
-    return 4 if problems else (0 if recommended else 1)
+    return 4 if problems else (0 if recommended or plugin_picks else 1)
 
 
 if __name__ == "__main__":
