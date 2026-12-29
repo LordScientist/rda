@@ -28,7 +28,7 @@ Render and audit every board first, so nobody spends judgement on what a script 
 > Read `.rda/brief.md`, everything the user has said about what they want and don't want: [their words], the taboos in `references/senior-review.md`, and `references/anti-slop.md`. Then open each board picture: [files]. Look before you read the notes that explain them.
 >
 > For each board, answer:
-> 1. **First three seconds:** what do you notice, and is it the right thing? Do you want to see more? Say it honestly: moved, interested or unmoved.
+> 1. **First three seconds:** cover the words. What is this a picture of, and is it beautiful? If you have to work out what the thing is, stop there: drop it. Then: what do you notice, and is it the right thing? Do you want to see more? Say it honestly: moved, interested or unmoved.
 > 2. **Would you put your name on it?** If not, what stops you?
 > 3. **Taboos and the user's own dislikes:** any at all, however small? Read every word on the board, too. Say how you checked. For icons, ask which family it is and whether it's a redraw of a banned one.
 > 4. **Does it look generated?** Name the exact part that gives it away.

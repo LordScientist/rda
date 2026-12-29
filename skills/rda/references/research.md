@@ -6,6 +6,8 @@ Research starts from the feeling the user chose and the takes that landed (stage
 
 Pick sources that fit the brief. Spend minutes, not hours: 5 to 8 strong references beat 30 skimmed ones.
 
+**These six are always opened**, and `scripts/looked.py` checks it: Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
+
 **Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Open at least:
 
 - **three designer galleries** from the lists below, of at least two kinds. For an app, one must show real app screens;
@@ -16,12 +18,12 @@ Search each gallery for the subject ("recipe", "checkout", "progress"), not only
 
 ```md
 ## Where I looked
-| Source | Searched for | Result |
-|---|---|---|
-| Refero | meal planner, "choose one of three" | 2 kept: ... |
-| Page Flows | food app onboarding | opened, nothing fit |
-| Mobbin | - | needs an account; the user doesn't have one |
-| Land-book | - | refuses automated visits, and no browser the user can see |
+| Source | Searched for | Result | Picture | What I saw |
+|---|---|---|---|---|
+| Pinterest | market stall at dusk, food photography | opened | refs/pinterest-1.png | one bulb over a pan, steam, everything else dark |
+| Refero | meal planner, "choose one of three" | opened | refs/refero-1.png | three plates the same size, the price larger than the name |
+| Mobbin | meal planner | refused: needs an account, and the user has none | | |
+| Land-book | - | refused: blocks automated visits, and there is no browser to share | | |
 ```
 
 A source on the lists that you didn't open needs a reason in that table. "Not needed" isn't one, and neither is "slow connection": wait longer, or open it in a browser tool.

@@ -35,7 +35,7 @@ Capture at least **three expressive references while they move** (`look.mjs --fr
 
 A thumbnail in a gallery doesn't count: it shows the colours, not the experience. Neither does a leader's page that is only plain text. When sites don't load, try them in a browser tool, give them longer, or choose others. **A slow connection makes this step slower; it doesn't make it optional.** If you truly can't reach three, tell the user before you design, not after.
 
-This comes after your own first ideas and quick takes, not before them.
+This is a second, closer look, once the takes have shown which way to go. The first look (`references/questions.md`, step 4) comes before any idea.
 
 ## 4. Give every direction a moment
 
@@ -55,12 +55,13 @@ On a phone, and with reduced motion: <what they get instead; still good>
 
 The moment serves the job; it never stands in front of it. Nobody waits through it to find an address or a price, and it can be skipped, repeated visits included.
 
-## 5. Four tests, before the reviewer sees it
+## 5. Five tests, before the reviewer sees it
 
-1. **Swap.** Put another person's or company's name, photo and words on it. If it works just as well, it's a template. Start again from what is true only of them.
-2. **Squint.** `node scripts/compare_boards.mjs .rda/directions/*.html` maps where things sit on each first screen. Options marked ALIKE are one option: change one, or drop it.
-3. **Remove.** Take the moment away. If the page is nearly the same, it was decoration.
-4. **Friend.** Read your "You have to see this" sentence aloud. If it describes a style ("it's really clean") and not something that happens, there is no moment yet.
+1. **Eye.** Hide every word and look at one still for a second. Can a stranger say what they're looking at, and is it beautiful before it means anything? People see first and think afterwards, so an idea that has to be explained has already failed, however clever it is. In one run a seamless steel block was meant to say "care you can't see"; the user asked "what is this box?" What they sent instead was a hand holding up a folder. What the eye takes in at once: a person or a hand, one familiar object that carries the meaning, one light that makes it feel real, and space around it. If your tools can't make it look real, choose a photograph or an illustration, or another idea.
+2. **Swap.** Put another person's or company's name, photo and words on it. If it works just as well, it's a template. Start again from what is true only of them.
+3. **Squint.** `node scripts/compare_boards.mjs .rda/directions/*.html` maps where things sit on each first screen. Options marked ALIKE are one option: change one, or drop it.
+4. **Remove.** Take the moment away. If the page is nearly the same, it was decoration.
+5. **Friend.** Read your "You have to see this" sentence aloud. If it describes a style ("it's really clean") and not something that happens, there is no moment yet.
 
 A direction that fails any of these isn't ready, whatever the audit says.
 

@@ -78,7 +78,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 
 ## What happens, step by step
 
-1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. Then it invents freely and shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
+1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. It then looks through Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community (a script checks that it really did) and shows you a wall of pictures to react to. Only then does it invent, and it shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
 2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com) for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. It asks before installing anything.
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.

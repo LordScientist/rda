@@ -68,11 +68,17 @@ Content: <what real content exists, or what you'll write>
 Constraints: <brand colours, fonts, framework, deadlines>
 ```
 
-3. **Invent freely.** At least twelve moments that could give that feeling, before you open another guide, a gallery or a skill.
-4. **Show four to six quick takes**: a few live seconds each, rough, differing in feeling and not only in look. Write down first which you expect to land and why. Take the reaction, not an analysis. If none lands, ask which part missed and make new ones; never go on with the least bad.
+3. **Look, and show what you found.** Open Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community, keep pictures, and pass the gate below. Show the user a wall of six to nine and ask which numbers pull them in, before you make anything.
 
-Skip steps 3 and 4 for a known job, a light pass or a quiet tool.
-**Done when** the brief has every heading, and the user has leaned towards at least one take (or this kind of job needs none).
+```bash
+python3 scripts/looked.py .rda/research.md
+```
+
+4. **Invent freely.** At least twelve moments that could give that feeling, before you open another guide or a skill.
+5. **Show three to five quick takes**: a few live seconds each, rough, differing in feeling and not only in look. Every one must pass the eye test first: with the words hidden, a stranger knows what it is, and it's beautiful. Write down first which you expect to land and why. Take the reaction, not an analysis. If none lands, ask which part missed and make new ones; never go on with the least bad.
+
+Skip steps 3 to 5 for a known job, a light pass or a quiet tool.
+**Done when** the brief has every heading, `looked.py` passes, and the user has leaned towards at least one take (or this kind of job needs none).
 
 ### 2. Scout skills and plugins
 
@@ -147,10 +153,10 @@ Then check that they're really different, and look at the sheet it saves:
 node scripts/compare_boards.mjs .rda/directions/a.html .rda/directions/b.html .rda/directions/c.html .rda/directions/imagination.html
 ```
 
-Boards marked ALIKE are one layout in other colours: change one or drop it. Then run the swap, remove and friend tests in `references/spark.md`, step 5.
+Boards marked ALIKE are one layout in other colours: change one or drop it. Then run the eye, swap, remove and friend tests in `references/spark.md`, step 5.
 
 **Before the user sees any of it, send the senior review** (`references/senior-review.md`): one new subagent, acting as a senior design engineer, who made none of the boards. It criticises every one, your imagination most of all, looks for taboos and for anything the user has said they dislike, and marks each board show, fix first or drop. Fix what it finds, let it check once more, and only then show the boards.
-**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each has a moment that passes the four tests, no two are ALIKE, each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
+**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each has a moment that passes the five tests, no two are ALIKE, each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
 
 ### 7. Checkpoint 3: the user picks
 
@@ -201,7 +207,7 @@ Run the website pipeline with `references/3d.md` beside it. It adds a world bibl
 | Tell whether options are really different | `scripts/compare_boards.mjs` | Small grey copies of the first screens, side by side |
 | Measure a page or board | `scripts/audit_page.mjs` | The checklist in `references/build-and-check.md`, applied to screenshots |
 | Review by subject | Subagents, one per specialist (`references/specialists.md`) | The same reviews done one after another by the lead agent |
-| Browse galleries | A browser tool | Web search and page fetch; ask for screenshots |
+| Browse galleries | A browser tool; `scripts/looked.py` checks that it was done | Web search and page fetch; ask for screenshots |
 | Find photos and art | Pinterest in a browser tool, the user's own boards and inspiration folder (`references/imagery.md`) | Museum open-access collections and Unsplash; ask the user to save pins they choose |
 | Read sketches and designs | Figma connection, image attachments | Ask the user to export frames as PNG |
 

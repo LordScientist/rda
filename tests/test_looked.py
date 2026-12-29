@@ -1,0 +1,77 @@
+"""looked.py: no takes or boards until somebody has really looked. Run with: python3 -m unittest discover tests"""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts", "looked.py")
+
+ROWS = {
+    "Pinterest": "| Pinterest | portfolio hero object | opened | {p}/pin.png | hand holding a folder: one gesture, one light |",
+    "Behance": "| Behance | cinematic portfolio | opened | {p}/be.png | name set small over a dark room |",
+    "Awwwards": "| Awwwards | portfolio winners | opened | {p}/aw.png | cards orbit in the dark |",
+    "Figma Community": "| Figma Community | portfolio website | opened | {p}/fi.png | mostly templates, smiling cut-outs, nothing kept |",
+    "Mobbin": "| Mobbin | web portfolio | refused: needs an account, asked the user | | |",
+    "Dribbble": "| Dribbble | portfolio hero | refused: blank page twice, five minutes apart | | |",
+}
+HEAD = "# Research\n## Where I looked\n| Source | Searched for | Result | Picture | What I saw |\n|---|---|---|---|---|\n"
+
+
+class Looked(unittest.TestCase):
+    def check(self, rows, pictures=("pin.png", "be.png", "aw.png", "fi.png"), *more, text=None):
+        with tempfile.TemporaryDirectory() as d:
+            for i, name in enumerate(pictures):
+                with open(os.path.join(d, name), "wb") as f:
+                    f.write(b"\x89PNG" + bytes([i]) * 6000)
+            with open(os.path.join(d, "research.md"), "w") as f:
+                f.write(text if text is not None else HEAD + "\n".join(rows).format(p=".") + "\n")
+            r = subprocess.run([sys.executable, SCRIPT, os.path.join(d, "research.md"), *more], capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr
+
+    def test_real_looking_passes(self):
+        code, out = self.check(ROWS.values())
+        self.assertEqual(code, 0, out)
+
+    def test_a_site_nobody_mentions_is_named(self):
+        code, out = self.check([v for k, v in ROWS.items() if k not in ("Pinterest", "Mobbin")])
+        self.assertEqual(code, 1)
+        self.assertIn("Pinterest", out)
+        self.assertIn("Mobbin", out)
+
+    def test_too_few_sites_really_opened(self):
+        rows = [ROWS["Pinterest"], ROWS["Mobbin"], ROWS["Dribbble"]] + ["| %s | x | refused: did not load after two tries | | |" % s for s in ("Behance", "Awwwards", "Figma Community")]
+        code, out = self.check(rows)
+        self.assertEqual(code, 1)
+        self.assertIn("1 of at least 4", out)
+
+    def test_opened_without_a_picture_does_not_count(self):
+        code, out = self.check(ROWS.values(), ("pin.png", "be.png", "aw.png"))
+        self.assertEqual(code, 1)
+        self.assertIn("fi.png", out)
+
+    def test_the_same_picture_twice_is_one_picture(self):
+        code, out = self.check([r.replace("be.png", "pin.png") for r in ROWS.values()])
+        self.assertEqual(code, 1)
+
+    def test_lazy_reasons_are_not_reasons(self):
+        for why in ("not needed", "slow connection", "enough references already", "skipped", ""):
+            rows = [ROWS[k] for k in ROWS if k != "Mobbin"] + ["| Mobbin | - | refused: %s | | |" % why]
+            code, out = self.check(rows)
+            self.assertEqual(code, 1, why)
+            self.assertIn("Mobbin", out)
+
+    def test_opened_but_nothing_seen(self):
+        code, out = self.check([r.replace("hand holding a folder: one gesture, one light", "nice") for r in ROWS.values()])
+        self.assertEqual(code, 1)
+        self.assertIn("Pinterest", out)
+
+    def test_no_table_or_no_file(self):
+        self.assertEqual(self.check([], text="# Research\nI looked at lots of sites.\n")[0], 1)
+        r = subprocess.run([sys.executable, SCRIPT, "nowhere.md"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("nowhere.md", r.stdout + r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

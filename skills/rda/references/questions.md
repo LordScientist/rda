@@ -49,16 +49,24 @@ Don't ask for colours, fonts, layouts, "any references?" on its own, or the audi
 - Ask in the same message for anything else you'll need: references they already have, and permission for reviewers (checkpoint 1).
 - If they don't answer, or say "just do it", choose, say what you chose, and carry on.
 
-## 4. Say it back, then show quick takes
+## 4. Say it back, look, then show quick takes
 
 Turn the answers into three sentences and send them: what they want people to feel, who the hero is, how far you'll go, and **what you'll deliberately not do**. That is vague made clear. Put it in the brief.
 
 Words still mislead, so check with pictures before building anything:
 
-1. **Invent freely.** Before opening any other guide, gallery or skill, write at least twelve moments that could give that feeling (`references/spark.md`, step 4). Only the brief, the user's own words and their "never" list apply. Don't look up rules yet, don't check whether it's hard.
-2. **Make four to six quick takes** of the best, each a few seconds of one moment, live and moving, rough everywhere else. No menus, no other sections, one real line of text. They must differ in *feeling*, not only in look. Say in one line which feeling each is after.
-3. **Write down which one you expect them to pick, and why** (`references/taste.md`, "Predict, then check"). Don't tell them.
-4. **Show them together** and ask for a reaction, not an analysis: "Which one makes you lean in? Which is a no?" A fast "no" here costs minutes. The same "no" after a full build costs a day.
+1. **Look, with your eyes and not your memory.** Open Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community in a browser tool. Search each for the subject and for the feeling, scroll past the first screen, and keep a picture. Fill in the table in `references/research.md`, then run the gate. It isn't optional, and a slow connection only means waiting longer:
+
+   ```bash
+   python3 scripts/looked.py .rda/research.md
+   ```
+
+2. **Show the user a wall** of six to nine numbered pictures from what you found, unlike each other, before making anything: "Which numbers pull you in? Which push you away?" Reacting to a picture takes them two seconds and tells you more than any answer in words. Write what the ones they chose have in common, as a reason. If they send a picture of their own, it outranks everything here.
+3. **Invent freely.** Close the galleries and write at least twelve moments that could give that feeling (`references/spark.md`, step 4). Only the brief, the user's own words and choices, and their "never" list apply. Don't look up rules yet, don't check whether it's hard, and don't rebuild one of the pictures.
+4. **Make three to five quick takes** of the best, each a few seconds of one moment, live and moving, rough everywhere else. No menus, no other sections, one real line of text. They must differ in *feeling*, not only in look. Say in one line which feeling each is after.
+5. **Write down which one you expect them to pick, and why** (`references/taste.md`, "Predict, then check"). Don't tell them.
+6. **Cut every take that fails the eye test** (`references/spark.md`, step 5). Fewer is better: one ugly or puzzling take costs you their trust in the rest.
+7. **Show them together** and ask for a reaction, not an analysis: "Which one makes you lean in? Which is a no?" A fast "no" here costs minutes. The same "no" after a full build costs a day.
 
 If all of them miss, ask step 5 and make new ones. Don't move on with "the least bad".
 
@@ -73,5 +81,6 @@ Don't defend it, and don't fix details. Ask one question that tells you *which p
 > - **The feeling**: good idea, wrong mood (too playful, too cold, too loud).
 > - **The look**: right mood, but it doesn't look good enough.
 > - **It isn't me**: it could belong to somebody else.
+> - **I don't get it**: what is that thing?
 
-Each answer sends you somewhere different: new moments; the same idea in another mood; better craft; back to who they are. Two misses for the same reason mean your understanding is wrong, so ask again about the feeling before making a third.
+Each answer sends you somewhere different: new moments; the same idea in another mood; better craft; back to who they are; something the eye knows already. If they've told you plainly, don't ask again. Two misses for the same reason mean your understanding is wrong, so ask again about the feeling before making a third.
