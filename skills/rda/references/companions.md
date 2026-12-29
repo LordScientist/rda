@@ -4,7 +4,7 @@ The skills ecosystem changes every week: new skills appear, good ones improve, o
 
 The one fixed list in this file is a snapshot for when scouting is impossible (no internet, directory down). Treat it as out of date.
 
-The scout searches the same directory as find-skills (skills.sh), with many more searches, and scores what it finds. At the same time it searches the largest directory of Claude Code plugins, awesomeclaudeplugins.com.
+The scout searches the same directory as find-skills (skills.sh), with many more searches, and scores what it finds. At the same time it searches for plugins in four places: awesomeclaudeplugins.com, Anthropic's official directory, Anthropic's community directory, and GitHub. If those find too little, search claudemarketplaces.com and skillsmp.com by hand.
 
 ## 1. Run the scout
 

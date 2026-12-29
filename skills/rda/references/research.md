@@ -6,7 +6,7 @@ Research starts from the feeling the user chose and the takes that landed (stage
 
 Pick sources that fit the brief. Spend minutes, not hours: 5 to 8 strong references beat 30 skimmed ones.
 
-**These seven are always visited**: Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community. **At least ten sources in all, and three live sites gone through to the end.** `scripts/looked.py` checks it, and at the end asks which picture gave you which part. `scripts/study.py` prepares the searches. Use a browser tool the user can see: several of them refuse a hidden browser, and that refusal is respected. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
+**These seven are always visited**: Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community. **So is every other source `study.py` lists, sixteen in all, and the best site of every live gallery is gone through to its end.** Refused is fine when it's true; skipped isn't. `scripts/looked.py` checks it, and at the end asks which picture gave you which part, and whether you went back to it. `scripts/study.py` prepares the searches. Use a browser tool the user can see: several of them refuse a hidden browser, and that refusal is respected. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
 
 **Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Open at least:
 

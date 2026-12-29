@@ -1,6 +1,6 @@
 ---
 name: rda
-description: Reverse Design Anything. Finds the best work people have already made, measures how it is built, matches its quality with the user's own content, then makes it theirs. For websites, landing pages, portfolios, 3D and WebGL sites, app screens, restyles, logos and motion graphics. It goes to the big inspiration sites instead of the model's memory, finds, installs and uses the best current skills and plugins for the job, asks the few questions that matter, takes an award-level reference apart, builds beside it until the two hold up next to each other, and checks the result with scripts and reviewers. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page", "make a 3D site", "make me a logo", "make motion graphics", "make this look better", "design something like this", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
+description: Reverse Design Anything. Finds the best work people have already made, measures how it is built, matches its quality with the user's own content, then makes it theirs. For websites, landing pages, portfolios, 3D and WebGL sites, app screens, restyles and logos. It goes to the big inspiration sites instead of the model's memory, finds, installs and uses the best current skills and plugins for the job, asks the few questions that matter, takes an award-level reference apart, builds beside it until the two hold up next to each other, and checks the result with scripts and reviewers. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page", "make a 3D site", "make me a logo", "make this look better", "design something like this", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
 license: MIT
 ---
 
@@ -16,11 +16,14 @@ Paths are relative to this folder. Work files go in `.rda/` at the project root.
 
 | | Checked by |
 |---|---|
-| Go to the source before designing, and show that it reached the work | `looked.py` |
-| Install what the job needs, and use it | `equipped.py` |
+| Go to every source before designing, and go back to each inspiration while building | `gate.py start`, then `finish` |
+| Install what the job needs, read it, and use it | `gate.py start`, then `finish` |
+| Subagents who didn't make it check the work before the user sees it | `gate.py finish` |
 | Hold up beside a great target | `dissect.mjs --beside` |
 | Real content and true claims. No gradients on cards, coloured edge stripes, em dashes or generic icons | `audit_page.mjs` |
 | Ask before installing, paying, publishing or deleting | the user |
+
+**No gate, no work.** Run `python3 scripts/gate.py start` before you make anything and `python3 scripts/gate.py finish` before you call it finished, and paste what each one prints into your message. A closed gate lists what's missing: do it, don't explain it away. If something truly can't be done, say so to the user and let them decide. A precise change or a known job doesn't need the gates.
 
 **Free.** Everything else: the idea, composition, colour, type, motion, how you build it, in what order. The guides in `references/` are help for when you're stuck, not rules to obey. Open one when you need it. If your judgement says otherwise, follow it and say why in a line. You know a great deal; use all of it.
 
@@ -36,20 +39,21 @@ Paths are relative to this folder. Work files go in `.rda/` at the project root.
 
 **1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. If they bring an example, it is the target: go to step 4.
 
-**2. Equip.** Find what this job needs, whatever it is: a website, 3D, a logo, motion graphics.
+**2. Equip.** Find what this job needs, whatever it is: a website, an app, 3D, a logo.
 
 ```bash
 python3 scripts/scout.py --brief "<the request>" --save .rda/scout.json
-python3 scripts/equipped.py .rda/skills.md
 ```
 
-Open the picks, drop the misfits, ask once, install them yourself, and read their instructions **before** you build. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
+It searches skills.sh, awesomeclaudeplugins.com, Anthropic's official and community directories, and GitHub.
 
-**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open at least ten sources in a browser tool, go inside at least three live sites to the end, keep a picture of each and short notes, and show the user a wall. Let them choose **one target**: the site, film or piece they wish were theirs.
+Open the picks, drop the misfits, ask once, install them yourself, and read their instructions **before** you build. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
+
+**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open **every** source in a browser tool, several tabs at once, and go through the best site of every live gallery to its end. Keep a picture of each and short notes, and show the user a wall. Let them choose **one target**: the site or piece they wish were theirs.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
-python3 scripts/looked.py .rda/research.md
+python3 scripts/gate.py start
 ```
 
 **4. Take it apart.** Measure the target: its tools, type scale, colours, length, what stays pinned, what moves and how fast. Then look at every frame and write down what happens at each moment.
@@ -58,7 +62,11 @@ python3 scripts/looked.py .rda/research.md
 node scripts/dissect.mjs <target url> --out .rda/match
 ```
 
-**5. Match it.** Build the first screen and its main movement with the user's own content, at the target's level: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. **Build with the pictures open, never from what you remember of them.** Smaller parts may come from other sources: a project page from one, a transition from another. Write down which picture gave you which part in `.rda/inspired.md`. This is where the quality comes from, so spend your time here (`references/match.md`).
+**5. Match it.** Build the first screen and its main movement with the user's own content, at the target's level: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. **Build with the pictures open, never from what you remember of them.** Smaller parts may come from other sources: a project page from one, a transition from another. **Go back to each inspiration at least twice**: put your part next to its picture, fix the biggest gap, and compare again. Keep the record in `.rda/inspired.md` (`looked.py` shows the table).
+
+```bash
+node scripts/pair.mjs .rda/refs/<picture>.png <your page or picture> --out .rda/pairs/<part>-1.png
+``` This is where the quality comes from, so spend your time here (`references/match.md`).
 
 ```bash
 node scripts/dissect.mjs <target url> --beside <your url> --out .rda/match
@@ -68,12 +76,11 @@ node scripts/dissect.mjs <target url> --beside <your url> --out .rda/match
 
 **7. Show it live, early.** One screen that moves beats ten that don't. Take the reaction, change **one thing at a time**, and keep what they liked. Don't start over unless they say the direction itself is wrong; then change the target, not the details. If something doesn't land, ask which part missed.
 
-**8. Finish.** Build the rest to the same level. Run the audit, look at every screen on desktop and phone, and send the reviewers if the user agreed to them (`references/senior-review.md`, `references/specialists.md`). Then keep what you learned.
+**8. Finish.** Build the rest to the same level. Run the audit, look at every screen on desktop and phone, and compare. **Then send subagents to check it**: two specialists on different subjects (design, and motion, type or use), each new to the work, and after your fixes a third for the last word (`references/specialists.md`). Each writes its review in `.rda/reviews/`, and you answer every point (`reviewed.py` shows the format). Then keep what you learned.
 
 ```bash
 node scripts/audit_page.mjs <url> --out .rda/audit
-python3 scripts/looked.py .rda/research.md --used
-python3 scripts/equipped.py .rda/skills.md --final
+python3 scripts/gate.py finish
 python3 scripts/study.py "<the subject>" --keep .rda/learned.md
 ```
 
@@ -82,7 +89,6 @@ Say plainly what you skipped, what isn't finished, and what you're unsure of. 0 
 ## Other jobs
 
 - **Logo**: `references/logo.md`. **3D**: `references/3d.md`.
-- **Motion graphics**: the same steps. The target is a film: watch it frame by frame, and list each shot's length, movement, easing and cut. Match one shot, then make it theirs. Render it, look at the frames, and check it with the sound off.
 - **Audit only**: capture every screen, run the audit, then `references/specialists.md`.
 
 ## Guides, for when you need one

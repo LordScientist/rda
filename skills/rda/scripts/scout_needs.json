@@ -8,20 +8,6 @@
     "The scout also learns words from each run's best skills and searches them in a second round; it prints them, and those that keep coming up belong here."
   ],
   "kinds": {
-    "motion": {
-      "detect": "\\b(motion graphics?|explainer|title sequence|showreel|lower thirds?|kinetic type|kinetic typography|animated (video|intro|outro|title|titles|short|ad)|(intro|promo|launch|teaser) (video|film|animation)|remotion|after effects)\\b",
-      "kind_terms": ["motion", "animation", "animated", "video", "film", "remotion", "lottie", "titles"],
-      "off_topic": ["scroll", "landing page", "editing", "subtitles", "tiktok", "ugc", "avatar"],
-      "needs": {
-        "motion graphics": {"searches": ["motion graphics", "motion design", "animated titles", "kinetic typography"],
-            "terms": ["motion graphics", "motion design", "titles", "kinetic", "title sequence", "motion"]},
-        "making the film": {"searches": ["remotion", "programmatic video", "video animation", "hyperframes"],
-            "terms": ["remotion", "programmatic video", "render", "video", "composition", "hyperframes"]},
-        "vector animation": {"searches": ["lottie", "svg animation", "rive"], "terms": ["lottie", "svg animation", "rive", "animated icons"]},
-        "timing": {"searches": ["animation principles", "easing", "gsap"], "terms": ["easing", "timing", "animation principles", "gsap", "timeline", "choreography"]},
-        "anti-slop": {"priority": true, "searches": ["slop", "design taste", "generic design"], "terms": ["slop", "generic", "taste", "ai-looking"]}
-      }
-    },
     "logo": {
       "detect": "\\b(logo|logos|logomark|wordmark|monogram|brand mark|emblem)\\b",
       "kind_terms": ["logo", "logos", "brand", "branding", "mark", "identity", "wordmark", "monogram"],
@@ -160,7 +146,7 @@
     "words": ["video", "audio", "sound", "music", "podcast", "voice", "slides", "presentation", "powerpoint", "pptx", "excel",
               "spreadsheet", "docx", "game", "games", "tiktok", "youtube", "outro", "intro", "seo", "email", "newsletter",
               "database", "sql", "trading", "finance", "resume", "3d", "lottie", "remotion", "code review", "official brand", "blender"],
-    "allow": {"motion": ["video", "remotion", "lottie", "audio", "sound", "music", "voice", "intro", "outro", "youtube", "3d", "blender"], "3d": ["3d", "blender"]}
+    "allow": {"3d": ["3d", "blender"]}
   },
   "stacks": ["react", "nextjs", "next.js", "vue", "nuxt", "svelte", "astro", "tailwind", "shadcn", "html", "css", "wordpress",
              "shopify", "webflow", "flutter", "swiftui", "figma", "r3f", "three.js", "threejs", "gsap"]

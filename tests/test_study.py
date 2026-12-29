@@ -49,7 +49,7 @@ class Study(unittest.TestCase):
             text = f.read()
         self.assertIn("| Pinterest |", text)
         self.assertIn("| Cosmos |", text)
-        self.assertEqual(text.count("| Inside: "), 3)
+        self.assertEqual(text.count("| Inside: "), 8)
         self.write(self.research, text.replace("| Pinterest |", "| Pinterest | mine") + "\nmy own words\n")
         self.run_("portfolio website", "--feeling", "calm")
         with open(self.research) as f:

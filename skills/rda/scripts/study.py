@@ -54,7 +54,9 @@ SITES = [
 ]
 HEADINGS = ["What pulls people in", "How it's made", "Seen everywhere", "Worth borrowing"]
 MAX_WORDS, OLD_DAYS = 700, 30
-INSIDE = 3  # live sites to go through to the end, because a cover hides the idea
+# Galleries of real, live sites. The best site from each is gone through to the end, because a cover hides the idea.
+LIVE = ["Awwwards", "CSS Design Awards", "The FWA", "Framer Gallery", "Recent", "Minimal Gallery", "Httpster", "One Page Love"]
+INSIDE = len(LIVE)
 COMMON = set("a an the of for and or with in on to my our your website websites site sites web app apps page pages design".split())
 
 
@@ -95,7 +97,7 @@ def start_table(path):
         with open(path, encoding="utf-8") as f:
             text = f.read()
     rows = ["| %s | | | | |" % name for name, _, _ in SITES if not re.search(r"^\|\s*%s\s*\|" % re.escape(name), text, re.M)]
-    rows += ["| Inside: best site %d | the whole site | | | |" % n for n in range(len(re.findall(r"^\|\s*Inside:", text, re.M)) + 1, INSIDE + 1)]
+    rows += ["| Inside: the best of %s | the whole site | | | |" % LIVE[n] for n in range(len(re.findall(r"^\|\s*Inside:", text, re.M)), INSIDE)]
     if not rows:
         return
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -153,8 +155,8 @@ def main(argv):
     start_table(args.research)
     folder = os.path.dirname(args.research) or "."
     print("\nTHEN\n1. Keep a picture of each page and fill in its row in %s.\n2. Write %s, under %d words, with these parts: %s.\n"
-          "   Name the source of each point.\n3. Go inside the best %d live sites, to the end, and rename their rows (Inside: <site>).\n4. Run looked.py on %s, and show the user a wall of the best.\n"
-          "5. While you build, keep the pictures you are using open beside the work, and note in %s which picture gave you which part."
+          "   Name the source of each point.\n3. Go through the best site of each live gallery (%d of them), to its end, and name it in its row.\n4. Run looked.py on %s, and show the user a wall of the best.\n"
+          "5. While you build, keep the pictures you are using open beside the work, compare each part with\n   its picture (pair.mjs), fix, compare again, and keep the record in %s."
           % (args.research, os.path.join(folder, "learned.md"), MAX_WORDS, "; ".join(HEADINGS), INSIDE, args.research, os.path.join(folder, "inspired.md")))
     return 0
 

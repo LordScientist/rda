@@ -48,9 +48,9 @@ def plugins(repo, stars, *entries, about="", updated=10, **more):
 class Network:
     """Answers urlopen for skills.sh, GitHub and the plugin directory. `fail(url)` may raise or return an HTTP status."""
 
-    def __init__(self, skills=SKILLS, fail=lambda url: None, repo=None, directory=(), zipped=False):
+    def __init__(self, skills=SKILLS, fail=lambda url: None, repo=None, directory=(), zipped=False, official=(), github=()):
         self.skills, self.fail, self.repo, self.asked = skills, fail, repo or {}, []
-        self.directory, self.zipped = list(directory), zipped
+        self.directory, self.zipped, self.official, self.github = list(directory), zipped, list(official), list(github)
 
     def __call__(self, req, timeout=None):
         url = req.full_url
@@ -70,6 +70,13 @@ class Network:
         elif u.netloc == "awesomeclaudeplugins.com":
             q = urllib.parse.parse_qs(u.query)["q"][0].lower()
             body = json.dumps({"repos": [r for r in self.directory if any(w in json.dumps(r).lower().replace("-", " ") for w in q.split())]})
+        elif u.netloc == "raw.githubusercontent.com" and u.path.startswith("/anthropics/"):
+            body = json.dumps({"name": u.path.split("/")[2], "plugins": self.official if "official" in u.path else []})
+        elif u.path == "/search/repositories":
+            body = json.dumps({"items": self.github})
+        elif u.netloc == "raw.githubusercontent.com" and any(u.path.startswith("/%s/" % g["full_name"]) for g in self.github):
+            name = u.path.split("/")[2]
+            body = json.dumps({"name": name + "-market", "plugins": [{"name": name + "-pack"}]})
         elif u.netloc == "raw.githubusercontent.com":
             r = next(r for r in self.directory if u.path.startswith("/%s/%s/" % (r["owner"], r["repo_name"])))
             body = json.dumps({"name": r["owner"] + "-market", "plugins": [{"name": p["name"]} for p in r["plugins"]]})
@@ -267,7 +274,7 @@ class Plugins(unittest.TestCase):
         self.assertEqual(r["recommended_plugins"], [])
 
     def test_a_directory_that_does_not_answer_is_said_and_does_not_stop_the_run(self):
-        down = lambda u: 503 if "awesomeclaudeplugins" in u else None
+        down = lambda u: 503 if "awesomeclaudeplugins" in u or "/anthropics/" in u or "/search/repositories" in u else None
         code, r = run(Network(fail=down, directory=DIRECTORY), PORTFOLIO)
         self.assertEqual((code, r["plugins_checked"], r["recommended_plugins"]), (0, False, []))
         self.assertIn("no plugins were considered", run(Network(fail=down), PORTFOLIO, text=True)[1])
@@ -291,6 +298,29 @@ class Plugins(unittest.TestCase):
         text = run(Network(directory=DIRECTORY), PORTFOLIO, text=True)[1]
         self.assertIn("PLUGINS", text)
         self.assertIn("claude plugin install awwwards@bold-market", text)
+
+
+class ManyPlaces(unittest.TestCase):
+    """One directory is one opinion. Plugins come from several."""
+    OFFICIAL = [{"name": "site-motion", "description": "Scroll animation, page transitions and motion for award websites", "homepage": "https://example.com"}, {"name": "tax", "description": "Tax forms"}]
+    GITHUB = [{"full_name": "new/immersive-web", "name": "immersive-web", "description": "Immersive, cinematic websites with GSAP and WebGL", "stargazers_count": 4000, "pushed_at": ago(3).isoformat(), "archived": False, "license": {"spdx_id": "MIT"}, "topics": ["claude-skills"]}]
+
+    def test_the_official_directory_and_github_are_searched_too(self):
+        got = {p["skillId"]: p for net in (Network(official=self.OFFICIAL), Network(github=self.GITHUB)) for p in run(net, PORTFOLIO)[1]["recommended_plugins"]}
+        self.assertEqual(got["site-motion"]["install"], ["claude plugin marketplace add anthropics/claude-plugins-official", "claude plugin install site-motion@claude-plugins-official"])
+        self.assertEqual(got["immersive-web"]["install"], ["claude plugin marketplace add new/immersive-web", "claude plugin install immersive-web-pack@immersive-web-market"])
+        self.assertNotIn("tax", got)
+
+    def test_says_which_places_answered(self):
+        down = lambda u: 503 if "awesomeclaudeplugins" in u else None
+        _, r = run(Network(official=self.OFFICIAL, fail=down), PORTFOLIO)
+        self.assertEqual((r["plugin_places"]["awesomeclaudeplugins.com"], r["plugin_places"]["Anthropic's official directory"]), (None, 2))
+        self.assertIn("awesomeclaudeplugins.com didn't answer", run(Network(official=self.OFFICIAL, fail=down), PORTFOLIO, text=True)[1])
+
+    def test_github_is_asked_only_a_few_times(self):
+        net = Network(github=self.GITHUB)
+        run(net, PORTFOLIO)
+        self.assertLessEqual(len([u for u in net.asked if "/search/repositories" in u]), 6)
 
 
 class DecisionList(unittest.TestCase):
@@ -324,27 +354,6 @@ class Installed(unittest.TestCase):
                 f.write("---\nname: frontend-design\n---\n")
             with mock.patch.dict(os.environ, {"HOME": home, "USERPROFILE": home}):
                 self.assertLessEqual({"hallmark", "frontend-design"}, scout.installed_skills(home))
-
-
-class MotionGraphics(unittest.TestCase):
-    """A film isn't a website, and the tools for films aren't off topic when a film is what's asked for."""
-    FILM = SKILLS + [skill("remo/tion", "remotion-best-practices", "Remotion: programmatic video, motion graphics, titles and transitions in React", 90000),
-                     skill("lot/tie", "lottie-animator", "Create Lottie motion graphics and animated icons", 20000)]
-
-    def test_is_its_own_kind_of_job(self):
-        for brief in ("motion graphics video that introduces a study app", "a 20 second animated intro for my channel", "an explainer video for our clinic",
-                      "a title sequence for a short film", "motion graphics for my website launch"):
-            self.assertEqual(scout.guess_kind(brief), "motion", brief)
-        for brief in ("website with motion graphics in the hero", "landing page with scroll animation", "portfolio site with an intro animation"):
-            self.assertNotEqual(scout.guess_kind(brief), "motion", brief)
-
-    def test_brings_the_tools_for_it(self):
-        ids = [s["skillId"] for s in run(Network(skills=self.FILM), "motion graphics video that introduces a study app")[1]["recommended"]]
-        self.assertIn("remotion-best-practices", ids)
-
-    def test_a_website_still_does_not_get_video_tools(self):
-        ids = [s["skillId"] for s in run(Network(skills=self.FILM), "website for a museum")[1]["recommended"]]
-        self.assertNotIn("remotion-best-practices", ids)
 
 
 class Expressive(unittest.TestCase):

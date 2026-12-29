@@ -14,19 +14,21 @@ Reads the "Where I looked" table and checks it against the pictures on disk:
 
 - Every site in SITES needs a row: opened, or refused with a real reason. "Not needed", "slow
   connection" and "enough already" are not reasons: wait longer, or use a browser tool.
-- At least ten sources must be opened, each with its own picture (a path relative to research.md) and a
+- Refusals happen, but at least three in four must be opened (twelve of the sixteen for a website), each with its own picture (a path relative to research.md) and a
   few words on what was seen in it.
 - learned.md, beside research.md, must hold what was learned, short enough to work from.
 
-- At least three live sites must be gone through to the end ("Inside: <site>" rows).
+- The best site of every live gallery you opened must be gone through to the end ("Inside: <site>" rows).
 
-With --used it also reads inspired.md, beside research.md: which picture gave you which part.
+With --used it also reads inspired.md, beside research.md: which picture gave you which part,
+and whether you went back to it. pair.mjs makes the side by side pictures.
 
-    | Part of our page | Picture | What it gave us |
-    |---|---|---|
-    | the opening | refs/behance-2.png | one small window of daylight in a dark room |
+    | Part of our page | Picture | What it gave us | Side by side | Fixed after looking |
+    |---|---|---|---|---|
+    | the opening | refs/behance-2.png | one small window of daylight in a dark room | pairs/open-1.png, pairs/open-2.png | ours was lit all over; now only the window is |
 
-At least five parts, from at least four different pictures. Inspiration that can't be pointed at was memory.
+At least five parts, from at least four different pictures, each compared at least twice: once to find the
+gap, once to see that it closed. Inspiration that can't be pointed at was memory.
 
 study.py prepares the visit and starts the table.
 
@@ -38,11 +40,10 @@ import os
 import re
 import sys
 
-from study import INSIDE, note_problems
+from study import LIVE, SITES, note_problems
 
-# These have to be visited every time. study.py suggests more.
-SITES = ["Pinterest", "Cosmos", "Behance", "Dribbble", "Awwwards", "Mobbin", "Figma Community"]
-OPENED_MIN, SEEN_WORDS, PICTURE_BYTES = 10, 5, 5000
+# Every source is visited every time: opened, or refused for a reason that isn't yours.
+OPENED_SHARE, SEEN_WORDS, PICTURE_BYTES = 0.75, 5, 5000
 PARTS_MIN, SOURCES_MIN = 5, 4
 NOT_A_REASON = re.compile(r"not needed|no need|unnecessary|slow|enough|skip|no time|not relevant|later|n/?a\b", re.I)
 
@@ -63,15 +64,17 @@ def check(path):
         return ["%s doesn't exist. Look first, and write down where." % path], 0
     with open(path, encoding="utf-8") as f:
         table = rows(f.read())
+    sites = [name for name, _, _ in SITES]
+    enough = round(len(sites) * OPENED_SHARE)
     if not table:
         return ['%s has no "Where I looked" table.' % path], 0
-    todo, opened, inside, seen_before = [], 0, 0, set()
-    for site in SITES:
-        if not any(site.split()[0].lower() in name.lower() for name in table):
+    todo, opened, inside, live, seen_before = [], 0, 0, 0, set()
+    for site in sites:
+        if not any(name.lower() == site.lower() for name in table):
             todo.append("%s isn't in the table. Open it, search for the subject and the feeling, and keep a picture." % site)
     for name, (_, result, picture, saw) in table.items():
-        if not result and not any(name.lower().startswith(s.split()[0].lower()) for s in SITES):
-            continue  # an extra site that study.py suggested and nobody opened
+        if name.lower().startswith("inside") and not result:
+            continue  # counted below
         if not result.lower().startswith("opened"):
             why = re.sub(r"^(refused|blocked|closed)\W*", "", result, flags=re.I)
             if len(why.split()) < 3 or NOT_A_REASON.search(why):
@@ -91,6 +94,7 @@ def check(path):
             inside += 1
         else:
             opened += 1
+            live += name in LIVE
         seen_before.add(print_)
     notes = os.path.join(os.path.dirname(os.path.abspath(path)), "learned.md")
     if not os.path.isfile(notes):
@@ -98,10 +102,10 @@ def check(path):
     else:
         with open(notes, encoding="utf-8") as f:
             todo += ["learned.md: %s." % p for p in note_problems(f.read())]
-    if inside < INSIDE:
-        todo.append("%d of at least %d live sites were gone through to the end (rows named \"Inside: <site>\")." % (inside, INSIDE))
-    if opened < OPENED_MIN:
-        todo.append("%d of at least %d sites were really opened and looked at." % (opened, OPENED_MIN))
+    if inside < live:
+        todo.append("%d of %d live sites were gone through to the end: the best one from each live gallery you opened (rows named \"Inside: <site>\")." % (inside, live))
+    if opened < enough:
+        todo.append("%d of at least %d sites were really opened and looked at." % (opened, enough))
     return todo, opened
 
 
@@ -121,6 +125,10 @@ def use_problems(path):
                 todo.append("%s: there is no picture at %s." % (cells[0], cells[1]))
             elif len(cells[2].split()) < SEEN_WORDS:
                 todo.append("%s: say what %s gave you, exactly enough to find it in both." % (cells[0], cells[1]))
+            elif len({p for p in (os.path.realpath(os.path.join(os.path.dirname(file), c.strip())) for c in (cells + [""] * 2)[3].split(",") if c.strip()) if os.path.isfile(p)}) < 2:
+                todo.append("%s: compare it with %s, fix the gap, and compare again: two side by side pictures." % (cells[0], cells[1]))
+            elif len((cells + [""] * 2)[4].split()) < SEEN_WORDS:
+                todo.append("%s: say what you fixed after looking at the two together." % cells[0])
             else:
                 parts += 1
                 sources.add(os.path.realpath(picture))

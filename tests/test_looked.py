@@ -13,15 +13,15 @@ ROWS = {
     "Awwwards": "| Awwwards | portfolio winners | opened | {p}/aw.png | cards orbit in the dark |",
     "Figma Community": "| Figma Community | portfolio website | opened | {p}/fi.png | mostly templates, smiling cut-outs, nothing kept |",
     "Cosmos": "| Cosmos | hand holding object | opened | {p}/co.png | a black egg balanced on grey fingertips |",
-    **{n: "| %s | portfolio | opened | {p}/%s.png | a picture of its own, number %d here |" % (n, n.split()[0 if n == "Minimal Gallery" else -1].lower(), i) for i, n in enumerate(("Framer Gallery", "CSS Design Awards", "Httpster", "Minimal Gallery", "Godly"))},
-    **{"Inside " + n: "| Inside: %s | the whole site | opened | {p}/%s.png | scrolled to the end, room %d of the story |" % (n, n, i) for i, n in enumerate(("one", "two", "three"))},
+    **{n: "| %s | portfolio | opened | {p}/%s.png | a picture of its own, number %d here |" % (n, n.split()[0 if n == "Minimal Gallery" else -1].lower(), i) for i, n in enumerate(("Framer Gallery", "CSS Design Awards", "Httpster", "Minimal Gallery", "Recent", "The FWA", "One Page Love", "Refero", "Designspiration"))},
+    **{"Inside %d" % i: "| Inside: site %d | the whole site | opened | {p}/in%d.png | scrolled to the end, room %d of the story |" % (i, i, i) for i in range(8)},
     "Mobbin": "| Mobbin | web portfolio | refused: needs an account, asked the user | | |",
     "Dribbble": "| Dribbble | portfolio hero | refused: blank page twice, five minutes apart | | |",
 }
 HEAD = "# Research\n## Where I looked\n| Source | Searched for | Result | Picture | What I saw |\n|---|---|---|---|---|\n"
 
 
-PICTURES = ("pin.png", "be.png", "aw.png", "fi.png", "co.png", "gallery.png", "awards.png", "httpster.png", "minimal.png", "godly.png", "one.png", "two.png", "three.png")
+PICTURES = ("pin.png", "be.png", "aw.png", "fi.png", "co.png", "gallery.png", "awards.png", "httpster.png", "minimal.png", "recent.png", "fwa.png", "love.png", "refero.png", "designspiration.png", *("in%d.png" % i for i in range(8)))
 NOTE = "# Portfolios\n## What pulls people in\n- a (Pinterest)\n## How it's made\n- b (Behance)\n## Seen everywhere\n- c (Figma Community)\n## Worth borrowing\n- d (Awwwards)\n"
 
 
@@ -53,7 +53,7 @@ class Looked(unittest.TestCase):
         rows = [ROWS["Pinterest"], ROWS["Mobbin"], ROWS["Dribbble"]] + ["| %s | x | refused: did not load after two tries | | |" % s for s in ("Behance", "Awwwards", "Figma Community", "Cosmos")]
         code, out = self.check(rows)
         self.assertEqual(code, 1)
-        self.assertIn("1 of at least 10", out)
+        self.assertIn("1 of at least 12", out)
 
     def test_opened_without_a_picture_does_not_count(self):
         code, out = self.check(ROWS.values(), tuple(p for p in PICTURES if p != "fi.png"))
@@ -82,10 +82,16 @@ class Looked(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("learned.md", out)
 
-    def test_covers_are_not_enough(self):
-        code, out = self.check([v for k, v in ROWS.items() if k != "Inside three"])
+    def test_no_source_is_left_out(self):
+        code, out = self.check([v for k, v in ROWS.items() if k not in ("Refero", "The FWA")])
         self.assertEqual(code, 1)
-        self.assertIn("2 of at least 3", out)
+        self.assertIn("Refero", out)
+        self.assertIn("The FWA", out)
+
+    def test_covers_are_not_enough(self):
+        code, out = self.check([v for k, v in ROWS.items() if k != "Inside 7"])
+        self.assertEqual(code, 1)
+        self.assertIn("7 of 8", out)
 
     def used(self, table, pictures=PICTURES):
         with tempfile.TemporaryDirectory() as d:
@@ -100,11 +106,12 @@ class Looked(unittest.TestCase):
             return r.returncode, r.stdout + r.stderr
 
     def test_at_the_end_the_work_shows_what_inspired_it(self):
-        head = "| Part of our page | Picture | What it gave us |\n|---|---|---|\n"
-        row = "| part %d | %s | the light falls from the left and stops at the hand |\n"
+        head = "| Part of our page | Picture | What it gave us | Side by side | Fixed after looking |\n|---|---|---|---|---|\n"
+        row = "| part %d | %s | the light falls from the left and stops at the hand | httpster.png, recent.png | our light was too even, now it falls off |\n"
         good = head + "".join(row % (i, p) for i, p in enumerate(PICTURES[:6]))
         self.assertEqual(self.used(good)[0], 0, self.used(good)[1])
-        for bad in (None, head, head + "".join(row % (i, "pin.png") for i in range(6)), good.replace("be.png", "nowhere.png"), good.replace("the light falls from the left and stops at the hand", "vibe")):
+        for bad in (None, head, head + "".join(row % (i, "pin.png") for i in range(6)), good.replace("be.png", "nowhere.png"), good.replace("the light falls from the left and stops at the hand", "vibe"),
+                    good.replace("httpster.png, recent.png", "httpster.png"), good.replace("httpster.png, recent.png", ""), good.replace("our light was too even, now it falls off", "")):
             self.assertEqual(self.used(bad)[0], 1, bad)
 
     def test_no_table_or_no_file(self):

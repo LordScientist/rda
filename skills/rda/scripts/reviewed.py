@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Did somebody who didn't make it look at it, and was every point answered?
+
+Usage:
+    python3 reviewed.py .rda/reviews
+
+The one who built it can't judge it. Send at least two specialists as subagents, each new to the work and
+each with one subject (references/specialists.md), then a final one. Each writes a file in .rda/reviews:
+
+    # Review: motion
+    Reviewer: motion specialist, agent a81f
+    Looked at: ../look/home-1.png, ../look/home-2.png
+    Verdict: fix first
+    - The title and the picture move at once, so neither is seen. Answer: fixed, the picture now waits for the title
+
+The reviewer writes the points; you add the answers: fixed, and how, or why not. The last review has to say
+"Verdict: ship". Put the agent's id on the Reviewer line, so that two names for one agent count once.
+Exit codes: 0 passed, 1 not yet. Standard library only.
+"""
+import glob
+import os
+import re
+import sys
+
+SELF = re.compile(r"^\W*$|\b(me|self|myself|same agent|lead|i did)\b", re.I)
+
+
+def field(text, name):
+    m = re.search(r"^%s:[ \t]*(.*)$" % name, text, re.M | re.I)
+    return m.group(1).strip() if m else ""
+
+
+def check(folder):
+    files = sorted(glob.glob(os.path.join(folder, "*.md")))
+    if not files:
+        return ["Nobody has looked at this but the one who made it. Send at least two specialists as subagents now."]
+    todo, people, ship = [], set(), False
+    for path in files:
+        name = os.path.basename(path)
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        who, verdict = field(text, "Reviewer"), field(text, "Verdict").lower()
+        points = [line for line in text.splitlines() if line.startswith("- ")]
+        pictures = [os.path.join(folder, p.strip()) for p in field(text, "Looked at").split(",") if p.strip()]
+        if SELF.search(who):
+            todo.append("%s: the one who built it can't review it. Send a new subagent, and write its id." % name)
+        elif not pictures or not all(os.path.isfile(p) for p in pictures):
+            todo.append("%s: say which pictures were looked at, with paths that exist." % name)
+        elif not verdict.startswith("ship") and len(points) < 3:
+            todo.append("%s: %d points is not a review. Ask for the three most serious, with the place on the picture." % (name, len(points)))
+        else:
+            agent = re.search(r"agent[ :]*([\w-]+)", who, re.I)
+            people.add(agent.group(1).lower() if agent else who.lower())
+            ship = verdict.startswith("ship")  # the last file read is the last word
+        open_points = [p for p in points if len(re.split(r"answer:", p, flags=re.I)[-1].split()) < 3 or "answer:" not in p.lower()]
+        if open_points:
+            todo.append("%s: %d points have no answer. Fix each, or say why not." % (name, len(open_points)))
+    if len(people) < 3:
+        todo.append("%d separate reviewers; it takes three: two specialists, and a final one who is new to it." % len(people))
+    if not ship:
+        todo.append('The last review doesn\'t say "Verdict: ship". Fix what it found and send a new reviewer.')
+    return todo
+
+
+def main(argv):
+    if len(argv) != 1:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 1
+    todo = check(argv[0])
+    if todo:
+        print("NOT YET. Don't show it as finished until this is done:")
+        for t in todo:
+            print("  - " + t)
+        return 1
+    print("REVIEWED: separate reviewers looked, every point was answered, and the last one said ship.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
