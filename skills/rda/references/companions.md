@@ -82,7 +82,7 @@ If a need has no recommendation, RDA's own guidance covers it.
 
 1. Open each pick's page and instructions (step 3) and drop the misfits.
 2. Ask for the rest in one message, and wait for the yes. It covers exactly what you named.
-3. **Install them yourself.** Skills: the `npx skills add` command. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you, or ask the user to run it.
+3. **Install them yourself.** Skills: the `npx skills add` command. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you. A big repository on a slow connection can time out: add `--sparse .claude-plugin plugins`, and run it in the background. **If it still can't be done from your side, don't drop it.** Bring it to the user: the exact commands, each in its own block, ready to run, with one line on what it adds. Check afterwards that it arrived, then use it.
 4. **Use them now.** A new plugin's skills may not show up until the next session or `/reload-plugins`. Don't wait: open the installed `SKILL.md` files, under `~/.claude/plugins/cache` or `~/.claude/skills`, and follow them. Put that path in the table.
 5. Give each one its stage: a 3D skill at the build, a typography skill with the fonts, a critic with the review.
 

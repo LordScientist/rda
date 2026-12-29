@@ -76,7 +76,7 @@ python3 scripts/looked.py .rda/research.md
 ```
 
 4. **Invent freely.** At least twelve moments that could give that feeling, before you open another guide or a skill.
-5. **Show three to five quick takes**: a few live seconds each, rough, differing in feeling and not only in look. Every one must pass the eye test first: with the words hidden, a stranger knows what it is, and it's beautiful. Write down first which you expect to land and why. Take the reaction, not an analysis. If none lands, ask which part missed and make new ones; never go on with the least bad.
+5. **Show three to five quick takes**: a few live seconds each, rough, differing in feeling and not only in look. Every one must pass the eye and sell tests first: with the words hidden, a stranger knows what it is, what this person does, and wants it. Write down first which you expect to land and why. Take the reaction, not an analysis. If none lands, ask which part missed and make new ones; never go on with the least bad.
 
 Skip steps 3 to 5 for a known job, a light pass or a quiet tool.
 **Done when** the brief has every heading, `looked.py` passes, and the user has leaned towards at least one take (or this kind of job needs none).
@@ -91,7 +91,7 @@ python3 scripts/scout.py --brief "<the user's request, in their words>" --save .
 
 The scout searches two places: skills.sh for skills, and awesomeclaudeplugins.com for Claude Code plugins, which it lists apart. It runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Each pick is marked as chosen for this project or as a usual pick that suits most projects; the usual ones take at most half the places when better-fitting skills exist. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it, and tell the user if it stays thin. Describe what the product is and does in the brief ("offline", "checkout", "tracks progress"), because that's what brings in the skills made for it, and add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
 
-For each recommended skill and plugin, open its page and its own instructions and confirm it fits; drop any that don't. For a plugin, read its hooks and servers too: they run on the user's machine. The scout starts `.rda/skills.md`; fill in each decision. Then **install what the user approves and use it**: finding tools and leaving them is the same as not looking. The gate below fails until every pick is installed, declined or dropped for a reason; at the end, `--final` asks what each one was used for.
+For each recommended skill and plugin, open its page and its own instructions and confirm it fits; drop any that don't. For a plugin, read its hooks and servers too: they run on the user's machine. The scout starts `.rda/skills.md`; fill in each decision. Then **install what the user approves and use it**: finding tools and leaving them is the same as not looking. If you can't install one yourself, bring it to the user ready to run, and go on once it's there. The gate below fails until every pick is installed, declined or dropped for a reason; at the end, `--final` asks what each one was used for.
 
 ```bash
 python3 scripts/equipped.py .rda/skills.md
@@ -160,10 +160,10 @@ Then check that they're really different, and look at the sheet it saves:
 node scripts/compare_boards.mjs .rda/directions/a.html .rda/directions/b.html .rda/directions/c.html .rda/directions/imagination.html
 ```
 
-Boards marked ALIKE are one layout in other colours: change one or drop it. Then run the eye, swap, remove and friend tests in `references/spark.md`, step 5.
+Boards marked ALIKE are one layout in other colours: change one or drop it. Then run the eye, sell, swap, remove and friend tests in `references/spark.md`, step 5.
 
 **Before the user sees any of it, send the senior review** (`references/senior-review.md`): one new subagent, acting as a senior design engineer, who made none of the boards. It criticises every one, your imagination most of all, looks for taboos and for anything the user has said they dislike, and marks each board show, fix first or drop. Fix what it finds, let it check once more, and only then show the boards.
-**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each has a moment that passes the five tests, no two are ALIKE, each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
+**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each has a moment that passes the six tests, no two are ALIKE, each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
 
 ### 7. Checkpoint 3: the user picks
 

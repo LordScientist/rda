@@ -55,13 +55,14 @@ On a phone, and with reduced motion: <what they get instead; still good>
 
 The moment serves the job; it never stands in front of it. Nobody waits through it to find an address or a price, and it can be skipped, repeated visits included.
 
-## 5. Five tests, before the reviewer sees it
+## 5. Six tests, before the reviewer sees it
 
 1. **Eye.** Hide every word and look at one still for a second. Can a stranger say what they're looking at, and is it beautiful before it means anything? People see first and think afterwards, so an idea that has to be explained has already failed, however clever it is. In one run a seamless steel block was meant to say "care you can't see"; the user asked "what is this box?" What they sent instead was a hand holding up a folder. What the eye takes in at once: a person or a hand, one familiar object that carries the meaning, one light that makes it feel real, and space around it. If your tools can't make it look real, choose a photograph or an illustration, or another idea.
-2. **Swap.** Put another person's or company's name, photo and words on it. If it works just as well, it's a template. Start again from what is true only of them.
-3. **Squint.** `node scripts/compare_boards.mjs .rda/directions/*.html` maps where things sit on each first screen. Options marked ALIKE are one option: change one, or drop it.
-4. **Remove.** Take the moment away. If the page is nearly the same, it was decoration.
-5. **Friend.** Read your "You have to see this" sentence aloud. If it describes a style ("it's really clean") and not something that happens, there is no moment yet.
+2. **Sell.** Show the still to somebody who knows nothing. Can they say **what this person or product does**, and do they want it? A picture can be clear, beautiful and about the wrong thing. In one run a hand drew a bridge that became real, for a software engineer: lovely, and a civil engineer's portfolio. A tiny lit room in a hand was charming and sold nobody. What worked was the person's own software glowing in the place it was made for. So: their real work visible on the first screen, in their real world, with the right tools of the right trade. Metaphors come second.
+3. **Swap.** Put another person's or company's name, photo and words on it. If it works just as well, it's a template. Start again from what is true only of them.
+4. **Squint.** `node scripts/compare_boards.mjs .rda/directions/*.html` maps where things sit on each first screen. Options marked ALIKE are one option: change one, or drop it.
+5. **Remove.** Take the moment away. If the page is nearly the same, it was decoration.
+6. **Friend.** Read your "You have to see this" sentence aloud. If it describes a style ("it's really clean") and not something that happens, there is no moment yet.
 
 A direction that fails any of these isn't ready, whatever the audit says.
 

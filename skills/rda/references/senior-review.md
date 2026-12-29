@@ -36,7 +36,8 @@ Render and audit every board first, so nobody spends judgement on what a script 
 > 6. **Can it be built** well, for phones, both themes, long names, missing pictures and slow connections? What breaks first? One still board can't show all of that: mark each point **fix on the board** or **decide before building**.
 > 7. **Are the facts right?** Names, prices, counts, dates and labels, against the product's own data.
 > 8. **Does it do the job** in the brief better than what exists now?
-> 9. **What is the moment?** Say in one sentence what happens that you'd tell a colleague about, from the picture and the live page, not the notes. If you can't, there isn't one. Then swap in another name and photo: is it still just as good? Then it's a template.
+> 9. **Does it sell the right thing?** Say what this person or product does, from the picture alone. If you'd guess another trade, or can't see any of their real work, it's **drop**.
+> 10. **What is the moment?** Say in one sentence what happens that you'd tell a colleague about, from the picture and the live page, not the notes. If you can't, there isn't one. Then swap in another name and photo: is it still just as good? Then it's a template.
 >
 > For "My imagination", judge the idea and the execution apart. **Don't mark an idea down for being strange, unfamiliar or without a reference: that's its purpose.** Mark it down if it works against the brief, breaks something the user said, tires on the tenth visit, or is only decoration.
 >
@@ -56,7 +57,7 @@ A taboo is never shown to the user as an open question. It's fixed, or the board
 
 **If you may not start subagents without being asked**, ask at the first checkpoint (`SKILL.md`). Don't decide for the user that no review is needed.
 
-**Without subagents at all**, take a real break from the work: open the pictures fresh, without your notes, and answer the nine questions in writing as if someone else had made them. You'll be too kind, so drop your weakest board and replace it. Say in the message that shows the boards that no separate reviewer saw them.
+**Without subagents at all**, take a real break from the work: open the pictures fresh, without your notes, and answer the ten questions in writing as if someone else had made them. You'll be too kind, so drop your weakest board and replace it. Say in the message that shows the boards that no separate reviewer saw them.
 
 ## Later
 
