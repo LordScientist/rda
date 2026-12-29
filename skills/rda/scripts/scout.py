@@ -79,6 +79,8 @@ import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
+import equipped
+
 # skills.sh moved to www.skills.sh in December 2026; the bare domain redirects there.
 SEARCH_URL = "https://www.skills.sh/api/search?q=%s&limit=%d"
 PAGE_URL = "https://www.skills.sh/%s/%s"
@@ -244,7 +246,7 @@ def plugin_install(plugin):
         return None
     if plugin["skillId"] not in [p.get("name") for p in data.get("plugins") or [] if isinstance(p, dict)]:
         return None
-    return ["/plugin marketplace add %s" % plugin["source"], "/plugin install %s@%s" % (plugin["skillId"], data["name"])]
+    return ["claude plugin marketplace add %s" % plugin["source"], "claude plugin install %s@%s" % (plugin["skillId"], data["name"])]
 
 
 def read_page(skill):
@@ -879,6 +881,8 @@ def main(argv):
         os.makedirs(os.path.dirname(os.path.abspath(args.save)) or ".", exist_ok=True)
         with open(args.save, "w") as f:
             json.dump(report, f, indent=2)
+        equipped.start_table(os.path.join(os.path.dirname(os.path.abspath(args.save)), "skills.md"),
+                             [(p["skill"]["id"], p["skill"]["installed"]) for p in recommended + plugin_picks])
 
     if args.json:
         print(json.dumps(report, indent=2))
@@ -941,7 +945,7 @@ def main(argv):
         print("\nNothing specific to this project was found, only the usual picks. Name what is special about it and run "
               "again, for example: --need \"offline\" --need \"checkout\".")
     if plugin_picks:
-        print("\nPLUGINS (Claude Code only; a plugin can run code of its own, so read its hooks and servers before asking to install):")
+        print("\nPLUGINS (Claude Code only; a plugin can run code of its own, so read its hooks and servers, then ask the user once and install it yourself):")
         for i, p in enumerate(plugin_picks, 1):
             s = p["skill"]
             print("%d. %s from %s  final %.2f  for: %s  [%s]  (%s stars; %s)" % (i, s["skillId"], s["source"], p["final"],

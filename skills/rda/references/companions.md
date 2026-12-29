@@ -78,6 +78,21 @@ If a need has no recommendation, RDA's own guidance covers it.
 
 ## 4. Ask once, install, use (checkpoint 1)
 
+**Finding isn't the job; using is.** A list of good tools that nobody installed changes nothing. The scout starts `.rda/skills.md` with a row for every pick, and each one ends as installed, declined by the user, or dropped for a reason you can name.
+
+1. Open each pick's page and instructions (step 3) and drop the misfits.
+2. Ask for the rest in one message, and wait for the yes. It covers exactly what you named.
+3. **Install them yourself.** Skills: the `npx skills add` command. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you, or ask the user to run it.
+4. **Use them now.** A new plugin's skills may not show up until the next session or `/reload-plugins`. Don't wait: open the installed `SKILL.md` files, under `~/.claude/plugins/cache` or `~/.claude/skills`, and follow them. Put that path in the table.
+5. Give each one its stage: a 3D skill at the build, a typography skill with the fonts, a critic with the review.
+
+```bash
+python3 scripts/equipped.py .rda/skills.md            # before takes and boards
+python3 scripts/equipped.py .rda/skills.md --final    # before you finish: what was each one used for?
+```
+
+**When a tool or site needs an account, a key or credits, ask; don't quietly do without.** One message: what it is, what it would add here, whether it's free or what it costs, and what you'll do if the answer is no. The user signs up and signs in themselves, in a browser you can share, or connects it to their assistant; never type their password, accept terms for them, or create an account in their name without a yes. With their yes, use it, and say what it cost.
+
 Present all the picks in one message with the numbers that justify them:
 
 > For this site I'd like to add:

@@ -91,8 +91,14 @@ python3 scripts/scout.py --brief "<the user's request, in their words>" --save .
 
 The scout searches two places: skills.sh for skills, and awesomeclaudeplugins.com for Claude Code plugins, which it lists apart. It runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Each pick is marked as chosen for this project or as a usual pick that suits most projects; the usual ones take at most half the places when better-fitting skills exist. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it, and tell the user if it stays thin. Describe what the product is and does in the brief ("offline", "checkout", "tracks progress"), because that's what brings in the skills made for it, and add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
 
-For each recommended skill and plugin, open its page and its own instructions and confirm it fits; drop any that don't. For a plugin, read its hooks and servers too: they run on the user's machine. Keep `.rda/skills.md` with one line each: opened, what it's for and which stage will use it, or why it was dropped. A list nobody opened is the same as no scouting. Offer find-skills if it isn't installed. Ask once for all installs (checkpoint 1). Method, fallbacks and the conflict order: `references/companions.md`.
-**Done when** `.rda/scout.json` exists and isn't thin, every pick has its line in `.rda/skills.md`, and the user has answered the install question (or nothing was worth installing).
+For each recommended skill and plugin, open its page and its own instructions and confirm it fits; drop any that don't. For a plugin, read its hooks and servers too: they run on the user's machine. The scout starts `.rda/skills.md`; fill in each decision. Then **install what the user approves and use it**: finding tools and leaving them is the same as not looking. The gate below fails until every pick is installed, declined or dropped for a reason; at the end, `--final` asks what each one was used for.
+
+```bash
+python3 scripts/equipped.py .rda/skills.md
+```
+
+If a tool or site needs an account, a key or credits, ask the user once, saying what it adds and what it costs. Don't quietly do without. Offer find-skills if it isn't installed. Ask once for all installs (checkpoint 1). Method, fallbacks and the conflict order: `references/companions.md`.
+**Done when** `.rda/scout.json` exists and isn't thin, `equipped.py` passes, and the user has answered the install question (or nothing was worth installing).
 
 ### 3. References
 
@@ -182,7 +188,7 @@ The audit checks fonts, contrast, overflow, line length, type scale, headings, p
 For a redesign, capture every screen in `.rda/screens.md` after the build, at desktop and phone width and in each theme (the stage 3 command, with `--out .rda/after`), and look at all of them, not only the screens on the board. The commonest way a redesign fails is a new hero page beside a dozen pages that only changed colour.
 
 **Then send the specialists** (`references/specialists.md`). Once the script audit shows 0 FAIL, send three to five subagents, each with one subject: UX, type and spacing, motion, colour and icons, access, direction. Each studies its subject first, writes a card of 8 to 12 rules with their sources, and only then reviews the captures: what's good, what needs fixing, and how. They edit nothing. Check and fix their important findings, then send one new auditor to check the finished work against every rule on every card. Without subagents, do the same alone, one subject at a time. For a light pass, one or two are enough.
-**Done when** the audit shows 0 FAIL, every screenshot has a looks entry, the final audit has no important rule unmet (or the user knows which and why), and, for a redesign, every line in `.rda/screens.md` is ticked with an after-capture. Report to the user: the screenshots, the audit summary, the slop result, how many of the specialists' rules are met, and anything you couldn't match. If a slop tell remains, ask: fix or keep?
+**Done when** the audit shows 0 FAIL, `equipped.py --final` passes, every screenshot has a looks entry, the final audit has no important rule unmet (or the user knows which and why), and, for a redesign, every line in `.rda/screens.md` is ticked with an after-capture. Report to the user: the screenshots, the audit summary, the slop result, how many of the specialists' rules are met, and anything you couldn't match. If a slop tell remains, ask: fix or keep?
 
 ### 10. Close: what you learned
 

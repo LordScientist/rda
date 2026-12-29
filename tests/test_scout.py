@@ -245,7 +245,7 @@ class Plugins(unittest.TestCase):
         found = {p["id"]: p for p in r["recommended_plugins"]}
         self.assertEqual(code, 0)
         self.assertIn("bold/web#awwwards", found)
-        self.assertEqual(found["bold/web#awwwards"]["install"], ["/plugin marketplace add bold/web", "/plugin install awwwards@bold-market"])
+        self.assertEqual(found["bold/web#awwwards"]["install"], ["claude plugin marketplace add bold/web", "claude plugin install awwwards@bold-market"])
         self.assertEqual(found["bold/web#awwwards"]["page"], "https://awesomeclaudeplugins.com/bold/web")
 
     def test_leaves_out_other_trades_and_archived_repositories(self):
@@ -290,7 +290,27 @@ class Plugins(unittest.TestCase):
     def test_prints_the_plugins_for_people(self):
         text = run(Network(directory=DIRECTORY), PORTFOLIO, text=True)[1]
         self.assertIn("PLUGINS", text)
-        self.assertIn("/plugin install awwwards@bold-market", text)
+        self.assertIn("claude plugin install awwwards@bold-market", text)
+
+
+class DecisionList(unittest.TestCase):
+    """Finding things starts a list of decisions, so that none of them is quietly forgotten."""
+
+    def test_the_list_is_started_beside_the_report_and_keeps_what_is_there(self):
+        with tempfile.TemporaryDirectory() as d:
+            save, table = os.path.join(d, "scout.json"), os.path.join(d, "skills.md")
+            run(Network(directory=DIRECTORY), PORTFOLIO, "--save", save)
+            with open(table) as f:
+                text = f.read()
+            self.assertIn("| bold/web#awwwards |", text)
+            self.assertRegex(text, r"\| good/layout/layout-grid \| already here \|")
+            with open(table, "w") as f:
+                f.write(text.replace("| bold/web#awwwards | |", "| bold/web#awwwards | declined by the user |"))
+            run(Network(directory=DIRECTORY), PORTFOLIO, "--save", save)
+            with open(table) as f:
+                again = f.read()
+            self.assertIn("declined by the user", again)
+            self.assertEqual(again.count("bold/web#awwwards"), 1)
 
 
 class Installed(unittest.TestCase):
