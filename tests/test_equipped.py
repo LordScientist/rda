@@ -32,7 +32,7 @@ class Equipped(unittest.TestCase):
             self.assertIn("bold/web#awwwards", out)
 
     def test_installed_means_its_instructions_were_opened(self):
-        for read in ("", "yes", "/nowhere/SKILL.md"):
+        for read in ("", "yes", "/nowhere/SKILL.md", "/etc/hostname"):
             code, out = self.check(TYPE + "| bold/web#awwwards | installed | %s | |\n" % read)
             self.assertEqual(code, 1, read)
 
@@ -57,6 +57,7 @@ class Equipped(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("scout", r.stdout)
         self.assertNotIn("Traceback", self.check("", scout=[])[1])
+        self.assertEqual(self.check("", scout={})[0], 1, "an empty report is no report")
 
     def test_a_new_row_never_joins_the_last_one(self):
         sys.path.insert(0, os.path.dirname(SCRIPT))

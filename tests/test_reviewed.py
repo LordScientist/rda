@@ -50,7 +50,8 @@ class Reviewed(unittest.TestCase):
 
     def test_a_review_without_pictures_or_with_nothing_to_say(self):
         self.assertEqual(self.check({**GOOD, "1-design.md": review(picture="none.png")})[0], 1)
-        self.assertEqual(self.check({**GOOD, "1-design.md": review(points=1)})[0], 1)
+        self.assertEqual(self.check({**GOOD, "1-design.md": review(points=0)})[0], 1)
+        self.assertEqual(self.check({**GOOD, "1-design.md": review(points=2)})[0], 0, "two real points are a review")
 
     def test_file_names_do_not_decide_which_review_is_last(self):
         code, out = self.check({"design.md": GOOD["1-design.md"], "motion.md": GOOD["1-motion.md"], "final.md": GOOD["2-final.md"]})
@@ -64,6 +65,15 @@ class Reviewed(unittest.TestCase):
                       {"1-design.md": review("design, agent id: x1"), "1-motion.md": review("motion, agent id: x2"), "2-final.md": review("final, agent id: x3", "ship", points=0, final=True)}):
             code, out = self.check({**GOOD, **files})
             self.assertEqual(code, 0, out)
+
+    def test_the_final_word(self):
+        final = GOOD["2-final.md"] + "\n## Rules\n- Yes, every fixed item is really fixed\n"
+        self.assertEqual(self.check({**GOOD, "2-final.md": final})[0], 0, "a final yes needs no answers")
+        self.assertEqual(self.check({**GOOD, "3-final.md": review("another auditor, agent d4", "drop", final=True)})[0], 1, "another final says no")
+
+    def test_ids_are_found_in_a_sentence(self):
+        who = {n: review("a new agent with id %s" % i, v, final=f, points=p) for n, i, v, f, p in (("a.md", "x1", "fix first", False, 3), ("b.md", "x1", "fix first", False, 3), ("c.md", "x2", "ship", True, 0))}
+        self.assertEqual(self.check(who)[0], 1, "two of them are one agent")
 
     def test_odd_bytes_do_not_crash_it(self):
         self.assertNotIn("Traceback", self.check({**GOOD, "1-design.md": review() + "caf\udce9\n"})[1])

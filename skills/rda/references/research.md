@@ -8,11 +8,7 @@ Visit them all, several tabs at once, then build from the few that are strongest
 
 **These seven are always visited**: Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community. **So is every other source `study.py` lists, sixteen in all, and the best site of every live gallery is gone through to its end.** Refused is fine when it's true; skipped isn't. `scripts/looked.py` checks it, and at the end asks which picture gave you which part, and whether you went back to it. `scripts/study.py` prepares the searches. Use a browser tool the user can see: several of them refuse a hidden browser, and that refusal is respected. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
 
-**Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Open at least:
-
-- **three designer galleries** from the lists below, of at least two kinds. For an app, one must show real app screens;
-- **the niche's own leaders** (`references/niche.md`);
-- **the user's world**: Pinterest, archives and museums, street and print design from where the audience lives.
+**Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Besides the galleries, open **the niche's own leaders** (`references/niche.md`) and **the user's world**: archives and museums, street and print design from where the audience lives. For an app, some must show real app screens.
 
 Search each gallery for the subject ("recipe", "checkout", "progress"), not only its front page. Keep a list at the top of `.rda/research.md` as you go, so the user can see where the ideas came from and what was skipped:
 

@@ -68,7 +68,7 @@ class Looked(unittest.TestCase):
         for why in ("rate limited, says try again later", "HTTP 403", "CAPTCHA wall", "blocked for visitors in China", "asks for a sign-in"):
             rows = [ROWS[k] for k in ROWS if k != "Mobbin"] + ["| Mobbin | - | refused: %s | | |" % why]
             self.assertEqual(self.check(rows)[0], 0, why)
-        for why in ("not needed", "slow connection", "enough references already", "skipped", ""):
+        for why in ("not needed, closed it early", "not needed", "slow connection", "enough references already", "skipped", ""):
             rows = [ROWS[k] for k in ROWS if k != "Mobbin"] + ["| Mobbin | - | refused: %s | | |" % why]
             code, out = self.check(rows)
             self.assertEqual(code, 1, why)
@@ -95,6 +95,9 @@ class Looked(unittest.TestCase):
         code, out = self.check(rows)
         self.assertEqual(code, 1)
         self.assertIn("another", out)
+        self.assertEqual(self.check(rows + [ROWS["Inside 7"]])[0], 0, "a replacement beside the refused one is fine")
+        gone = [v for k, v in ROWS.items() if k not in ("The FWA", "Inside 7")] + ["| The FWA | x | refused: HTTP 403 | | |", "| Inside: the best of The FWA | x | refused: HTTP 403 | | |"]
+        self.assertEqual(self.check(gone)[0], 0, "nothing to go inside when the gallery itself refuses")
 
     def test_no_source_is_left_out(self):
         code, out = self.check([v for k, v in ROWS.items() if k not in ("Refero", "The FWA")])
@@ -107,7 +110,7 @@ class Looked(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("7 of 8", out)
 
-    def used(self, table, pictures=PICTURES):
+    def used(self, table, pictures=PICTURES + tuple("side%d.png" % i for i in range(10))):
         with tempfile.TemporaryDirectory() as d:
             for i, name in enumerate(pictures):
                 with open(os.path.join(d, name), "wb") as f:
@@ -122,10 +125,10 @@ class Looked(unittest.TestCase):
     def test_at_the_end_the_work_shows_what_inspired_it(self):
         head = "| Part of our page | Picture | What it gave us | Side by side | Fixed after looking |\n|---|---|---|---|---|\n"
         row = "| part %d | %s | the light falls from the left and stops at the hand | %s, %s | our light was too even, now it falls off |\n"
-        good = head + "".join(row % (i, p, "in%d.png" % i, PICTURES[6 + i]) for i, p in enumerate(PICTURES[:5]))
+        good = head + "".join(row % (i, p, "side%d.png" % (2 * i), "side%d.png" % (2 * i + 1)) for i, p in enumerate(PICTURES[:5]))
         self.assertEqual(self.used(good)[0], 0, self.used(good)[1])
-        for bad in (None, head, head + "".join(row % (i, "pin.png", "in%d.png" % i, PICTURES[6 + i]) for i in range(5)), head + "".join(row % (i, p, "in1.png", "in2.png") for i, p in enumerate(PICTURES[:5])), good.replace("be.png", "nowhere.png"), good.replace("the light falls from the left and stops at the hand", "vibe"),
-                    good.replace("in0.png, ", ""), good.replace("in0.png", "in0.png/none"), good.replace("our light was too even, now it falls off", "")):
+        for bad in (None, head, head + "".join(row % (i, "pin.png", "in%d.png" % i, PICTURES[6 + i]) for i in range(5)), head + "".join(row % (i, p, "in1.png", "in2.png") for i, p in enumerate(PICTURES[:5])), good.replace("side0.png", "pin.png"), good.replace("be.png", "nowhere.png"), good.replace("the light falls from the left and stops at the hand", "vibe"),
+                    good.replace("side0.png, ", ""), good.replace("side0.png", "none.png"), good.replace("our light was too even, now it falls off", "")):
             self.assertEqual(self.used(bad)[0], 1, bad)
 
     def test_no_table_or_no_file(self):

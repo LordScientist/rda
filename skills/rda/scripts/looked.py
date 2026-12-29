@@ -3,7 +3,7 @@
 
 Usage:
     python3 looked.py .rda/research.md           before you make anything
-    python3 looked.py .rda/research.md --used    before you finish
+    python3 looked.py .rda/research.md --used    before you finish (--inspired: only the second half)
 
 Reads the "Where I looked" table and checks it against the pictures on disk:
 
@@ -81,8 +81,7 @@ def check(path):
             why = re.sub(r"^(refused|blocked|closed)\W*", "", result, flags=re.I)
             if is_lazy(why):
                 todo.append('%s: "%s" isn\'t a reason. Wait longer or use a browser tool, then say in three words or more what really happened.' % (name, why or result))
-            elif name.lower().startswith("inside"):
-                todo.append("%s refused: go through another site from the same gallery instead." % name)
+
             continue
         file = os.path.join(os.path.dirname(os.path.abspath(path)), picture)
         if not picture or not os.path.isfile(file) or os.path.getsize(file) < PICTURE_BYTES:
@@ -106,10 +105,15 @@ def check(path):
     else:
         todo += ["learned.md: %s." % p for p in note_problems(read(notes))]
     if inside < live:
-        todo.append("%d of %d live sites were gone through to the end: the best one from each live gallery you opened (rows named \"Inside: <site>\")." % (inside, live))
+        todo.append("%d of %d live sites were gone through to the end: the best one from each live gallery you opened. If one refuses, go through another from the same gallery (rows named \"Inside: <site>\")." % (inside, live))
     if opened < enough:
         todo.append("%d of at least %d sites were really opened and looked at." % (opened, enough))
     return todo, opened
+
+
+def print_of(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
 
 
 def new_pairs(cells, file, seen):
@@ -118,8 +122,7 @@ def new_pairs(cells, file, seen):
     for name in (cells + [""] * 2)[3].split(","):
         path = os.path.join(os.path.dirname(file), name.strip())
         if name.strip() and os.path.isfile(path) and os.path.getsize(path) >= PICTURE_BYTES:
-            with open(path, "rb") as f:
-                prints.add(hashlib.sha256(f.read()).hexdigest())
+            prints.add(print_of(path))
     fresh = prints - seen
     seen |= prints
     return len(fresh) >= 2
@@ -130,7 +133,9 @@ def use_problems(path):
     file = os.path.join(os.path.dirname(os.path.abspath(path)), "inspired.md")
     if not os.path.isfile(file):
         return ["inspired.md is missing: say which picture gave you which part of the work."]
-    todo, sources, parts, pairs = [], set(), 0, set()
+    # A picture of the source itself isn't a comparison with it.
+    kept = [os.path.join(os.path.dirname(file), row[2]) for row in rows(read(path) if os.path.isfile(path) else "").values()]
+    todo, sources, parts, pairs = [], set(), 0, {print_of(p) for p in kept if os.path.isfile(p)}
     for line in read(file).splitlines():
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if not line.strip().startswith("|") or len(cells) < 3 or set(cells[0]) <= set("-: ") or cells[1].lower() == "picture":
@@ -153,12 +158,12 @@ def use_problems(path):
 
 
 def main(argv):
-    used = "--used" in argv
-    argv = [a for a in argv if a != "--used"]
+    used, only = "--used" in argv or "--inspired" in argv, "--inspired" in argv
+    argv = [a for a in argv if a not in ("--used", "--inspired")]
     if len(argv) != 1:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 1
-    todo, opened = check(argv[0])
+    todo, opened = ([], 0) if only else check(argv[0])
     if used:
         todo += use_problems(argv[0])
     if todo:

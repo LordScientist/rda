@@ -108,3 +108,5 @@ Do the same thing alone, one subject at a time. Finish one specialist completely
 ## Doing it again
 
 Keep the cards. On the next round, or the next piece of the same project, a specialist reads its card instead of studying again. Write a new one when the card is more than about three months old or the product has changed.
+
+The finish gate still asks for separate reviewers. If there truly can't be any, tell the user; `gate.py` shows how to record that they let it go.

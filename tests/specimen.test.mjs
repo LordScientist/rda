@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { describe, test } from "node:test";
-import { BOX_FONT, folder, runWith } from "./helpers.mjs";
+import { BOX_FONT, folder, runInWith } from "./helpers.mjs";
 
 /** A stand-in for Google Fonts with two families, and a Fontshare that knows none. */
 async function fonts(t, { broken = false, down = false } = {}) {
@@ -23,7 +23,7 @@ async function fonts(t, { broken = false, down = false } = {}) {
   const at = `http://127.0.0.1:${server.address().port}`;
   return { RDA_GOOGLE_CSS: at, RDA_GOOGLE_LIST: at, RDA_FONTSHARE: at };
 }
-const specimen = async (t, env, ...names) => { const out = folder(t); return { ...(await runWith(env, "specimen.mjs", ...names, "--text", "Hello", "--out", out.dir)), files: readdirSync(out.dir) }; };
+const specimen = async (t, env, ...names) => { const out = folder(t); return { ...(await runInWith(folder(t).dir, env, "specimen.mjs", ...names, "--text", "Hello", "--out", out.dir)), files: readdirSync(out.dir) }; };
 
 describe("specimen", { concurrency: 3 }, () => {
   test("draws a pair and confirms both really loaded", async (t) => {

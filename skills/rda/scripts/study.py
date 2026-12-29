@@ -60,12 +60,14 @@ INSIDE = len(LIVE)
 COMMON = set("a an the of for and or with in on to my our your website websites site sites web app apps page pages design".split())
 
 
-REAL_REASON = re.compile(r"\b(40[134]|429|45\d|5\d\d|captcha|sign[- ]?in|log[- ]?in|account|blocked|blocks|refus\w*|rate.?limit\w*|forbidden|paywall|bot check|human check|closed|offline)\b", re.I)
+REAL_REASON = re.compile(r"\b(40[134]|429|45\d|5\d\d|captcha|sign[- ]?in|log[- ]?in|account|blocked|blocks|refus\w*|rate.?limit\w*|forbidden|paywall|bot check|human check|shut down|offline)\b", re.I)
 LAZY = re.compile(r"\b(not needed|no need|unnecessary|skip(ped)?|no time|not relevant|too slow|slow (connection|network|internet)|enough( \w+)? already|enough references|later|n/a)\b", re.I)
 
 
 def is_lazy(reason, least=3):
     """Whether a reason is no reason. A real refusal counts, however few words it takes."""
+    if LAZY.match(reason.strip()):
+        return True
     if REAL_REASON.search(reason):
         return False
     return len(reason.split()) < least or bool(LAZY.search(reason))

@@ -65,7 +65,7 @@ def main(argv):
     try:
         with open(scout, encoding="utf-8") as f:
             report = json.load(f)
-        if not isinstance(report, dict):
+        if not isinstance(report, dict) or "recommended" not in report:
             raise ValueError
     except (OSError, ValueError):
         print("NOT YET. There is no scout.json beside %s: run the scout with --save first." % args.table)
@@ -75,8 +75,8 @@ def main(argv):
         decision, read, used = table.get(pick["id"], ("", "", ""))
         low = decision.lower()
         if low.startswith(("installed", "already here")):
-            if not read or not os.path.isfile(os.path.expanduser(read)):
-                todo.append("%s: open its instructions, and put the path of the file you read in the table." % pick["id"])
+            if os.path.basename(read) not in ("SKILL.md", "README.md", "AGENTS.md", "plugin.json") or not os.path.isfile(os.path.expanduser(read)):
+                todo.append("%s: open its instructions, and put the path of the SKILL.md (or README.md) you read in the table." % pick["id"])
             elif args.final and len(used.split()) < 4:
                 todo.append("%s is installed but nothing says what it was used for. Use it where it fits, or remove it and say why." % pick["id"])
             else:

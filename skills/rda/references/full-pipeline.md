@@ -106,7 +106,7 @@ node scripts/look.mjs <url> <url> ... --out .rda/refs          # add --frames 6 
 At least three must be expressive work you have seen moving, not thumbnails; if sites won't load, use a browser tool or choose others (`references/spark.md`, step 3).
 
 Write a teardown of each in `.rda/research.md` using the template there (type, grid, colour, hierarchy, imagery, icons, motion, signature move, feel, borrow, leave). End with 3-5 principles, each traced to a reference. Then fill in the reference matrix in `.rda/niche.md`: structure from the niche, expression from the award winners and the user's world. Borrow principles, never identities.
-**Done when** every reference has an image and a teardown, three expressive ones were seen moving, "Where I looked" names three or more galleries that were really opened, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
+**Done when** every reference has an image and a teardown, three expressive ones were seen moving, "Where I looked" covers every source, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
 
 ### 5. Fonts and icons
 

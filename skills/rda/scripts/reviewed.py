@@ -63,12 +63,16 @@ def check(folder):
             todo.append("%s: the Reviewer line needs a subagent who didn't build it, with its id." % name)
         elif not pictures or not all(os.path.isfile(p) for p in pictures):
             todo.append("%s: say which pictures were looked at, with paths that exist (from %s)." % (name, folder))
-        elif not verdict.startswith("ship") and len(points) < 3:
-            todo.append("%s: %d points is not a review. Ask for the three most serious, with the place on the picture." % (name, len(points)))
+        elif not verdict.startswith("ship") and not points:
+            todo.append("%s: it says \"%s\" without a single point. Ask for the most serious ones, with the place on the picture." % (name, verdict or "nothing"))
         else:
-            agent = re.search(r"\bagent(?:\s+id)?[ :]*([\w-]+)", who, re.I)
+            agent = re.search(r"\bagent\W+(?:[a-z]+\W+){0,3}?([\w-]*\d[\w-]*)", who, re.I)
             people.add(agent.group(1).lower() if agent else who.lower())
             ship |= last and verdict.startswith("ship")
+            if last and not verdict.startswith("ship"):
+                todo.append('%s: a final review says "%s". Fix it, change its line to "Round: earlier", and send a new subagent.' % (name, verdict))
+        if last and verdict.startswith("ship"):
+            continue  # a final yes needs no answers
         waiting = [p for p in points if "answer:" not in p.lower() or len(re.split(r"answer:\**", p, flags=re.I)[-1].split()) < 3]
         if waiting:
             todo.append("%s: %d points have no answer of three words or more. Fix each, or say why not." % (name, len(waiting)))
