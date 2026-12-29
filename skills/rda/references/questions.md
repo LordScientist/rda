@@ -55,7 +55,15 @@ Turn the answers into three sentences and send them: what they want people to fe
 
 Words still mislead, so check with pictures before building anything:
 
-1. **Look, with your eyes and not your memory.** Open Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community in a browser tool. Search each for the subject and for the feeling, scroll past the first screen, and keep a picture. Fill in the table in `references/research.md`, then run the gate. It isn't optional, and a slow connection only means waiting longer:
+1. **Go to the source, not to your memory.** What you remember of good design is old, blurred and the same for every project. Prepare the visit with one command: it shows what earlier projects already learned about this kind of thing, gives a ready search for the subject and for the feeling on every site, and starts the table.
+
+   ```bash
+   python3 scripts/study.py "portfolio website" --feeling "one light carving a face"
+   ```
+
+   Open the addresses in a browser tool, several tabs at once, because loading is the slow part. Scroll past the first screen, and keep a picture of each. **Then go inside the best two or three live sites** and scroll to the end: a cover shows the paint, the inside shows the idea.
+
+   Write what you learned in `.rda/learned.md`, under 700 words, naming the source of each point. **From here on, work from those notes and don't reopen the pictures**: they are what keeps your head clear for the design. Then pass the gate, which isn't optional, and a slow connection only means waiting longer:
 
    ```bash
    python3 scripts/looked.py .rda/research.md

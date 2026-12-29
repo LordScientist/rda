@@ -13,8 +13,11 @@ Reads the "Where I looked" table and checks it against the pictures on disk:
 
 - Every site in SITES needs a row: opened, or refused with a real reason. "Not needed", "slow
   connection" and "enough already" are not reasons: wait longer, or use a browser tool.
-- At least four must be opened, each with its own picture (a path relative to research.md) and a
+- At least five must be opened, each with its own picture (a path relative to research.md) and a
   few words on what was seen in it.
+- learned.md, beside research.md, must hold what was learned, short enough to work from.
+
+study.py prepares the visit and starts the table.
 
 It can't tell whether you looked well, only whether you looked. Exit codes: 0 passed, 1 not yet.
 Standard library only.
@@ -24,8 +27,11 @@ import os
 import re
 import sys
 
-SITES = ["Pinterest", "Behance", "Dribbble", "Awwwards", "Mobbin", "Figma Community"]
-OPENED_MIN, SEEN_WORDS, PICTURE_BYTES = 4, 5, 5000
+from study import note_problems
+
+# These have to be visited every time. study.py suggests more.
+SITES = ["Pinterest", "Cosmos", "Behance", "Dribbble", "Awwwards", "Mobbin", "Figma Community"]
+OPENED_MIN, SEEN_WORDS, PICTURE_BYTES = 5, 5, 5000
 NOT_A_REASON = re.compile(r"not needed|no need|unnecessary|slow|enough|skip|no time|not relevant|later|n/?a\b", re.I)
 
 
@@ -52,6 +58,8 @@ def check(path):
         if not any(site.split()[0].lower() in name.lower() for name in table):
             todo.append("%s isn't in the table. Open it, search for the subject and the feeling, and keep a picture." % site)
     for name, (_, result, picture, saw) in table.items():
+        if not result and not any(name.lower().startswith(s.split()[0].lower()) for s in SITES):
+            continue  # an extra site that study.py suggested and nobody opened
         if not result.lower().startswith("opened"):
             why = re.sub(r"^(refused|blocked|closed)\W*", "", result, flags=re.I)
             if len(why.split()) < 3 or NOT_A_REASON.search(why):
@@ -70,6 +78,12 @@ def check(path):
         else:
             opened += 1
         seen_before.add(print_)
+    notes = os.path.join(os.path.dirname(os.path.abspath(path)), "learned.md")
+    if not os.path.isfile(notes):
+        todo.append("learned.md is missing: write down what you learned, or the next stage starts from nothing.")
+    else:
+        with open(notes, encoding="utf-8") as f:
+            todo += ["learned.md: %s." % p for p in note_problems(f.read())]
     if opened < OPENED_MIN:
         todo.append("%d of at least %d sites were really opened and looked at." % (opened, OPENED_MIN))
     return todo, opened

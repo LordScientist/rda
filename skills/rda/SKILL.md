@@ -68,9 +68,10 @@ Content: <what real content exists, or what you'll write>
 Constraints: <brand colours, fonts, framework, deadlines>
 ```
 
-3. **Look, and show what you found.** Open Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community, keep pictures, and pass the gate below. Show the user a wall of six to nine and ask which numbers pull them in, before you make anything.
+3. **Go to the source, never to your memory.** Prepare the visit, open Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community in a browser tool, go inside the best live sites, write what you learned in `.rda/learned.md`, and pass the gate. No takes, boards or code before it passes. Then show the user a wall of six to nine pictures and ask which numbers pull them in.
 
 ```bash
+python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
 python3 scripts/looked.py .rda/research.md
 ```
 
@@ -183,9 +184,9 @@ For a redesign, capture every screen in `.rda/screens.md` after the build, at de
 **Then send the specialists** (`references/specialists.md`). Once the script audit shows 0 FAIL, send three to five subagents, each with one subject: UX, type and spacing, motion, colour and icons, access, direction. Each studies its subject first, writes a card of 8 to 12 rules with their sources, and only then reviews the captures: what's good, what needs fixing, and how. They edit nothing. Check and fix their important findings, then send one new auditor to check the finished work against every rule on every card. Without subagents, do the same alone, one subject at a time. For a light pass, one or two are enough.
 **Done when** the audit shows 0 FAIL, every screenshot has a looks entry, the final audit has no important rule unmet (or the user knows which and why), and, for a redesign, every line in `.rda/screens.md` is ticked with an after-capture. Report to the user: the screenshots, the audit summary, the slop result, how many of the specialists' rules are met, and anything you couldn't match. If a slop tell remains, ask: fix or keep?
 
-### 10. Close: what you learned about their taste
+### 10. Close: what you learned
 
-Compare what you predicted with what happened (`.rda/predictions.md`), and keep the reasons, not the styles. If the project showed clear preferences (something the user said, or the same choice twice), propose up to three taste-profile entries with the evidence, and write only the ones the user approves (`references/taste.md`). Never write the profile without asking.
+Keep the study notes for the next project (`study.py "<the subject>" --keep .rda/learned.md`). Then their taste. Compare what you predicted with what happened (`.rda/predictions.md`), and keep the reasons, not the styles. If the project showed clear preferences (something the user said, or the same choice twice), propose up to three taste-profile entries with the evidence, and write only the ones the user approves (`references/taste.md`). Never write the profile without asking.
 **Done when** the user has answered, or there was nothing worth proposing.
 
 ## Logo pipeline
@@ -207,7 +208,7 @@ Run the website pipeline with `references/3d.md` beside it. It adds a world bibl
 | Tell whether options are really different | `scripts/compare_boards.mjs` | Small grey copies of the first screens, side by side |
 | Measure a page or board | `scripts/audit_page.mjs` | The checklist in `references/build-and-check.md`, applied to screenshots |
 | Review by subject | Subagents, one per specialist (`references/specialists.md`) | The same reviews done one after another by the lead agent |
-| Browse galleries | A browser tool; `scripts/looked.py` checks that it was done | Web search and page fetch; ask for screenshots |
+| Browse galleries | A browser tool; `scripts/study.py` prepares the visit, `scripts/looked.py` checks that it was done | Web search and page fetch; ask for screenshots |
 | Find photos and art | Pinterest in a browser tool, the user's own boards and inspiration folder (`references/imagery.md`) | Museum open-access collections and Unsplash; ask the user to save pins they choose |
 | Read sketches and designs | Figma connection, image attachments | Ask the user to export frames as PNG |
 
@@ -215,4 +216,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `takes/` (the quick takes), `predictions.md` (what you expected to land, and what did), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `learned.md` (what the sources taught you, short enough to work from), `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `takes/` (the quick takes), `predictions.md` (what you expected to land, and what did), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).

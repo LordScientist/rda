@@ -78,7 +78,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 
 ## What happens, step by step
 
-1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. It then looks through Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community (a script checks that it really did) and shows you a wall of pictures to react to. Only then does it invent, and it shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
+1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. It then goes to the sources, Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community (a script checks that it really did), writes down what it learned for this and later projects, and shows you a wall of pictures to react to. Only then does it invent, and it shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
 2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com) for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. It asks before installing anything.
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
@@ -100,6 +100,12 @@ Run these from the `skills/rda` folder.
 ```bash
 node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
   --theme light,dark --sheet
+```
+
+**Study before designing.** Prepares searches on eight inspiration sites, and starts from what earlier projects learned:
+
+```bash
+python3 scripts/study.py "portfolio website" --feeling "one light carving a face"
 ```
 
 **Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 28 signs of generic design. Four are never allowed: gradients on cards, coloured stripes on card edges, em dashes and generic icons:

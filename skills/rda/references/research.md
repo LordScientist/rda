@@ -6,7 +6,7 @@ Research starts from the feeling the user chose and the takes that landed (stage
 
 Pick sources that fit the brief. Spend minutes, not hours: 5 to 8 strong references beat 30 skimmed ones.
 
-**These six are always opened**, and `scripts/looked.py` checks it: Pinterest, Behance, Dribbble, Awwwards, Mobbin and Figma Community. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
+**These seven are always visited**, and `scripts/looked.py` checks it: Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community. `scripts/study.py` prepares the searches. Use a browser tool the user can see: several of them refuse a hidden browser, and that refusal is respected. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
 
 **Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Open at least:
 
@@ -119,6 +119,16 @@ A good "Borrow" line is transferable: "one enormous serif headline, everything e
 ## Originality
 
 Reverse design means learning from a reference's decisions, not reproducing its identity. Never reproduce another brand's logo, illustrations, photography, copy, or a page layout so close it could be mistaken for theirs. If the user asks for something "exactly like" a specific site, build in that site's spirit (its type logic, density and tone) and say so.
+
+## Keep what you learned
+
+Pictures fill your memory quickly; notes don't. `.rda/learned.md` has four parts: what pulls people in, how it's made, what is seen everywhere, what is worth borrowing. Every point names its source and says something you could act on. When the project ends, keep it for the next one:
+
+```bash
+python3 scripts/study.py "portfolio website" --keep .rda/learned.md
+```
+
+It goes to `~/.rda/library`, on this computer only. Leave out names, clients and anything private. A note under a month old replaces learning it all again, so spend that visit finding something new. The sites are still visited every time: taste moves, and the same notes twice give the same design twice.
 
 ## Summarise before moving on
 

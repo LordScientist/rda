@@ -12,20 +12,27 @@ ROWS = {
     "Behance": "| Behance | cinematic portfolio | opened | {p}/be.png | name set small over a dark room |",
     "Awwwards": "| Awwwards | portfolio winners | opened | {p}/aw.png | cards orbit in the dark |",
     "Figma Community": "| Figma Community | portfolio website | opened | {p}/fi.png | mostly templates, smiling cut-outs, nothing kept |",
+    "Cosmos": "| Cosmos | hand holding object | opened | {p}/co.png | a black egg balanced on grey fingertips |",
     "Mobbin": "| Mobbin | web portfolio | refused: needs an account, asked the user | | |",
     "Dribbble": "| Dribbble | portfolio hero | refused: blank page twice, five minutes apart | | |",
 }
 HEAD = "# Research\n## Where I looked\n| Source | Searched for | Result | Picture | What I saw |\n|---|---|---|---|---|\n"
 
 
+NOTE = "# Portfolios\n## What pulls people in\n- a (Pinterest)\n## How it's made\n- b (Behance)\n## Seen everywhere\n- c (Figma Community)\n## Worth borrowing\n- d (Awwwards)\n"
+
+
 class Looked(unittest.TestCase):
-    def check(self, rows, pictures=("pin.png", "be.png", "aw.png", "fi.png"), *more, text=None):
+    def check(self, rows, pictures=("pin.png", "be.png", "aw.png", "fi.png", "co.png"), *more, text=None, note=NOTE):
         with tempfile.TemporaryDirectory() as d:
             for i, name in enumerate(pictures):
                 with open(os.path.join(d, name), "wb") as f:
                     f.write(b"\x89PNG" + bytes([i]) * 6000)
             with open(os.path.join(d, "research.md"), "w") as f:
                 f.write(text if text is not None else HEAD + "\n".join(rows).format(p=".") + "\n")
+            if note:
+                with open(os.path.join(d, "learned.md"), "w") as f:
+                    f.write(note)
             r = subprocess.run([sys.executable, SCRIPT, os.path.join(d, "research.md"), *more], capture_output=True, text=True)
             return r.returncode, r.stdout + r.stderr
 
@@ -40,13 +47,13 @@ class Looked(unittest.TestCase):
         self.assertIn("Mobbin", out)
 
     def test_too_few_sites_really_opened(self):
-        rows = [ROWS["Pinterest"], ROWS["Mobbin"], ROWS["Dribbble"]] + ["| %s | x | refused: did not load after two tries | | |" % s for s in ("Behance", "Awwwards", "Figma Community")]
+        rows = [ROWS["Pinterest"], ROWS["Mobbin"], ROWS["Dribbble"]] + ["| %s | x | refused: did not load after two tries | | |" % s for s in ("Behance", "Awwwards", "Figma Community", "Cosmos")]
         code, out = self.check(rows)
         self.assertEqual(code, 1)
-        self.assertIn("1 of at least 4", out)
+        self.assertIn("1 of at least 5", out)
 
     def test_opened_without_a_picture_does_not_count(self):
-        code, out = self.check(ROWS.values(), ("pin.png", "be.png", "aw.png"))
+        code, out = self.check(ROWS.values(), ("pin.png", "be.png", "aw.png", "co.png"))
         self.assertEqual(code, 1)
         self.assertIn("fi.png", out)
 
@@ -65,6 +72,12 @@ class Looked(unittest.TestCase):
         code, out = self.check([r.replace("hand holding a folder: one gesture, one light", "nice") for r in ROWS.values()])
         self.assertEqual(code, 1)
         self.assertIn("Pinterest", out)
+
+    def test_looking_without_writing_down_what_was_learned(self):
+        for note in (None, "# Portfolios\nThey were all lovely.\n", NOTE + "- word\n" * 900):
+            code, out = self.check(ROWS.values(), note=note)
+            self.assertEqual(code, 1)
+            self.assertIn("learned.md", out)
 
     def test_no_table_or_no_file(self):
         self.assertEqual(self.check([], text="# Research\nI looked at lots of sites.\n")[0], 1)
