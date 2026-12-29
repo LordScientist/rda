@@ -78,7 +78,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 
 ## What happens, step by step
 
-1. **Brief.** Who it's for, what it must do, how it should feel, how bold it should be, and what you've loved or turned down before.
+1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. Then it invents freely and shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
 2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com) for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. It asks before installing anything.
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Reverse-design.** Takes apart 7 to 10 strong examples, from your field and from award winners, to learn why they work. It borrows principles, never someone's identity.
@@ -87,7 +87,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 7. **You pick.** Your choice is written down in `DESIGN.md`.
 8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
 9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
-10. **Taste.** Offers to remember what you liked. It saves only what you approve.
+10. **Taste.** Offers to remember *why* you liked something, not only its style, so the next design can surprise you instead of repeating the last. It saves only what you approve.
 
 Logos and 3D sites have their own versions of these steps. A small, exact request, such as "make this button blue", skips all of it.
 

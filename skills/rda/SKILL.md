@@ -1,6 +1,6 @@
 ---
 name: rda
-description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it scouts the open skills ecosystem for the best current skills, studies the leaders of the project's niche and award-winning work, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from plus an original idea of its own, then builds and checks the result with screenshots, scripted audits and specialist reviewers, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
+description: Reverse Design Anything. A design-first workflow for visual work - websites, landing pages, portfolios, immersive 3D and WebGL sites, app screens, restyles, and logos. Instead of jumping to code, it asks the few questions that matter, scouts for the best current skills and plugins, studies the leaders of the project's niche and award-winning work, picks real fonts and icons after rendering and looking at them, shows 2-3 visual directions to choose from plus an original idea of its own, then builds and checks the result with screenshots, scripted audits and specialist reviewers, including a gate against generic AI-looking design. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page with cool fonts", "make a 3D site", "make me a logo", "make this look better", "design something like this screenshot", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
 license: MIT
 ---
 
@@ -11,6 +11,10 @@ Good design is rarely invented from nothing. Designers study work that already s
 The failure RDA prevents: the agent hears "build me a website" and immediately writes code with the same default font, purple gradient and card grid it uses for every project. The stages below are slower to start and faster to finish, because the user agrees on a direction before any code exists, and every claim about the result is seen or measured.
 
 Paths such as `references/...` and `scripts/...` are relative to the folder containing this `SKILL.md`. Work files go in `.rda/` at the project root. The scripts need Python 3, Node 22+ and Chrome, Chromium or Edge.
+
+**Free first, strict after.** You have good ideas and wide knowledge: use them. RDA adds what you can't have on your own: what this person means and loves, fresh references, eyes on the work, and an honest critic. So the early stages open things up and carry almost no rules, and the strict parts (fonts, contrast, taboos, audits, reviews) test ideas you already have. They never choose the idea.
+
+**Open a guide when its stage begins, not before.** Reading them all at the start fills your head with limits before you've had a thought of your own.
 
 ## The rules that apply everywhere
 
@@ -33,38 +37,42 @@ If the user says to skip ahead ("just build it", "surprise me"), say in one line
 
 ## The three checkpoints
 
-Stop and wait for the user only here, and only when the point applies: with nothing to install, or with references already in hand, there is nothing to stop for. Everywhere else, proceed.
+Stop and wait for the user only here, and only when the point applies. Everywhere else, proceed.
 
-1. **Before installing anything** (a skill, a plugin or a package): name it, its publisher, its numbers (installs, stars, audits), what it adds, and the install command. Wait for a yes. RDA also uses reviewers that didn't make the work (stages 6 and 9). If your setup starts subagents only when the user asks, ask for both in this one message, even when there is nothing to install.
-2. **When there are no references**: ask once whether they have sketches, screenshots, brand files, sites they like or a Figma file. If not, say you'll research examples yourself, and continue.
+1. **Before installing anything** (a skill, a plugin or a package): name it, its publisher, its numbers (installs, stars, audits), what it adds, and the install command. Wait for a yes. RDA also uses reviewers that didn't make the work (stages 6 and 9). If your setup starts subagents only when the user asks, ask for that in the questions below.
+2. **At the start: the questions, then the quick takes** (stage 1). Ask when taste decides the answer; don't when the job is known or exact. In the same message, ask for references they already have: sketches, screenshots, brand files, a Figma file.
 3. **Before building**: the user picks a direction. Building the wrong direction well is still building the wrong direction.
 
 **Feedback** is the one other reason to stop. When a comment could mean more than one thing on the screen ("remove the lines"), point at the candidates in a picture and ask which, before changing anything (`references/looking.md`, "Which one did they mean?"). When only one thing fits, just change it.
 
 ## Website pipeline
 
-### 1. Brief
+### 1. Understand, and invent
 
-Write `.rda/brief.md`, filling gaps with sensible assumptions marked "(assumed)":
+Read what exists (the project, its content, earlier attempts, `.rda/taste.md` or `~/.rda/taste.md`), then read `references/questions.md` and `references/spark.md`. Nothing else yet.
+
+1. **Ask the two to four questions that change the design**, written for this person and this request: what people should feel in the first ten seconds, what has moved them before, who the hero is, how far to go. A known job, such as a shopping cart, needs none or one. "Official", "cool" and "clean" hide a choice: ask which meaning, never pick one quietly.
+2. **Say it back** in three sentences, and write `.rda/brief.md`, marking anything you assumed:
 
 ```
 What: <the thing, in one line>
 For: <who uses it>
-Job: <the one thing the page must achieve>
-Feel: <three concrete words; not clean, modern, sleek, minimal or premium>
-Ambition: <quiet tool / confident / showpiece (references/spark.md)>
-They light up at: <their own best work, what they've praised or saved>
-They turned down: <what they've called boring, generic or not them>
+Job: <the one thing it must achieve>
+Feeling: <the scene they chose, in their words>
+Hero: <the person / the work / the product / the visitor>
+How far: <quiet tool / confident / showpiece; motion, 3D and sound: yes, no, or try it>
+Not: <what they've turned down, and what you'll deliberately not do>
+Moves them because: <the reason behind what they love, not its style (references/taste.md)>
 World: <the place or material this belongs near, e.g. "clay, glaze and kilns">
 Content: <what real content exists, or what you'll write>
 Constraints: <brand colours, fonts, framework, deadlines>
-3D: <yes / no / show one direction with it, and why (references/3d.md)>
 ```
 
-Read `references/spark.md` now: it says how to set the ambition and find out what moves this user. "Official" or "professional" sets the tone, not a limit on how good it may look, and you don't rule out 3D, film or motion for them.
+3. **Invent freely.** At least twelve moments that could give that feeling, before you open another guide, a gallery or a skill.
+4. **Show four to six quick takes**: a few live seconds each, rough, differing in feeling and not only in look. Write down first which you expect to land and why. Take the reaction, not an analysis. If none lands, ask which part missed and make new ones; never go on with the least bad.
 
-If a taste profile exists (`.rda/taste.md` or `~/.rda/taste.md`), read it and say in one line that you're using it (`references/taste.md`). Tell the user your assumptions in one short message; don't wait here.
-**Done when** every heading has an answer.
+Skip steps 3 and 4 for a known job, a light pass or a quiet tool.
+**Done when** the brief has every heading, and the user has leaned towards at least one take (or this kind of job needs none).
 
 ### 2. Scout skills and plugins
 
@@ -121,7 +129,7 @@ node scripts/icons.mjs home,house search calendar "<the project's own subjects>"
 
 ### 6. Directions
 
-**Start each direction from its moment, not its layout** (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, build one direction from it and make at least one step outside it. Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
+**Start from the takes that landed, not from a layout.** Give each direction its moment (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, meet one of its reasons in a form they haven't seen, and take at least one direction outside it: never the same look again (`references/taste.md`). Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
 
 ```bash
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
@@ -171,32 +179,16 @@ For a redesign, capture every screen in `.rda/screens.md` after the build, at de
 
 ### 10. Close: what you learned about their taste
 
-If the project showed clear preferences (something the user said, or the same choice twice), propose up to three taste-profile entries with the evidence, and write only the ones the user approves (`references/taste.md`). Never write the profile without asking.
+Compare what you predicted with what happened (`.rda/predictions.md`), and keep the reasons, not the styles. If the project showed clear preferences (something the user said, or the same choice twice), propose up to three taste-profile entries with the evidence, and write only the ones the user approves (`references/taste.md`). Never write the profile without asking.
 **Done when** the user has answered, or there was nothing worth proposing.
 
 ## Logo pipeline
 
-1. **Brief** in `.rda/brief.md`: the exact name, what the organisation does, for whom, three feeling words, where the logo will live, colours or symbols that must or mustn't appear. Read the taste profile if there is one.
-2. **Scout**: `python3 scripts/scout.py --brief "<request>" --kind logo --save .rda/scout.json`. A strong logo skill may bring its own test and export tools; RDA's checkpoints still apply.
-3. **References**: the user's sketches (files, attachments, Figma), or checkpoint 2. Capture marks with `scripts/look.mjs` and reverse-design them for principles, never shapes.
-4. **6-8 SVG concepts** across different approaches (wordmark, lettermark, symbol, combination, emblem), avoiding the stock marks listed in `references/logo.md`. Check and render lettering fonts with `scripts/check_fonts.py` and `scripts/specimen.mjs`.
-5. **Test** every concept on one sheet at 16px and 32px, black on white, white on dark, and in colour; capture it with `scripts/look.mjs` and look. Cut any that fail at 16px or in one colour.
-6. **Shortlist 3** on a test-sheet image, plus one mark from your imagination (`references/imagination.md`), each with why it passed and what it says.
-7. **Checkpoint 3**: the user picks. Refine optical balance, spacing and stroke weights; add a small-size variant if needed.
-8. **Export** SVG (colour, black, white, text outlined) and transparent PNGs at 16-1024px, plus `USAGE.md`. Then offer taste-profile entries as in stage 10.
-
-Details, test-sheet layout and export commands: `references/logo.md`.
+Follow `references/logo.md` from start to finish: brief and questions, scout (`--kind logo`), references, 6 to 8 SVG concepts, the test sheet, a shortlist of three plus one from your imagination, checkpoint 3, refining, and export. The rules, checkpoints and taboos above still apply.
 
 ## 3D websites
 
-A 3D site runs the website pipeline with these additions, all detailed in `references/3d.md`:
-
-- **Brief**: write down why 3D earns its place. If a photo, illustration or video would do the job, offer that too.
-- **Scout**: the scout detects 3D briefs and adds needs for Three.js and React Three Fiber, 3D performance, shaders and scroll storytelling.
-- **References**: use the 3D galleries, and capture them with `--frames` to see the camera move.
-- **Directions**: write a world bible (setting, materials, light, palette, camera shot list, the one moment) in `.rda/3d.md`. Each 3D board shows a hero still, materials and a storyboard.
-- **Build**: keep to the budgets for draw calls, triangles, download size, pixel density and idle rendering. Show a poster first, keep all text in HTML, stop motion when reduced motion is requested, and provide a page that works without WebGL.
-- **Self-check**: the audit measures the scene. Look at the `look.mjs` frames shot by shot against the storyboard.
+Run the website pipeline with `references/3d.md` beside it. It adds a world bible in stage 6 (`.rda/3d.md`), budgets, a poster and a no-WebGL version in stage 8, and frames checked shot by shot in stage 9. Text always stays in HTML.
 
 ## Tools, and what to do without them
 
@@ -217,4 +209,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `takes/` (the quick takes), `predictions.md` (what you expected to land, and what did), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).

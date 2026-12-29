@@ -25,13 +25,17 @@ Before looking at anyone else's work, look at what this person already loves. Wr
 - **They light up at:** the past work they're proudest of, anything they praised in this project, their saved inspiration, their taste profile.
 - **They turned down:** anything they called boring, generic or not them.
 
-Look in the project and wherever they point you; ask before opening their other projects. If you find nothing, ask one question: "What's something you've seen or made that you were proud to show people?" If their best work has depth, drama or movement and your directions have none, you've misread them.
+Look in the project and wherever they point you; ask before opening their other projects. Then ask what's missing (`references/questions.md`).
+
+**Copy the reason, never the look.** Ask why that work moves them and what it makes them feel, and find a new way there. A second version of the thing they already have is not a gift. The opposite mistake is as common: a run with 3D, bold colour and plenty of motion was turned down, because it was a clever pun and the person wanted a mood. Movement isn't feeling.
 
 ## 3. See work that moves you
 
 Capture at least **three expressive references while they move** (`look.mjs --frames 6`, or a browser tool), from award galleries or the user's world. For each, write the second it got you, and how that second was made.
 
 A thumbnail in a gallery doesn't count: it shows the colours, not the experience. Neither does a leader's page that is only plain text. When sites don't load, try them in a browser tool, give them longer, or choose others. **A slow connection makes this step slower; it doesn't make it optional.** If you truly can't reach three, tell the user before you design, not after.
+
+This comes after your own first ideas and quick takes, not before them.
 
 ## 4. Give every direction a moment
 
@@ -41,6 +45,7 @@ A moment is the thing that happens which people would describe to somebody else.
 What happens: <one sentence with a verb>
 Why only here: <what about this subject makes it belong to them and nobody else>
 When: <within ten seconds, without hunting for it>
+What they feel: <the feeling in the brief; if it's only "that's clever", keep looking>
 What they'd tell a friend: "You have to see this, it ..."
 How it's made: <technique, download size, and which found skill or plugin helps>
 On a phone, and with reduced motion: <what they get instead; still good>
@@ -67,4 +72,4 @@ Show it moving: give the live page, and a strip of frames (`look.mjs --frames`) 
 
 ## 7. When the answer is "meh"
 
-"Not impressive", "no spark", "looks like everything else": the idea is wrong, not the details. Don't adjust colours or spacing. Say what you misread, go back to step 2, look at something they love, and start from a new moment. Keep only the facts and the content.
+"Not impressive", "no spark", "looks like everything else": the idea is wrong, not the details. Don't adjust colours or spacing. Ask which part missed: the idea, the feeling, the look, or that it isn't them (`references/questions.md`, step 5). Then start from a new moment. Keep only the facts and the content.

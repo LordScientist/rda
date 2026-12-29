@@ -1,6 +1,6 @@
 # Research and reverse design
 
-The goal of research is understanding, not a mood board. For every reference, you should be able to say why it works in terms you can reuse.
+Research starts from the feeling the user chose and the takes that landed (stage 1), and looks for people who achieved that feeling, in any field. The goal is understanding, not a mood board. For every reference, you should be able to say why it works in terms you can reuse.
 
 ## Where to look
 

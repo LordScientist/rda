@@ -8,7 +8,7 @@ It becomes an extra option after the usual two or three, labelled **"My imaginat
 
 ## When
 
-After the usual directions are drafted, so you know what the sensible answers look like and can go somewhere else. Close the references first: no galleries, no leaders, no scouted skills, no taste profile likes. You already know the subject. Now use it.
+Your free ideas from stage 1 are a good place to start: the wildest one that nobody leaned towards may only have been badly shown. Do this after the usual directions are drafted, so you know what the sensible answers look like and can go somewhere else. Close the references first: no galleries, no leaders, no scouted skills, no taste profile likes. You already know the subject. Now use it.
 
 ## 1. Go wide
 
