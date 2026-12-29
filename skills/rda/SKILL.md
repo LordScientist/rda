@@ -16,7 +16,7 @@ Paths are relative to this folder. Work files go in `.rda/` at the project root.
 
 | | Checked by |
 |---|---|
-| Go to the source before designing | `looked.py` |
+| Go to the source before designing, and show that it reached the work | `looked.py` |
 | Install what the job needs, and use it | `equipped.py` |
 | Hold up beside a great target | `dissect.mjs --beside` |
 | Real content and true claims. No gradients on cards, coloured edge stripes, em dashes or generic icons | `audit_page.mjs` |
@@ -45,7 +45,7 @@ python3 scripts/equipped.py .rda/skills.md
 
 Open the picks, drop the misfits, ask once, install them yourself, and read their instructions **before** you build. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
 
-**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open the sites in a browser tool, go inside the best ones, keep short notes, and show the user a wall of pictures. Let them choose **one target**: the site, film or piece they wish were theirs.
+**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open at least ten sources in a browser tool, go inside at least three live sites to the end, keep a picture of each and short notes, and show the user a wall. Let them choose **one target**: the site, film or piece they wish were theirs.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
@@ -58,7 +58,7 @@ python3 scripts/looked.py .rda/research.md
 node scripts/dissect.mjs <target url> --out .rda/match
 ```
 
-**5. Match it.** Build the first screen and its main movement with the user's own content, at the target's level: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. This is where the quality comes from, so spend your time here (`references/match.md`).
+**5. Match it.** Build the first screen and its main movement with the user's own content, at the target's level: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. **Build with the pictures open, never from what you remember of them.** Smaller parts may come from other sources: a project page from one, a transition from another. Write down which picture gave you which part in `.rda/inspired.md`. This is where the quality comes from, so spend your time here (`references/match.md`).
 
 ```bash
 node scripts/dissect.mjs <target url> --beside <your url> --out .rda/match
@@ -72,6 +72,7 @@ node scripts/dissect.mjs <target url> --beside <your url> --out .rda/match
 
 ```bash
 node scripts/audit_page.mjs <url> --out .rda/audit
+python3 scripts/looked.py .rda/research.md --used
 python3 scripts/equipped.py .rda/skills.md --final
 python3 scripts/study.py "<the subject>" --keep .rda/learned.md
 ```

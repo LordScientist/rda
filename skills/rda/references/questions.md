@@ -63,7 +63,7 @@ Words still mislead, so check with pictures before building anything:
 
    Open the addresses in a browser tool, several tabs at once, because loading is the slow part. Scroll past the first screen, and keep a picture of each. **Then go inside the best two or three live sites** and scroll to the end: a cover shows the paint, the inside shows the idea.
 
-   Write what you learned in `.rda/learned.md`, under 700 words, naming the source of each point. **From here on, work from those notes and don't reopen the pictures**: they are what keeps your head clear for the design. Then pass the gate, which isn't optional, and a slow connection only means waiting longer:
+   Write what you learned in `.rda/learned.md`, under 700 words, naming the source of each point. The notes keep your head clear, so you don't need all the pictures at once. **But build with the few you are using open in front of you**: what you remember of a picture is already duller than the picture. Then pass the gate, which isn't optional, and a slow connection only means waiting longer:
 
    ```bash
    python3 scripts/looked.py .rda/research.md

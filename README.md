@@ -102,7 +102,7 @@ node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
   --theme light,dark --sheet
 ```
 
-**Study before designing.** Prepares searches on eight inspiration sites, and starts from what earlier projects learned:
+**Study before designing.** Prepares searches on sixteen inspiration sites, and starts from what earlier projects learned:
 
 ```bash
 python3 scripts/study.py "portfolio website" --feeling "one light carving a face"

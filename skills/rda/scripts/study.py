@@ -14,7 +14,7 @@ The first form
     changes rows that are already there.
 
 The second form keeps your notes in the library for the next project. Notes are short on purpose: they
-stand in for dozens of pictures, so later stages can work without opening them again.
+cover dozens of pictures, so only the few you are really using have to stay open while you build.
 
 Options:
     --feeling "..."    the feeling in words you could photograph (light, gesture, material, space)
@@ -40,12 +40,21 @@ SITES = [
     ("Behance", ["https://www.behance.net/search/projects/{q}"], "whole projects with their thinking. Open the best two, don't stop at covers"),
     ("Dribbble", ["https://dribbble.com/search/{d}"], "polish and motion. Many concepts, and many that look alike"),
     ("Awwwards", ["https://www.awwwards.com/websites/?text={q}"], "real, live, judged sites. Open the best three and move through them"),
+    ("CSS Design Awards", ["https://www.cssdesignawards.com/website-gallery"], "real, live winners from another jury: filter by feature and industry"),
+    ("The FWA", ["https://thefwa.com/"], "the boldest interactive and 3D work"),
     ("Framer Gallery", ["https://www.framer.com/community/gallery/"], "real, live sites by category"),
+    ("Recent", ["https://recent.design/"], "very current web design (Godly's new home)"),
+    ("Minimal Gallery", ["https://minimal.gallery/"], "calm, type-led sites, by tag"),
+    ("Httpster", ["https://httpster.net/"], "well-made sites that aren't chasing awards"),
+    ("One Page Love", ["https://onepagelove.com/inspiration"], "single-page sites, by type"),
+    ("Refero", ["https://refero.design/search?q={q}"], "real product screens and pages"),
+    ("Designspiration", ["https://www.designspiration.com/search/saves/?q={q}"], "print, posters, identity and type: ideas from outside the web"),
     ("Mobbin", ["https://mobbin.com/explore/web/screens"], "how shipped products solve a screen. Searching may need an account: ask the user once"),
     ("Figma Community", ["https://www.figma.com/community/search?query={q}&resource_type=files"], "mostly templates: shows what everybody already has"),
 ]
 HEADINGS = ["What pulls people in", "How it's made", "Seen everywhere", "Worth borrowing"]
 MAX_WORDS, OLD_DAYS = 700, 30
+INSIDE = 3  # live sites to go through to the end, because a cover hides the idea
 COMMON = set("a an the of for and or with in on to my our your website websites site sites web app apps page pages design".split())
 
 
@@ -86,6 +95,7 @@ def start_table(path):
         with open(path, encoding="utf-8") as f:
             text = f.read()
     rows = ["| %s | | | | |" % name for name, _, _ in SITES if not re.search(r"^\|\s*%s\s*\|" % re.escape(name), text, re.M)]
+    rows += ["| Inside: best site %d | the whole site | | | |" % n for n in range(len(re.findall(r"^\|\s*Inside:", text, re.M)) + 1, INSIDE + 1)]
     if not rows:
         return
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -143,8 +153,9 @@ def main(argv):
     start_table(args.research)
     folder = os.path.dirname(args.research) or "."
     print("\nTHEN\n1. Keep a picture of each page and fill in its row in %s.\n2. Write %s, under %d words, with these parts: %s.\n"
-          "   Name the source of each point. From then on, work from these notes, not from the pictures.\n3. Run looked.py on %s, and show the user a wall of the best."
-          % (args.research, os.path.join(folder, "learned.md"), MAX_WORDS, "; ".join(HEADINGS), args.research))
+          "   Name the source of each point.\n3. Go inside the best %d live sites, to the end, and rename their rows (Inside: <site>).\n4. Run looked.py on %s, and show the user a wall of the best.\n"
+          "5. While you build, keep the pictures you are using open beside the work, and note in %s which picture gave you which part."
+          % (args.research, os.path.join(folder, "learned.md"), MAX_WORDS, "; ".join(HEADINGS), INSIDE, args.research, os.path.join(folder, "inspired.md")))
     return 0
 
 

@@ -40,7 +40,7 @@ class Study(unittest.TestCase):
         code, out = self.run_("portfolio website", "--feeling", "light carving a face")
         self.assertEqual(code, 0, out)
         for want in ("pinterest.com/search/pins/?q=portfolio%20website", "pinterest.com/search/pins/?q=light%20carving%20a%20face",
-                     "cosmos.so/search/elements/light%20carving%20a%20face", "behance.net/search/projects/portfolio%20website", "dribbble.com/search/portfolio-website", "awwwards.com", "mobbin.com", "figma.com/community"):
+                     "cosmos.so/search/elements/light%20carving%20a%20face", "behance.net/search/projects/portfolio%20website", "dribbble.com/search/portfolio-website", "awwwards.com", "mobbin.com", "figma.com/community", "cssdesignawards.com", "thefwa.com", "httpster.net", "minimal.gallery", "recent.design", "refero.design", "framer.com/community/gallery", "designspiration.com"):
             self.assertIn(want, out)
 
     def test_starts_the_table_that_the_gate_checks_and_never_overwrites_it(self):
@@ -49,6 +49,7 @@ class Study(unittest.TestCase):
             text = f.read()
         self.assertIn("| Pinterest |", text)
         self.assertIn("| Cosmos |", text)
+        self.assertEqual(text.count("| Inside: "), 3)
         self.write(self.research, text.replace("| Pinterest |", "| Pinterest | mine") + "\nmy own words\n")
         self.run_("portfolio website", "--feeling", "calm")
         with open(self.research) as f:

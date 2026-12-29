@@ -13,17 +13,20 @@ ROWS = {
     "Awwwards": "| Awwwards | portfolio winners | opened | {p}/aw.png | cards orbit in the dark |",
     "Figma Community": "| Figma Community | portfolio website | opened | {p}/fi.png | mostly templates, smiling cut-outs, nothing kept |",
     "Cosmos": "| Cosmos | hand holding object | opened | {p}/co.png | a black egg balanced on grey fingertips |",
+    **{n: "| %s | portfolio | opened | {p}/%s.png | a picture of its own, number %d here |" % (n, n.split()[0 if n == "Minimal Gallery" else -1].lower(), i) for i, n in enumerate(("Framer Gallery", "CSS Design Awards", "Httpster", "Minimal Gallery", "Godly"))},
+    **{"Inside " + n: "| Inside: %s | the whole site | opened | {p}/%s.png | scrolled to the end, room %d of the story |" % (n, n, i) for i, n in enumerate(("one", "two", "three"))},
     "Mobbin": "| Mobbin | web portfolio | refused: needs an account, asked the user | | |",
     "Dribbble": "| Dribbble | portfolio hero | refused: blank page twice, five minutes apart | | |",
 }
 HEAD = "# Research\n## Where I looked\n| Source | Searched for | Result | Picture | What I saw |\n|---|---|---|---|---|\n"
 
 
+PICTURES = ("pin.png", "be.png", "aw.png", "fi.png", "co.png", "gallery.png", "awards.png", "httpster.png", "minimal.png", "godly.png", "one.png", "two.png", "three.png")
 NOTE = "# Portfolios\n## What pulls people in\n- a (Pinterest)\n## How it's made\n- b (Behance)\n## Seen everywhere\n- c (Figma Community)\n## Worth borrowing\n- d (Awwwards)\n"
 
 
 class Looked(unittest.TestCase):
-    def check(self, rows, pictures=("pin.png", "be.png", "aw.png", "fi.png", "co.png"), *more, text=None, note=NOTE):
+    def check(self, rows, pictures=PICTURES, *more, text=None, note=NOTE):
         with tempfile.TemporaryDirectory() as d:
             for i, name in enumerate(pictures):
                 with open(os.path.join(d, name), "wb") as f:
@@ -50,10 +53,10 @@ class Looked(unittest.TestCase):
         rows = [ROWS["Pinterest"], ROWS["Mobbin"], ROWS["Dribbble"]] + ["| %s | x | refused: did not load after two tries | | |" % s for s in ("Behance", "Awwwards", "Figma Community", "Cosmos")]
         code, out = self.check(rows)
         self.assertEqual(code, 1)
-        self.assertIn("1 of at least 5", out)
+        self.assertIn("1 of at least 10", out)
 
     def test_opened_without_a_picture_does_not_count(self):
-        code, out = self.check(ROWS.values(), ("pin.png", "be.png", "aw.png", "co.png"))
+        code, out = self.check(ROWS.values(), tuple(p for p in PICTURES if p != "fi.png"))
         self.assertEqual(code, 1)
         self.assertIn("fi.png", out)
 
@@ -78,6 +81,31 @@ class Looked(unittest.TestCase):
             code, out = self.check(ROWS.values(), note=note)
             self.assertEqual(code, 1)
             self.assertIn("learned.md", out)
+
+    def test_covers_are_not_enough(self):
+        code, out = self.check([v for k, v in ROWS.items() if k != "Inside three"])
+        self.assertEqual(code, 1)
+        self.assertIn("2 of at least 3", out)
+
+    def used(self, table, pictures=PICTURES):
+        with tempfile.TemporaryDirectory() as d:
+            for i, name in enumerate(pictures):
+                with open(os.path.join(d, name), "wb") as f:
+                    f.write(b"\x89PNG" + bytes([i]) * 6000)
+            for name, text in (("research.md", HEAD + "\n".join(ROWS.values()).format(p=".") + "\n"), ("learned.md", NOTE), ("inspired.md", table)):
+                if text is not None:
+                    with open(os.path.join(d, name), "w") as f:
+                        f.write(text)
+            r = subprocess.run([sys.executable, SCRIPT, os.path.join(d, "research.md"), "--used"], capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr
+
+    def test_at_the_end_the_work_shows_what_inspired_it(self):
+        head = "| Part of our page | Picture | What it gave us |\n|---|---|---|\n"
+        row = "| part %d | %s | the light falls from the left and stops at the hand |\n"
+        good = head + "".join(row % (i, p) for i, p in enumerate(PICTURES[:6]))
+        self.assertEqual(self.used(good)[0], 0, self.used(good)[1])
+        for bad in (None, head, head + "".join(row % (i, "pin.png") for i in range(6)), good.replace("be.png", "nowhere.png"), good.replace("the light falls from the left and stops at the hand", "vibe")):
+            self.assertEqual(self.used(bad)[0], 1, bad)
 
     def test_no_table_or_no_file(self):
         self.assertEqual(self.check([], text="# Research\nI looked at lots of sites.\n")[0], 1)

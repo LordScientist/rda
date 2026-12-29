@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Has anybody really looked? A gate to pass before quick takes, and again before direction boards.
+"""Has anybody really looked, and did it reach the work?
 
 Usage:
-    python3 looked.py .rda/research.md
+    python3 looked.py .rda/research.md           before you make anything
+    python3 looked.py .rda/research.md --used    before you finish
 
 Reads the "Where I looked" table and checks it against the pictures on disk:
 
@@ -13,9 +14,19 @@ Reads the "Where I looked" table and checks it against the pictures on disk:
 
 - Every site in SITES needs a row: opened, or refused with a real reason. "Not needed", "slow
   connection" and "enough already" are not reasons: wait longer, or use a browser tool.
-- At least five must be opened, each with its own picture (a path relative to research.md) and a
+- At least ten sources must be opened, each with its own picture (a path relative to research.md) and a
   few words on what was seen in it.
 - learned.md, beside research.md, must hold what was learned, short enough to work from.
+
+- At least three live sites must be gone through to the end ("Inside: <site>" rows).
+
+With --used it also reads inspired.md, beside research.md: which picture gave you which part.
+
+    | Part of our page | Picture | What it gave us |
+    |---|---|---|
+    | the opening | refs/behance-2.png | one small window of daylight in a dark room |
+
+At least five parts, from at least four different pictures. Inspiration that can't be pointed at was memory.
 
 study.py prepares the visit and starts the table.
 
@@ -27,11 +38,12 @@ import os
 import re
 import sys
 
-from study import note_problems
+from study import INSIDE, note_problems
 
 # These have to be visited every time. study.py suggests more.
 SITES = ["Pinterest", "Cosmos", "Behance", "Dribbble", "Awwwards", "Mobbin", "Figma Community"]
-OPENED_MIN, SEEN_WORDS, PICTURE_BYTES = 5, 5, 5000
+OPENED_MIN, SEEN_WORDS, PICTURE_BYTES = 10, 5, 5000
+PARTS_MIN, SOURCES_MIN = 5, 4
 NOT_A_REASON = re.compile(r"not needed|no need|unnecessary|slow|enough|skip|no time|not relevant|later|n/?a\b", re.I)
 
 
@@ -53,7 +65,7 @@ def check(path):
         table = rows(f.read())
     if not table:
         return ['%s has no "Where I looked" table.' % path], 0
-    todo, opened, seen_before = [], 0, set()
+    todo, opened, inside, seen_before = [], 0, 0, set()
     for site in SITES:
         if not any(site.split()[0].lower() in name.lower() for name in table):
             todo.append("%s isn't in the table. Open it, search for the subject and the feeling, and keep a picture." % site)
@@ -75,6 +87,8 @@ def check(path):
             todo.append("%s uses the same picture as another site." % name)
         elif len(saw.split()) < SEEN_WORDS:
             todo.append("%s: say what you saw in the picture, in a few words that would fit no other picture." % name)
+        elif name.lower().startswith("inside"):
+            inside += 1
         else:
             opened += 1
         seen_before.add(print_)
@@ -84,21 +98,54 @@ def check(path):
     else:
         with open(notes, encoding="utf-8") as f:
             todo += ["learned.md: %s." % p for p in note_problems(f.read())]
+    if inside < INSIDE:
+        todo.append("%d of at least %d live sites were gone through to the end (rows named \"Inside: <site>\")." % (inside, INSIDE))
     if opened < OPENED_MIN:
         todo.append("%d of at least %d sites were really opened and looked at." % (opened, OPENED_MIN))
     return todo, opened
 
 
+def use_problems(path):
+    """Whether inspired.md says which picture gave which part of the work."""
+    file = os.path.join(os.path.dirname(os.path.abspath(path)), "inspired.md")
+    if not os.path.isfile(file):
+        return ["inspired.md is missing: say which picture gave you which part of the work."]
+    todo, sources, parts = [], set(), 0
+    with open(file, encoding="utf-8") as f:
+        for line in f:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if not line.strip().startswith("|") or len(cells) < 3 or set(cells[0]) <= set("-: ") or cells[1].lower() == "picture":
+                continue
+            picture = os.path.join(os.path.dirname(file), cells[1])
+            if not os.path.isfile(picture):
+                todo.append("%s: there is no picture at %s." % (cells[0], cells[1]))
+            elif len(cells[2].split()) < SEEN_WORDS:
+                todo.append("%s: say what %s gave you, exactly enough to find it in both." % (cells[0], cells[1]))
+            else:
+                parts += 1
+                sources.add(os.path.realpath(picture))
+    if parts < PARTS_MIN or len(sources) < SOURCES_MIN:
+        todo.append("%d parts from %d pictures; it takes at least %d parts from %d." % (parts, len(sources), PARTS_MIN, SOURCES_MIN))
+    return todo
+
+
 def main(argv):
+    used = "--used" in argv
+    argv = [a for a in argv if a != "--used"]
     if len(argv) != 1:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 1
     todo, opened = check(argv[0])
+    if used:
+        todo += use_problems(argv[0])
     if todo:
-        print("NOT YET. Don't make takes or boards until this is done:")
+        print("NOT YET. %s until this is done:" % ("Don't call it finished" if used else "Don't make anything"))
         for t in todo:
             print("  - " + t)
         return 1
+    if used:
+        print("USED: every part of the work points at what inspired it.")
+        return 0
     print("LOOKED: %d sites opened, with pictures. Now show the user the best of them before you make anything." % opened)
     return 0
 
