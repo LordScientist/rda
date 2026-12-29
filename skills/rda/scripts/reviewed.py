@@ -5,7 +5,8 @@ Usage:
     python3 reviewed.py .rda/reviews
 
 The one who built it can't judge it. Send at least two specialists as subagents, each new to the work and
-each with one subject (references/specialists.md), then a final one. Each writes a file in .rda/reviews:
+each with one subject (references/specialists.md), then a final one. Each writes a file in .rda/reviews,
+under any name. "Looked at" paths start from that folder:
 
     # Review: motion
     Reviewer: motion specialist, agent a81f
@@ -13,8 +14,9 @@ each with one subject (references/specialists.md), then a final one. Each writes
     Verdict: fix first
     - The title and the picture move at once, so neither is seen. Answer: fixed, the picture now waits for the title
 
-The reviewer writes the points; you add the answers: fixed, and how, or why not. The last review has to say
-"Verdict: ship". Put the agent's id on the Reviewer line, so that two names for one agent count once.
+The reviewer writes the points; you add the answers: fixed, and how, or why not. Points under a heading like
+"Good: keep these" or "Not checked" need no answer. The final reviewer adds a line "Round: final", and has to
+say "Verdict: ship". Put the agent's id on the Reviewer line, so that two names for one agent count once.
 Exit codes: 0 passed, 1 not yet. Standard library only.
 """
 import glob
@@ -22,12 +24,28 @@ import os
 import re
 import sys
 
-SELF = re.compile(r"^\W*$|\b(me|self|myself|same agent|lead|i did)\b", re.I)
+from study import read
+
+SELF = re.compile(r"^\W*$|\b(me|self|myself|same agent|lead agent|the builder|i did)\b", re.I)
+NOT_POINTS = re.compile(r"good|keep|also seen|not checked|could ?n.t check", re.I)
 
 
 def field(text, name):
     m = re.search(r"^%s:[ \t]*(.*)$" % name, text, re.M | re.I)
     return m.group(1).strip() if m else ""
+
+
+def points_in(text):
+    """The findings: list items, with their wrapped lines, except those under headings such as "Good: keep these"."""
+    points, counting = [], True
+    for line in text.splitlines():
+        if line.startswith("#"):
+            counting = not NOT_POINTS.search(line)
+        elif re.match(r"[-*] ", line) and counting:
+            points.append(line)
+        elif points and counting and line.startswith((" ", "\t")) and line.strip():
+            points[-1] += " " + line.strip()
+    return points
 
 
 def check(folder):
@@ -36,29 +54,28 @@ def check(folder):
         return ["Nobody has looked at this but the one who made it. Send at least two specialists as subagents now."]
     todo, people, ship = [], set(), False
     for path in files:
-        name = os.path.basename(path)
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
-        who, verdict = field(text, "Reviewer"), field(text, "Verdict").lower()
-        points = [line for line in text.splitlines() if line.startswith("- ")]
+        name, raw = os.path.basename(path), read(path)
+        text = re.sub(r"^\*\*(\w[\w ]*):\*\*", r"\1:", raw, flags=re.M)  # **Reviewer:** is fine too
+        who, verdict, last = field(text, "Reviewer"), field(text, "Verdict").lower(), field(text, "Round").lower().startswith("final")
+        points = points_in(text)
         pictures = [os.path.join(folder, p.strip()) for p in field(text, "Looked at").split(",") if p.strip()]
         if SELF.search(who):
-            todo.append("%s: the one who built it can't review it. Send a new subagent, and write its id." % name)
+            todo.append("%s: the Reviewer line needs a subagent who didn't build it, with its id." % name)
         elif not pictures or not all(os.path.isfile(p) for p in pictures):
-            todo.append("%s: say which pictures were looked at, with paths that exist." % name)
+            todo.append("%s: say which pictures were looked at, with paths that exist (from %s)." % (name, folder))
         elif not verdict.startswith("ship") and len(points) < 3:
             todo.append("%s: %d points is not a review. Ask for the three most serious, with the place on the picture." % (name, len(points)))
         else:
-            agent = re.search(r"agent[ :]*([\w-]+)", who, re.I)
+            agent = re.search(r"\bagent(?:\s+id)?[ :]*([\w-]+)", who, re.I)
             people.add(agent.group(1).lower() if agent else who.lower())
-            ship = verdict.startswith("ship")  # the last file read is the last word
-        open_points = [p for p in points if len(re.split(r"answer:", p, flags=re.I)[-1].split()) < 3 or "answer:" not in p.lower()]
-        if open_points:
-            todo.append("%s: %d points have no answer. Fix each, or say why not." % (name, len(open_points)))
+            ship |= last and verdict.startswith("ship")
+        waiting = [p for p in points if "answer:" not in p.lower() or len(re.split(r"answer:\**", p, flags=re.I)[-1].split()) < 3]
+        if waiting:
+            todo.append("%s: %d points have no answer of three words or more. Fix each, or say why not." % (name, len(waiting)))
     if len(people) < 3:
         todo.append("%d separate reviewers; it takes three: two specialists, and a final one who is new to it." % len(people))
     if not ship:
-        todo.append('The last review doesn\'t say "Verdict: ship". Fix what it found and send a new reviewer.')
+        todo.append('No review with "Round: final" says "Verdict: ship" yet. Fix what was found, then send a new subagent for the final word.')
     return todo
 
 

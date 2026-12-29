@@ -39,6 +39,8 @@ class Equipped(unittest.TestCase):
     def test_the_user_may_decline_and_a_misfit_may_be_dropped_with_a_reason(self):
         self.assertEqual(self.check(TYPE + "| bold/web#awwwards | declined by the user | | |\n")[0], 0)
         self.assertEqual(self.check(TYPE + "| bold/web#awwwards | dropped: only works with React, and this site is plain HTML | | |\n")[0], 0)
+        for fair in ("React only", "the user already has a good enough skill for type"):
+            self.assertEqual(self.check(TYPE + "| bold/web#awwwards | dropped: %s | | |\n" % fair)[0], 0, fair)
         for lazy in ("dropped", "dropped: not needed", "dropped: enough already"):
             self.assertEqual(self.check(TYPE + "| bold/web#awwwards | %s | | |\n" % lazy)[0], 1, lazy)
 
@@ -54,6 +56,17 @@ class Equipped(unittest.TestCase):
         r = subprocess.run([sys.executable, SCRIPT, "/nowhere/skills.md"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 1)
         self.assertIn("scout", r.stdout)
+        self.assertNotIn("Traceback", self.check("", scout=[])[1])
+
+    def test_a_new_row_never_joins_the_last_one(self):
+        sys.path.insert(0, os.path.dirname(SCRIPT))
+        import equipped
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "skills.md")
+            with open(path, "w") as f:
+                f.write(HEAD + "| a/b | declined by the user | | |")
+            equipped.start_table(path, [("c/d", False)])
+            self.assertEqual(set(equipped.rows(path)), {"a/b", "c/d"})
 
 
 if __name__ == "__main__":

@@ -7,27 +7,41 @@ Usage:
 
 Reads .rda/ in the current folder (or --dir PATH). Runs looked.py, equipped.py and reviewed.py, which say
 exactly what is missing. Exit codes: 0 open, 1 closed.
+
+When something truly can't be done, tell the user what happened and let them decide. Only if they let it go,
+write it in .rda/waived.md with their own words. The gate then opens and says so out loud:
+
+    - sources: five of them refuse this country. User: "fine, go on without them"
+    - tools: skills.sh is down today. User: "skip it"
+    - reviewers: this setup can't start subagents. User: "I'll check it myself"
 """
 import os
+import re
 import sys
 
 import equipped
 import looked
 import reviewed
+from study import read
 
 
 def main(argv):
-    folder = argv[argv.index("--dir") + 1] if "--dir" in argv else ".rda"
-    if not argv or argv[0] not in ("start", "finish"):
+    folder = (argv + [""])[argv.index("--dir") + 1] if "--dir" in argv else ".rda"
+    if not argv or argv[0] not in ("start", "finish") or not folder:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 1
     finish, at = argv[0] == "finish", lambda name: os.path.join(folder, name)
-    closed = looked.main([at("research.md")] + ["--used"] * finish)
-    closed |= equipped.main([at("skills.md")] + ["--final"] * finish)
+    waived = dict(re.findall(r"^- (sources|tools|reviewers): (.+? User: [\"\u201c].{2,})$", read(at("waived.md")), re.M)) if os.path.isfile(at("waived.md")) else {}
+    checks = {"sources": lambda: looked.main([at("research.md")] + ["--used"] * finish), "tools": lambda: equipped.main([at("skills.md")] + ["--final"] * finish)}
     if finish:
-        closed |= reviewed.main([at("reviews")])
-    print("\nGATE %s." % ("CLOSED" if closed else "OPEN"))
-    return closed
+        checks["reviewers"] = lambda: reviewed.main([at("reviews")])
+    closed = [name for name, run in checks.items() if run()]
+    let_go = [name for name in closed if name in waived]
+    if set(closed) - set(let_go):
+        print("\nGATE CLOSED: %s." % ", ".join(n for n in closed if n not in waived))
+        return 1
+    print("\nGATE OPEN" + (", but the user let go of: %s\n%s" % (", ".join(let_go), "\n".join("  %s: %s" % (n, waived[n]) for n in let_go)) if let_go else "."))
+    return 0
 
 
 if __name__ == "__main__":

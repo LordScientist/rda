@@ -40,20 +40,23 @@ import os
 import re
 import sys
 
-from study import LIVE, SITES, note_problems
+from study import LIVE, SITES, is_lazy, note_problems, read
 
 # Every source is visited every time: opened, or refused for a reason that isn't yours.
 OPENED_SHARE, SEEN_WORDS, PICTURE_BYTES = 0.75, 5, 5000
 PARTS_MIN, SOURCES_MIN = 5, 4
-NOT_A_REASON = re.compile(r"not needed|no need|unnecessary|slow|enough|skip|no time|not relevant|later|n/?a\b", re.I)
 
 
 def rows(text):
-    """The table's rows as {source: [searched, result, picture, saw]}."""
-    found = {}
+    """The rows of the "| Source |" table as {source: [searched, result, picture, saw]}. Other tables are left alone."""
+    found, inside_it = {}, False
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if line.strip().startswith("|") and len(cells) >= 3 and not set(cells[0]) <= set("-: ") and cells[0].lower() != "source":
+        if not line.strip().startswith("|"):
+            inside_it = False
+        elif cells[0].lower() == "source":
+            inside_it = True
+        elif inside_it and len(cells) >= 3 and not set(cells[0]) <= set("-: "):
             found[cells[0]] = (cells[1:] + ["", "", ""])[:4]
     return found
 
@@ -62,8 +65,7 @@ def check(path):
     """What still has to be done, as a list of plain sentences, and how many sites were really opened."""
     if not os.path.isfile(path):
         return ["%s doesn't exist. Look first, and write down where." % path], 0
-    with open(path, encoding="utf-8") as f:
-        table = rows(f.read())
+    table = rows(read(path))
     sites = [name for name, _, _ in SITES]
     enough = round(len(sites) * OPENED_SHARE)
     if not table:
@@ -77,8 +79,10 @@ def check(path):
             continue  # counted below
         if not result.lower().startswith("opened"):
             why = re.sub(r"^(refused|blocked|closed)\W*", "", result, flags=re.I)
-            if len(why.split()) < 3 or NOT_A_REASON.search(why):
-                todo.append('%s: "%s" isn\'t a reason. Wait longer or use a browser tool, then say what really happened.' % (name, why or result))
+            if is_lazy(why):
+                todo.append('%s: "%s" isn\'t a reason. Wait longer or use a browser tool, then say in three words or more what really happened.' % (name, why or result))
+            elif name.lower().startswith("inside"):
+                todo.append("%s refused: go through another site from the same gallery instead." % name)
             continue
         file = os.path.join(os.path.dirname(os.path.abspath(path)), picture)
         if not picture or not os.path.isfile(file) or os.path.getsize(file) < PICTURE_BYTES:
@@ -100,8 +104,7 @@ def check(path):
     if not os.path.isfile(notes):
         todo.append("learned.md is missing: write down what you learned, or the next stage starts from nothing.")
     else:
-        with open(notes, encoding="utf-8") as f:
-            todo += ["learned.md: %s." % p for p in note_problems(f.read())]
+        todo += ["learned.md: %s." % p for p in note_problems(read(notes))]
     if inside < live:
         todo.append("%d of %d live sites were gone through to the end: the best one from each live gallery you opened (rows named \"Inside: <site>\")." % (inside, live))
     if opened < enough:
@@ -109,14 +112,26 @@ def check(path):
     return todo, opened
 
 
+def new_pairs(cells, file, seen):
+    """Whether this part has two real side by side pictures that no other part has used."""
+    prints = set()
+    for name in (cells + [""] * 2)[3].split(","):
+        path = os.path.join(os.path.dirname(file), name.strip())
+        if name.strip() and os.path.isfile(path) and os.path.getsize(path) >= PICTURE_BYTES:
+            with open(path, "rb") as f:
+                prints.add(hashlib.sha256(f.read()).hexdigest())
+    fresh = prints - seen
+    seen |= prints
+    return len(fresh) >= 2
+
+
 def use_problems(path):
     """Whether inspired.md says which picture gave which part of the work."""
     file = os.path.join(os.path.dirname(os.path.abspath(path)), "inspired.md")
     if not os.path.isfile(file):
         return ["inspired.md is missing: say which picture gave you which part of the work."]
-    todo, sources, parts = [], set(), 0
-    with open(file, encoding="utf-8") as f:
-        for line in f:
+    todo, sources, parts, pairs = [], set(), 0, set()
+    for line in read(file).splitlines():
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if not line.strip().startswith("|") or len(cells) < 3 or set(cells[0]) <= set("-: ") or cells[1].lower() == "picture":
                 continue
@@ -125,8 +140,8 @@ def use_problems(path):
                 todo.append("%s: there is no picture at %s." % (cells[0], cells[1]))
             elif len(cells[2].split()) < SEEN_WORDS:
                 todo.append("%s: say what %s gave you, exactly enough to find it in both." % (cells[0], cells[1]))
-            elif len({p for p in (os.path.realpath(os.path.join(os.path.dirname(file), c.strip())) for c in (cells + [""] * 2)[3].split(",") if c.strip()) if os.path.isfile(p)}) < 2:
-                todo.append("%s: compare it with %s, fix the gap, and compare again: two side by side pictures." % (cells[0], cells[1]))
+            elif not new_pairs(cells, file, pairs):
+                todo.append("%s: compare it with %s, fix the gap, and compare again: two side by side pictures of its own, made with pair.mjs." % (cells[0], cells[1]))
             elif len((cells + [""] * 2)[4].split()) < SEEN_WORDS:
                 todo.append("%s: say what you fixed after looking at the two together." % cells[0])
             else:

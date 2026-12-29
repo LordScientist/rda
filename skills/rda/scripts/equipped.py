@@ -26,13 +26,13 @@ import os
 import re
 import sys
 
-LAZY = re.compile(r"not needed|no need|enough|skip|no time|later|unnecessary", re.I)
+from study import LAZY
 
 
 def rows(path):
     table = {}
     if os.path.isfile(path):
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:
                 cells = [c.strip() for c in line.strip().strip("|").split("|")]
                 if line.strip().startswith("|") and len(cells) >= 2 and "/" in cells[0]:
@@ -47,9 +47,13 @@ def start_table(path, picks):
         if name not in known:
             new.append("| %s | %s| | |\n" % (name, "already here " if here else ""))
     if new:
-        fresh = not os.path.isfile(path)
+        fresh, gap = not os.path.isfile(path), ""
+        if not fresh:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+            gap = "\n" if text and not text.endswith("\n") else ""
         with open(path, "a", encoding="utf-8") as f:
-            f.write(("# Skills and plugins\n\n| Name | Decision | Read | Used for |\n|---|---|---|---|\n" if fresh else "") + "".join(new))
+            f.write(gap + ("# Skills and plugins\n\n| Name | Decision | Read | Used for |\n|---|---|---|---|\n" if fresh else "") + "".join(new))
 
 
 def main(argv):
@@ -61,6 +65,8 @@ def main(argv):
     try:
         with open(scout, encoding="utf-8") as f:
             report = json.load(f)
+        if not isinstance(report, dict):
+            raise ValueError
     except (OSError, ValueError):
         print("NOT YET. There is no scout.json beside %s: run the scout with --save first." % args.table)
         return 1
@@ -77,8 +83,8 @@ def main(argv):
                 ready += 1
         elif low.startswith("dropped"):
             why = re.sub(r"^dropped\W*", "", decision, flags=re.I)
-            if len(why.split()) < 4 or LAZY.search(why):
-                todo.append('%s: "%s" isn\'t a reason. Open its page and say what doesn\'t fit.' % (pick["id"], decision))
+            if len(why.split()) < 2 or LAZY.search(why):
+                todo.append('%s: "%s" isn\'t a reason. Open its page and say what doesn\'t fit, in two words or more.' % (pick["id"], decision))
         elif not low.startswith("declined"):
             todo.append("%s: no decision yet. Open its page, then ask the user for all installs in one message." % pick["id"])
     if todo:

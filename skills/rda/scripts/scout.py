@@ -277,7 +277,9 @@ def plugin_install(plugin):
     if status != 200 or not isinstance(data, dict) or not data.get("name"):
         return None
     names = [p.get("name") for p in data.get("plugins") or [] if isinstance(p, dict) and p.get("name")]
-    name = names[0] if plugin.get("whole") and names else plugin["skillId"]
+    name = plugin["skillId"]
+    if plugin.get("whole") and len(names) == 1:
+        name = names[0]  # a repository found on GitHub, holding one plugin under another name
     if name not in names:
         return None
     return ["claude plugin marketplace add %s" % plugin["source"], "claude plugin install %s@%s" % (name, data["name"])]

@@ -60,6 +60,22 @@ INSIDE = len(LIVE)
 COMMON = set("a an the of for and or with in on to my our your website websites site sites web app apps page pages design".split())
 
 
+REAL_REASON = re.compile(r"\b(40[134]|429|45\d|5\d\d|captcha|sign[- ]?in|log[- ]?in|account|blocked|blocks|refus\w*|rate.?limit\w*|forbidden|paywall|bot check|human check|closed|offline)\b", re.I)
+LAZY = re.compile(r"\b(not needed|no need|unnecessary|skip(ped)?|no time|not relevant|too slow|slow (connection|network|internet)|enough( \w+)? already|enough references|later|n/a)\b", re.I)
+
+
+def is_lazy(reason, least=3):
+    """Whether a reason is no reason. A real refusal counts, however few words it takes."""
+    if REAL_REASON.search(reason):
+        return False
+    return len(reason.split()) < least or bool(LAZY.search(reason))
+
+
+def read(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
 def note_problems(text):
     """What is wrong with a page of notes, as plain sentences."""
     problems = []
@@ -94,8 +110,7 @@ def start_table(path):
     """Create the table, or add only the sites it doesn't mention yet."""
     text = ""
     if os.path.isfile(path):
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
+        text = read(path)
     rows = ["| %s | | | | |" % name for name, _, _ in SITES if not re.search(r"^\|\s*%s\s*\|" % re.escape(name), text, re.M)]
     rows += ["| Inside: the best of %s | the whole site | | | |" % LIVE[n] for n in range(len(re.findall(r"^\|\s*Inside:", text, re.M)), INSIDE)]
     if not rows:
@@ -104,7 +119,9 @@ def start_table(path):
     head = "| Source | Searched for | Result | Picture | What I saw |\n|---|---|---|---|---|\n"
     if "| Source |" in text:
         lines = text.splitlines()
-        last = max(i for i, line in enumerate(lines) if line.strip().startswith("|"))
+        last = next(i for i, line in enumerate(lines) if line.strip().startswith("| Source |"))
+        while last + 1 < len(lines) and lines[last + 1].strip().startswith("|"):
+            last += 1
         text = "\n".join(lines[: last + 1] + rows + lines[last + 1:]) + "\n"
     else:
         text = (text.rstrip() + "\n\n" if text else "# Research\n") + "## Where I looked\n" + head + "\n".join(rows) + "\n"
@@ -124,8 +141,7 @@ def main(argv):
         if not os.path.isfile(args.keep):
             print("%s doesn't exist." % args.keep)
             return 1
-        with open(args.keep, encoding="utf-8") as f:
-            text = f.read()
+        text = read(args.keep)
         problems = note_problems(text)
         if problems:
             print("Not kept: " + "; ".join(problems) + ".")
@@ -139,8 +155,7 @@ def main(argv):
         return 0
 
     for path, age in earlier_notes(args.subject):
-        with open(path, encoding="utf-8") as f:
-            text = f.read().strip()
+        text = read(path).strip()
         state = "%d days old: visit every site again, then update it" % age if age > OLD_DAYS else "%d days old, still fresh: use it, and visit the sites for something new, not to learn it again" % age
         print("ALREADY LEARNED  %s (%s)\n\n%s\n" % (path, state, text))
 

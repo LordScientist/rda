@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPTS = os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts")
+SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
 
 
 class Gate(unittest.TestCase):
@@ -19,17 +19,35 @@ class Gate(unittest.TestCase):
                 for w in words:
                     self.assertIn(w, r.stdout)
 
+    def test_what_the_user_let_go_is_said_out_loud(self):
+        with tempfile.TemporaryDirectory() as d:
+            def gate(text):
+                with open(os.path.join(d, "waived.md"), "w") as f:
+                    f.write(text)
+                r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir", d], capture_output=True, text=True)
+                return r.returncode, r.stdout
+            self.assertEqual(gate("- sources: five sites refuse this country\n- tools: skills.sh is down\n")[0], 1, "the user's own words are needed")
+            code, out = gate('- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
+            self.assertEqual(code, 0, out)
+            self.assertIn("OPEN, but the user let go of: sources, tools", out)
+
+    def test_a_missing_folder_name_is_not_a_crash(self):
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("Traceback", r.stderr)
+
     @unittest.skipUnless(shutil.which("node"), "needs Node")
     def test_pair_puts_the_picture_and_the_page_side_by_side(self):
         with tempfile.TemporaryDirectory() as d:
             page, out = os.path.join(d, "p.html"), os.path.join(d, "pairs", "a-1.png")
             with open(page, "w") as f:
                 f.write("<!doctype html><title>x</title><body style='margin:0;background:#224466'><h1 style='font-size:90px'>Ours</h1>")
-            ref = os.path.join(SCRIPTS, "..", "..", "..", ".claude-plugin", "icon.png")
+            ref = os.path.abspath(os.path.join(SCRIPTS, "..", "..", "..", ".claude-plugin", "icon.png"))
             r = subprocess.run(["node", os.path.join(SCRIPTS, "pair.mjs"), ref, page, "--out", out], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertGreater(os.path.getsize(out), 3000)
-            self.assertEqual(subprocess.run(["node", os.path.join(SCRIPTS, "pair.mjs"), "none.png", page], capture_output=True).returncode, 2)
+            self.assertEqual(subprocess.run(["node", os.path.join(SCRIPTS, "pair.mjs"), "none.png", page], capture_output=True, cwd=d).returncode, 2)
+            self.assertEqual(subprocess.run(["node", os.path.join(SCRIPTS, "pair.mjs"), ref, "none.png"], capture_output=True, cwd=d).returncode, 2)
 
 
 if __name__ == "__main__":

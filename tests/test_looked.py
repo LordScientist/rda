@@ -65,6 +65,9 @@ class Looked(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_lazy_reasons_are_not_reasons(self):
+        for why in ("rate limited, says try again later", "HTTP 403", "CAPTCHA wall", "blocked for visitors in China", "asks for a sign-in"):
+            rows = [ROWS[k] for k in ROWS if k != "Mobbin"] + ["| Mobbin | - | refused: %s | | |" % why]
+            self.assertEqual(self.check(rows)[0], 0, why)
         for why in ("not needed", "slow connection", "enough references already", "skipped", ""):
             rows = [ROWS[k] for k in ROWS if k != "Mobbin"] + ["| Mobbin | - | refused: %s | | |" % why]
             code, out = self.check(rows)
@@ -81,6 +84,17 @@ class Looked(unittest.TestCase):
             code, out = self.check(ROWS.values(), note=note)
             self.assertEqual(code, 1)
             self.assertIn("learned.md", out)
+
+    def test_other_tables_in_the_file_are_left_alone(self):
+        text = "# Research\n## Teardowns\n| Reference | Type | Grid |\n|---|---|---|\n| Studio A | serif | 12 columns |\n\n" + HEAD.split("\n", 1)[1] + "\n".join(ROWS.values()).format(p=".") + "\n\n| Studio B | sans | none |\n"
+        code, out = self.check([], text=text)
+        self.assertEqual(code, 0, out)
+
+    def test_a_site_that_refuses_to_be_gone_through_is_replaced(self):
+        rows = [v for k, v in ROWS.items() if k != "Inside 7"] + ["| Inside: closed site | the whole site | refused: HTTP 403 | | |"]
+        code, out = self.check(rows)
+        self.assertEqual(code, 1)
+        self.assertIn("another", out)
 
     def test_no_source_is_left_out(self):
         code, out = self.check([v for k, v in ROWS.items() if k not in ("Refero", "The FWA")])
@@ -107,11 +121,11 @@ class Looked(unittest.TestCase):
 
     def test_at_the_end_the_work_shows_what_inspired_it(self):
         head = "| Part of our page | Picture | What it gave us | Side by side | Fixed after looking |\n|---|---|---|---|---|\n"
-        row = "| part %d | %s | the light falls from the left and stops at the hand | httpster.png, recent.png | our light was too even, now it falls off |\n"
-        good = head + "".join(row % (i, p) for i, p in enumerate(PICTURES[:6]))
+        row = "| part %d | %s | the light falls from the left and stops at the hand | %s, %s | our light was too even, now it falls off |\n"
+        good = head + "".join(row % (i, p, "in%d.png" % i, PICTURES[6 + i]) for i, p in enumerate(PICTURES[:5]))
         self.assertEqual(self.used(good)[0], 0, self.used(good)[1])
-        for bad in (None, head, head + "".join(row % (i, "pin.png") for i in range(6)), good.replace("be.png", "nowhere.png"), good.replace("the light falls from the left and stops at the hand", "vibe"),
-                    good.replace("httpster.png, recent.png", "httpster.png"), good.replace("httpster.png, recent.png", ""), good.replace("our light was too even, now it falls off", "")):
+        for bad in (None, head, head + "".join(row % (i, "pin.png", "in%d.png" % i, PICTURES[6 + i]) for i in range(5)), head + "".join(row % (i, p, "in1.png", "in2.png") for i, p in enumerate(PICTURES[:5])), good.replace("be.png", "nowhere.png"), good.replace("the light falls from the left and stops at the hand", "vibe"),
+                    good.replace("in0.png, ", ""), good.replace("in0.png", "in0.png/none"), good.replace("our light was too even, now it falls off", "")):
             self.assertEqual(self.used(bad)[0], 1, bad)
 
     def test_no_table_or_no_file(self):

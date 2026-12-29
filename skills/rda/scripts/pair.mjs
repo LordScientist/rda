@@ -19,6 +19,7 @@ const args = process.argv.slice(2), VALUED = ["--out", "--at", "--select", "--wa
 const opt = (n, d) => { const i = args.indexOf(n); return i === -1 ? d : args[i + 1]; };
 const [ref, mine] = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1])), out = opt("--out", ".rda/pairs/pair-1.png");
 if (!ref || !mine || !existsSync(ref)) { console.error(ref && !existsSync(ref) ? `No picture at ${ref}` : "Usage: node pair.mjs <picture> <picture or page> [--at 0-100] [--select CSS] [--out FILE]"); process.exit(2); }
+if (!/^[a-z]+:\/\//i.test(mine) && !existsSync(mine)) { console.error(`Nothing at ${mine}`); process.exit(2); }
 let b;
 const tmp = mkdtempSync(join(tmpdir(), "rda-pair-"));
 try {

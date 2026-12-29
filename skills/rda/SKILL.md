@@ -23,7 +23,7 @@ Paths are relative to this folder. Work files go in `.rda/` at the project root.
 | Real content and true claims. No gradients on cards, coloured edge stripes, em dashes or generic icons | `audit_page.mjs` |
 | Ask before installing, paying, publishing or deleting | the user |
 
-**No gate, no work.** Run `python3 scripts/gate.py start` before you make anything and `python3 scripts/gate.py finish` before you call it finished, and paste what each one prints into your message. A closed gate lists what's missing: do it, don't explain it away. If something truly can't be done, say so to the user and let them decide. A precise change or a known job doesn't need the gates.
+**No gate, no work.** Run `python3 scripts/gate.py start` before you make anything and `python3 scripts/gate.py finish` before you call it finished, and paste what each one prints into your message. A closed gate lists what's missing: do it, don't explain it away. If something truly can't be done, tell the user and let them decide; `gate.py` shows how to record it in their own words. A precise change or a known job doesn't need the gates.
 
 **Free.** Everything else: the idea, composition, colour, type, motion, how you build it, in what order. The guides in `references/` are help for when you're stuck, not rules to obey. Open one when you need it. If your judgement says otherwise, follow it and say why in a line. You know a great deal; use all of it.
 
@@ -88,7 +88,7 @@ Say plainly what you skipped, what isn't finished, and what you're unsure of. 0 
 
 ## Other jobs
 
-- **Logo**: `references/logo.md`. **3D**: `references/3d.md`.
+- **Logo**: `references/logo.md`, with its own sources; the gates are for screens. **3D**: `references/3d.md`.
 - **Audit only**: capture every screen, run the audit, then `references/specialists.md`.
 
 ## Guides, for when you need one

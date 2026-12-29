@@ -311,6 +311,12 @@ class ManyPlaces(unittest.TestCase):
         self.assertEqual(got["immersive-web"]["install"], ["claude plugin marketplace add new/immersive-web", "claude plugin install immersive-web-pack@immersive-web-market"])
         self.assertNotIn("tax", got)
 
+    def test_never_installs_the_wrong_plugin_of_a_repository(self):
+        with mock.patch.object(scout, "fetch", return_value=(200, {"name": "mk", "plugins": [{"name": "database-tools"}, {"name": "landing-design"}]})):
+            pick = lambda name: scout.plugin_install({"source": "x/" + name, "skillId": name, "whole": True})
+            self.assertEqual(pick("landing-design")[1], "claude plugin install landing-design@mk")
+            self.assertIsNone(pick("something-else"))
+
     def test_says_which_places_answered(self):
         down = lambda u: 503 if "awesomeclaudeplugins" in u else None
         _, r = run(Network(official=self.OFFICIAL, fail=down), PORTFOLIO)
