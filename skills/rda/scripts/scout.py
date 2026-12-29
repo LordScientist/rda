@@ -8,8 +8,8 @@ Usage:
 
 What it does, in order:
 
- 1. Builds many short searches: a set for the kind of job (website, 3d or
-    logo, defined in scout_needs.json) plus searches made from the brief's own
+ 1. Builds many short searches: a set for the kind of job (website, 3d,
+    motion or logo, defined in scout_needs.json) plus searches made from the brief's own
     words and any --need given. The directory returns nothing for long phrases,
     so volume comes from many short queries.
  2. Collects every result from skills.sh (often several hundred skills), plus
@@ -35,7 +35,8 @@ What it does, in order:
     Only candidates with relevance >= 0.45 and no failed audit are eligible,
     and only eligible ones with a final score >= 0.6 are recommended.
  4b. Meanwhile, searches the Claude Code plugin directory
-    (awesomeclaudeplugins.com, about 290,000 plugins) for the same needs. Plugins
+    (awesomeclaudeplugins.com, about 290,000 plugins), Anthropic's official and
+    community directories, and GitHub, for the same needs. Plugins
     have no install counts or audits, so they are scored on relevance, stars
     (a marketplace's stars are shared among its plugins) and recent updates,
     and listed apart, with install commands confirmed from the repository.
@@ -79,6 +80,8 @@ import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
+import equipped
+
 # skills.sh moved to www.skills.sh in December 2026; the bare domain redirects there.
 SEARCH_URL = "https://www.skills.sh/api/search?q=%s&limit=%d"
 PAGE_URL = "https://www.skills.sh/%s/%s"
@@ -90,7 +93,11 @@ UA = "Mozilla/5.0 (compatible; rda-scout)"
 PLUGIN_SEARCH_URL = "https://awesomeclaudeplugins.com/api/catalog?q=%s&sort=stars-desc&pageSize=30"
 PLUGIN_PAGE_URL = "https://awesomeclaudeplugins.com/%s"
 MARKETPLACE_URL = "https://raw.githubusercontent.com/%s/HEAD/.claude-plugin/marketplace.json"
-PLUGIN_SEARCHES, MAX_PLUGINS = 24, 3
+PLUGIN_SEARCHES, MAX_PLUGINS = 24, 4
+# Anthropic keeps two directories as files on GitHub: one it manages, one from the community.
+ANTHROPIC = [("Anthropic's official directory", "anthropics/claude-plugins-official", 0.8), ("Anthropic's community directory", "anthropics/claude-plugins-community", 0.5)]
+GITHUB_SEARCH_URL = "https://api.github.com/search/repositories?q=%s&sort=stars&per_page=20"
+GITHUB_SEARCHES = 6  # GitHub allows ten a minute without a sign-in
 
 TRENDING_URL = "https://www.skills.sh/trending"
 
@@ -237,14 +244,45 @@ def plugin_entries(repo):
                           "archived": bool(repo.get("archived")), "licence": repo.get("license") or "none"}}
 
 
+def anthropic_entries(place, source, standing):
+    """The plugins in one of Anthropic's directories, or None if it didn't answer."""
+    status, data = fetch(MARKETPLACE_URL % source, timeout=40)
+    if status != 200 or not isinstance(data, dict):
+        return None
+    return [{"id": "%s#%s" % (source, p["name"]), "source": source, "skillId": p["name"], "name": p["name"], "siblings": len(data["plugins"]),
+             "description": p.get("description") or "", "standing": standing, "place": place, "link": p.get("homepage") or "https://github.com/" + source,
+             "install": ["claude plugin marketplace add " + source, "claude plugin install %s@%s" % (p["name"], data.get("name"))],
+             "github": {"stars": 0, "pushed_at": None, "archived": False, "licence": None}} for p in data.get("plugins") or [] if p.get("name")]
+
+
+def github_entries(query, token):
+    """Repositories of Claude skills and plugins that match, or None if GitHub didn't answer."""
+    q = urllib.parse.quote(query + " claude skill in:name,description,topics")
+    status, data = fetch(GITHUB_SEARCH_URL % q, headers={"Accept": "application/vnd.github+json", **({"Authorization": "Bearer " + token} if token else {})})
+    if status in (403, 429) and not token and shutil.which("gh"):
+        status, data = gh_cli("search/repositories?q=%s&sort=stars&per_page=20" % q)
+    if status != 200 or not isinstance(data, dict):
+        return None
+    return [{"id": r["full_name"], "source": r["full_name"], "skillId": r["name"], "name": r["name"], "siblings": 1, "place": "GitHub",
+             "description": " ".join([r.get("description") or "", " ".join(r.get("topics") or [])]), "link": "https://github.com/" + r["full_name"], "whole": True,
+             "github": {"stars": r.get("stargazers_count") or 0, "pushed_at": r.get("pushed_at"), "archived": bool(r.get("archived")),
+                        "licence": (r.get("license") or {}).get("spdx_id") or "none"}} for r in data.get("items") or []]
+
+
 def plugin_install(plugin):
     """The two install commands, from the repository's own marketplace file, or None if it can't be confirmed."""
+    if plugin.get("install"):
+        return plugin["install"]
     status, data = fetch(MARKETPLACE_URL % plugin["source"])
     if status != 200 or not isinstance(data, dict) or not data.get("name"):
         return None
-    if plugin["skillId"] not in [p.get("name") for p in data.get("plugins") or [] if isinstance(p, dict)]:
+    names = [p.get("name") for p in data.get("plugins") or [] if isinstance(p, dict) and p.get("name")]
+    name = plugin["skillId"]
+    if plugin.get("whole") and len(names) == 1:
+        name = names[0]  # a repository found on GitHub, holding one plugin under another name
+    if name not in names:
         return None
-    return ["/plugin marketplace add %s" % plugin["source"], "/plugin install %s@%s" % (plugin["skillId"], data["name"])]
+    return ["claude plugin marketplace add %s" % plugin["source"], "claude plugin install %s@%s" % (name, data["name"])]
 
 
 def read_page(skill):
@@ -465,7 +503,9 @@ def plugin_quality(plugin, now):
     the repository, so a plugin among hundreds in one marketplace gets only its share of them."""
     gh, siblings, flags = plugin["github"], max(1, plugin.get("siblings") or 1), ["no install count or audit"]
     q = min(1.0, math.log10(gh["stars"] / siblings + 1) / 5.0)
-    if siblings > 5:
+    if plugin.get("standing"):
+        q, flags = plugin["standing"], ["listed in " + plugin["place"]]
+    elif siblings > 5:
         flags.append("one of %d in its marketplace" % siblings)
     if gh.get("pushed_at"):
         days = (now - dt.datetime.fromisoformat(gh["pushed_at"].replace("Z", "+00:00"))).days
@@ -611,6 +651,9 @@ def main(argv):
     plugin_queries = list(dict.fromkeys(wanted))[:PLUGIN_SEARCHES]
     plugin_pool = ThreadPoolExecutor(max_workers=4)
     plugin_jobs = {q: plugin_pool.submit(search_plugins, q) for q in plugin_queries}
+    listed_jobs = {place: plugin_pool.submit(anthropic_entries, place, source, standing) for place, source, standing in ANTHROPIC}
+    gh_token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    github_jobs = [plugin_pool.submit(github_entries, q, gh_token) for q in plugin_queries[:GITHUB_SEARCHES]]
     results = run_searches(queries)
     # Networks and the directory have bad minutes: retry what failed, waiting longer each time.
     # (search() already paces itself to the directory's rate limit.)
@@ -794,14 +837,25 @@ def main(argv):
 
     # 7. Plugins, judged the same way, leaving out any whose repository is already a skill pick.
     found = {q: job.result() for q, job in plugin_jobs.items()}
+    listed = {place: job.result() for place, job in listed_jobs.items()}
+    on_github = [job.result() for job in github_jobs]
     plugin_pool.shutdown()
-    plugins_checked = any(repos_ is not None for repos_ in found.values())
     seen_plugins, plugin_repos = {}, set()
     for q, batch in found.items():
         for repo in batch or []:
             plugin_repos.add((repo.get("owner"), repo.get("repo_name")))
             for p in plugin_entries(repo):
                 seen_plugins.setdefault(p["id"], dict(p, found_by=set()))["found_by"].add(q)
+    known = {p["source"].lower() for p in seen_plugins.values()}
+    counts = {"awesomeclaudeplugins.com": len(seen_plugins) if any(r is not None for r in found.values()) else None,
+              **{place: len(rows) if rows is not None else None for place, rows in listed.items()}}
+    for p in [p for rows in listed.values() for p in rows or []]:
+        seen_plugins.setdefault(p["id"], dict(p, found_by={p["place"]}))
+    fresh = {p["id"]: p for rows in on_github for p in rows or [] if p["source"].lower() not in known}
+    counts["GitHub"] = len({p["id"] for rows in on_github for p in rows or []}) if any(r is not None for r in on_github) else None
+    for p in fresh.values():
+        seen_plugins.setdefault(p["id"], dict(p, found_by={"GitHub"}))
+    plugins_checked = any(n is not None for n in counts.values())
     taken = {p["skill"]["source"].lower() for p in recommended}
     best_copy = {}
     for p in seen_plugins.values():
@@ -827,7 +881,7 @@ def main(argv):
     plugin_picks = choose(plugin_table, MAX_PLUGINS)[1]
     with ThreadPoolExecutor(max_workers=MAX_PLUGINS) as pool:
         for p, install in zip(plugin_picks, pool.map(lambda p: plugin_install(p["skill"]), plugin_picks)):
-            p["skill"].update(install=install, page=PLUGIN_PAGE_URL % p["skill"]["source"],
+            p["skill"].update(install=install, page=p["skill"].get("link") or PLUGIN_PAGE_URL % p["skill"]["source"],
                               installed=p["skill"]["skillId"] in installed)
 
     # New and rising: relevant skills under six months old, or growing fast, that weren't
@@ -869,7 +923,7 @@ def main(argv):
         "trending_considered": len(trending),
         "learned_terms": learned, "second_round_searches": round2,
         "recommended": [dict(public(p["skill"]), needs=p["needs"], final=p["final"], picked_for=p["for"]) for p in recommended],
-        "plugins_checked": plugins_checked, "plugin_searches": len(plugin_queries), "plugins_seen": len(seen_plugins),
+        "plugins_checked": plugins_checked, "plugin_places": counts, "plugin_searches": len(plugin_queries), "plugins_seen": len(seen_plugins),
         "recommended_plugins": [dict(public(p["skill"]), needs=p["needs"], final=p["final"], picked_for=p["for"]) for p in plugin_picks],
         "new_and_rising": [dict(public(r["skill"]), need=r["need"]) for r in rising],
         "by_need": {n: [dict(public(s), final=f, eligible=e) for f, e, s in rows[: args.top]]
@@ -879,6 +933,8 @@ def main(argv):
         os.makedirs(os.path.dirname(os.path.abspath(args.save)) or ".", exist_ok=True)
         with open(args.save, "w") as f:
             json.dump(report, f, indent=2)
+        equipped.start_table(os.path.join(os.path.dirname(os.path.abspath(args.save)), "skills.md"),
+                             [(p["skill"]["id"], p["skill"]["installed"]) for p in recommended + plugin_picks])
 
     if args.json:
         print(json.dumps(report, indent=2))
@@ -894,9 +950,11 @@ def main(argv):
     if trending:
         print("Also considered the %d skills on the skills.sh trending list." % len(trending))
     if plugins_checked:
-        print("Also searched awesomeclaudeplugins.com: %d plugins in %d repositories." % (len(seen_plugins), len(plugin_repos)))
+        print("Also searched for plugins: " + "; ".join("%s, %d" % (place, n) for place, n in counts.items() if n is not None) + ".")
+        for place in [place for place, n in counts.items() if n is None]:
+            print("%s didn't answer." % place)
     else:
-        print("awesomeclaudeplugins.com didn't answer, so no plugins were considered. Run again, or search it by hand.")
+        print("None of the plugin directories answered, so no plugins were considered. Run again, or search them by hand.")
     if round2:
         print("Learned from the best skills and searched in a second round: %s" % ", ".join(round2))
     if failed:
@@ -941,12 +999,12 @@ def main(argv):
         print("\nNothing specific to this project was found, only the usual picks. Name what is special about it and run "
               "again, for example: --need \"offline\" --need \"checkout\".")
     if plugin_picks:
-        print("\nPLUGINS (Claude Code only; a plugin can run code of its own, so read its hooks and servers before asking to install):")
+        print("\nPLUGINS (Claude Code only; a plugin can run code of its own, so read its hooks and servers, then ask the user once and install it yourself):")
         for i, p in enumerate(plugin_picks, 1):
             s = p["skill"]
             print("%d. %s from %s  final %.2f  for: %s  [%s]  (%s stars; %s)" % (i, s["skillId"], s["source"], p["final"],
                   ", ".join(p["needs"]), "picked for this project" if p["for"] == "this project" else "a usual pick",
-                  s["github"]["stars"], ", ".join(s["flags"])))
+                  s["github"]["stars"] or "unknown", ", ".join(s["flags"])))
             print("   %s" % s["description"][:160])
             print("   already installed" if s["installed"] else "   " + "\n   ".join(s["install"]) if s["install"]
                   else "   install command not confirmed: see the repository, https://github.com/%s" % s["source"])

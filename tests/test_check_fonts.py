@@ -54,6 +54,13 @@ def run(*names, **status):
 
 
 class Fonts(unittest.TestCase):
+    def setUp(self):
+        """Work in an empty folder: a .rda folder left in this one would answer from its cache."""
+        here, tmp = os.getcwd(), tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, here)
+        os.chdir(tmp.name)
+
     def test_exact_name_weights_and_italic(self):
         code, [f], _ = run("Fraunces")
         self.assertEqual((code, f["source"], f["weights"], f["italic"]), (0, "Google Fonts", [100, 300, 400, 700, 900], True))

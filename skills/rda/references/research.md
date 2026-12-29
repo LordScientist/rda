@@ -1,27 +1,25 @@
 # Research and reverse design
 
-The goal of research is understanding, not a mood board. For every reference, you should be able to say why it works in terms you can reuse.
+Research starts from the feeling the user chose and the takes that landed (stage 1), and looks for people who achieved that feeling, in any field. The goal is understanding, not a mood board. For every reference, you should be able to say why it works in terms you can reuse.
 
 ## Where to look
 
-Pick sources that fit the brief. Spend minutes, not hours: 5 to 8 strong references beat 30 skimmed ones.
+Visit them all, several tabs at once, then build from the few that are strongest.
 
-**Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Open at least:
+**These seven are always visited**: Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community. **So is every other source `study.py` lists, sixteen in all, and the best site of every live gallery is gone through to its end.** Refused is fine when it's true; skipped isn't. `scripts/looked.py` checks it, and at the end asks which picture gave you which part, and whether you went back to it. `scripts/study.py` prepares the searches. Use a browser tool the user can see: several of them refuse a hidden browser, and that refusal is respected. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
 
-- **three designer galleries** from the lists below, of at least two kinds. For an app, one must show real app screens;
-- **the niche's own leaders** (`references/niche.md`);
-- **the user's world**: Pinterest, archives and museums, street and print design from where the audience lives.
+**Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Besides the galleries, open **the niche's own leaders** (`references/niche.md`) and **the user's world**: archives and museums, street and print design from where the audience lives. For an app, some must show real app screens.
 
 Search each gallery for the subject ("recipe", "checkout", "progress"), not only its front page. Keep a list at the top of `.rda/research.md` as you go, so the user can see where the ideas came from and what was skipped:
 
 ```md
 ## Where I looked
-| Source | Searched for | Result |
-|---|---|---|
-| Refero | meal planner, "choose one of three" | 2 kept: ... |
-| Page Flows | food app onboarding | opened, nothing fit |
-| Mobbin | - | needs an account; the user doesn't have one |
-| Land-book | - | refuses automated visits, and no browser the user can see |
+| Source | Searched for | Result | Picture | What I saw |
+|---|---|---|---|---|
+| Pinterest | market stall at dusk, food photography | opened | refs/pinterest-1.png | one bulb over a pan, steam, everything else dark |
+| Refero | meal planner, "choose one of three" | opened | refs/refero-1.png | three plates the same size, the price larger than the name |
+| Mobbin | meal planner | refused: needs an account, and the user has none | | |
+| Land-book | - | refused: blocks automated visits, and there is no browser to share | | |
 ```
 
 A source on the lists that you didn't open needs a reason in that table. "Not needed" isn't one, and neither is "slow connection": wait longer, or open it in a browser tool.
@@ -116,7 +114,17 @@ A good "Borrow" line is transferable: "one enormous serif headline, everything e
 
 ## Originality
 
-Reverse design means learning from a reference's decisions, not reproducing its identity. Never reproduce another brand's logo, illustrations, photography, copy, or a page layout so close it could be mistaken for theirs. If the user asks for something "exactly like" a specific site, build in that site's spirit (its type logic, density and tone) and say so.
+Match how it's built as closely as you can: structure, distances, layers, movement, timing (`references/match.md`). Never take its logo, words, photographs, films, illustrations or code, and never leave it so close that a visitor could mistake one for the other. If the user asks for something "exactly like" a specific site, match its quality and movement, make the identity theirs, and say so.
+
+## Keep what you learned
+
+You can't hold fifty pictures in mind; notes you can. Keep the few you are building from open, and let the notes cover the rest. `.rda/learned.md` has four parts: what pulls people in, how it's made, what is seen everywhere, what is worth borrowing. Every point names its source and says something you could act on. When the project ends, keep it for the next one:
+
+```bash
+python3 scripts/study.py "portfolio website" --keep .rda/learned.md
+```
+
+It goes to `~/.rda/library`, on this computer only. Leave out names, clients and anything private. A note under a month old replaces learning it all again, so spend that visit finding something new. The sites are still visited every time: taste moves, and the same notes twice give the same design twice.
 
 ## Summarise before moving on
 

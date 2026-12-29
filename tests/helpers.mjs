@@ -38,9 +38,10 @@ export function runIn(cwd, script, ...args) {
     (err, stdout, stderr) => ok({ code: err ? err.code : 0, stdout, stderr })));
 }
 
-/** Run a script with extra environment variables. */
-export function runWith(env, script, ...args) {
-  return new Promise((ok) => execFile(process.execPath, [join(SCRIPTS, script), ...args], { env: { ...process.env, ...env } },
+/** Run a script with extra environment variables, from this folder or another. */
+export const runWith = (env, script, ...args) => runInWith(process.cwd(), env, script, ...args);
+export function runInWith(cwd, env, script, ...args) {
+  return new Promise((ok) => execFile(process.execPath, [join(SCRIPTS, script), ...args], { cwd, env: { ...process.env, ...env } },
     (err, stdout, stderr) => ok({ code: err ? err.code : 0, stdout, stderr })));
 }
 

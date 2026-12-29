@@ -37,10 +37,13 @@
 //   --storage FILE     restore saved localStorage/sessionStorage first, to see screens behind a sign-in
 //                      (JSON: { origin, localStorage: {...}, sessionStorage: {...} }; saved on one
 //                      localhost port, it works on every other)
+//   --enter "TEXT"     press the button or link with this text first, for sites that wait behind an entrance
+//                      ("Enter", "View site"). Never for cookie or consent buttons: those are the user's to press
+//   --enter-wait MS    how long to wait for that entrance to be ready (default 20000)
 //   --wait MS          extra time after load, for intros and 3D scenes (default 1200)
 //
 // Exit codes: 0 done, 1 a page looked blank, some captures failed, a page's files were missing, a theme
-// or sign-in wasn't applied, or a --point matched nothing, 2 usage or browser error, or nothing captured.
+// or sign-in wasn't applied, or a --point or --enter matched nothing, 2 usage or browser error, or nothing captured.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -51,7 +54,7 @@ import { readScreens } from "./lib/screens.mjs";
 import { contactSheets } from "./lib/sheet.mjs";
 
 const args = process.argv.slice(2);
-const VALUED = ["--out", "--widths", "--frames", "--wait", "--parts", "--storage", "--theme", "--screens", "--base", "--point"];
+const VALUED = ["--out", "--widths", "--frames", "--wait", "--parts", "--storage", "--theme", "--screens", "--base", "--point", "--enter", "--enter-wait"];
 const opt = (n, d) => { const i = args.indexOf(n); return i === -1 ? d : args[i + 1]; };
 const points = args.flatMap((a, i) => (args[i - 1] === "--point" ? [a] : []));
 // A list of URLs that arrived as one argument (zsh doesn't split "$URLS"; quoted lists don't either)
@@ -76,6 +79,11 @@ const widths = opt("--widths", "1440,390").split(",").map(Number).filter(Boolean
 const frames = Number(opt("--frames", 0));
 const wait = Number(opt("--wait", 1200));
 const parts = Number(opt("--parts", 8));
+const enter = opt("--enter", ""), enterWait = Number(opt("--enter-wait", 20000));
+if (/\b(accept|agree|allow|consent|cookies?|buy|pay|order|delete)\b/i.test(enter)) {
+  console.error("--enter only opens a site's entrance. Consent, payment and deletion buttons are for the user to press.");
+  process.exit(2);
+}
 const storage = opt("--storage", ""), savedOn = storageOrigin(storage);
 // [""] means one capture, in whatever scheme the browser defaults to.
 const themes = opt("--theme", "").split(",").map((s) => s.trim());
@@ -100,7 +108,7 @@ mkdirSync(outDir, { recursive: true });
 // Named as they are saved, so a run that is stopped halfway still says what it has.
 const keep = (line) => { if (!saved.length) console.log("Saved:"); saved.push(line); console.log("  " + line); };
 let b, blank = 0, skipped = 0;
-const saved = [], shots = [], fontNotes = [], sameThemes = [], absent = [], pointed = [], notFound = [];
+const saved = [], shots = [], fontNotes = [], sameThemes = [], absent = [], pointed = [], notFound = [], notEntered = [];
 let sheets = [];
 try {
   b = await launch();
@@ -120,6 +128,17 @@ try {
           skipped++; left--; console.error(`SKIP  ${target} at ${w}px${theme && ` in ${theme}`}: ${e.message}`); continue;
         }
         left--;
+        if (enter) {
+          const inside = await evaluate(b, async (text, ms) => {
+            const named = (e) => `${e.textContent} ${e.getAttribute("aria-label") || ""}`.replace(/\s+/g, " ").toLowerCase().includes(text.toLowerCase());
+            for (const until = Date.now() + ms; Date.now() < until; await new Promise((r) => setTimeout(r, 150))) {
+              const e = [...document.querySelectorAll("button, a, [role=button]")].find((e) => named(e) && !e.disabled && e.checkVisibility?.() !== false);
+              if (e) { e.click(); return true; }
+            }
+            return false;
+          }, enter, enterWait);
+          if (inside) await sleep(Math.max(wait, 600)); else notEntered.push(name);
+        }
         if (w === widths[0] && theme === themes[0]) {
           const f = await evaluate(b, () => {
             const face = (sel) => { const e = document.querySelector(sel); if (!e) return null; const s = getComputedStyle(e); return `${s.fontFamily.split(",")[0].replace(/["']/g, "")} ${s.fontWeight}`; };
@@ -198,6 +217,7 @@ if (!saved.length) {
 }
 if (pointed.length) console.log("\nNumbered on the picture:\n  " + pointed.join("\n  "));
 if (lost) console.log("\n" + lost);
+if (notEntered.length) console.log(`\nNo entrance called "${enter}" was ready on:\n  ${notEntered.join("\n  ")}\nThese pictures show the page as it stood outside.`);
 if (sheets.length) console.log("\nContact sheets (start here, then open the full images for detail):\n  " + sheets.join("\n  "));
 if (skipped) console.log(`\n${skipped} of ${wanted} capture(s) failed (see the SKIP and BLOCKED lines above); the list is incomplete.`);
 if (manual.length) console.log(`\nNot captured, because a URL alone doesn't reach them. Open each one and capture it yourself:\n  ${manual.join("\n  ")}`);
@@ -211,4 +231,4 @@ if (fontNotes.length) console.log("\nFonts in use (computed styles):\n  " + font
 console.log(`
 Open every image above and look before you judge or describe the page.
 Note in .rda/looks.md, one line each: the file, what you actually see, and what it means for the design.`);
-process.exit(blank || skipped || sameThemes.length || notRestored.length || absent.length || notFound.length ? 1 : 0);
+process.exit(blank || skipped || sameThemes.length || notRestored.length || absent.length || notFound.length || notEntered.length ? 1 : 0);

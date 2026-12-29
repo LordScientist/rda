@@ -28,7 +28,7 @@ Render and audit every board first, so nobody spends judgement on what a script 
 > Read `.rda/brief.md`, everything the user has said about what they want and don't want: [their words], the taboos in `references/senior-review.md`, and `references/anti-slop.md`. Then open each board picture: [files]. Look before you read the notes that explain them.
 >
 > For each board, answer:
-> 1. **First three seconds:** what do you notice, and is it the right thing? Do you want to see more? Say it honestly: moved, interested or unmoved.
+> 1. **First three seconds:** cover the words. What is this a picture of, and is it beautiful? If you have to work out what the thing is, stop there: drop it. Then: what do you notice, and is it the right thing? Do you want to see more? Say it honestly: moved, interested or unmoved.
 > 2. **Would you put your name on it?** If not, what stops you?
 > 3. **Taboos and the user's own dislikes:** any at all, however small? Read every word on the board, too. Say how you checked. For icons, ask which family it is and whether it's a redraw of a banned one.
 > 4. **Does it look generated?** Name the exact part that gives it away.
@@ -36,7 +36,8 @@ Render and audit every board first, so nobody spends judgement on what a script 
 > 6. **Can it be built** well, for phones, both themes, long names, missing pictures and slow connections? What breaks first? One still board can't show all of that: mark each point **fix on the board** or **decide before building**.
 > 7. **Are the facts right?** Names, prices, counts, dates and labels, against the product's own data.
 > 8. **Does it do the job** in the brief better than what exists now?
-> 9. **What is the moment?** Say in one sentence what happens that you'd tell a colleague about, from the picture and the live page, not the notes. If you can't, there isn't one. Then swap in another name and photo: is it still just as good? Then it's a template.
+> 9. **Does it sell the right thing?** Say what this person or product does, from the picture alone. If you'd guess another trade, or can't see any of their real work, it's **drop**.
+> 10. **What is the moment?** Say in one sentence what happens that you'd tell a colleague about, from the picture and the live page, not the notes. If you can't, there isn't one. Then swap in another name and photo: is it still just as good? Then it's a template.
 >
 > For "My imagination", judge the idea and the execution apart. **Don't mark an idea down for being strange, unfamiliar or without a reference: that's its purpose.** Mark it down if it works against the brief, breaks something the user said, tires on the tenth visit, or is only decoration.
 >
@@ -54,9 +55,9 @@ Render and audit every board first, so nobody spends judgement on what a script 
 
 A taboo is never shown to the user as an open question. It's fixed, or the board isn't shown.
 
-**If you may not start subagents without being asked**, ask at the first checkpoint (`SKILL.md`). Don't decide for the user that no review is needed.
+**If you may not start subagents without being asked**, ask in your first questions. Don't decide for the user that no review is needed.
 
-**Without subagents at all**, take a real break from the work: open the pictures fresh, without your notes, and answer the nine questions in writing as if someone else had made them. You'll be too kind, so drop your weakest board and replace it. Say in the message that shows the boards that no separate reviewer saw them.
+**Without subagents at all**, take a real break from the work: open the pictures fresh, without your notes, and answer the ten questions in writing as if someone else had made them. You'll be too kind, so drop your weakest board and replace it. Say in the message that shows the boards that no separate reviewer saw them.
 
 ## Later
 

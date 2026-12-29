@@ -25,13 +25,17 @@ Before looking at anyone else's work, look at what this person already loves. Wr
 - **They light up at:** the past work they're proudest of, anything they praised in this project, their saved inspiration, their taste profile.
 - **They turned down:** anything they called boring, generic or not them.
 
-Look in the project and wherever they point you; ask before opening their other projects. If you find nothing, ask one question: "What's something you've seen or made that you were proud to show people?" If their best work has depth, drama or movement and your directions have none, you've misread them.
+Look in the project and wherever they point you; ask before opening their other projects. Then ask what's missing (`references/questions.md`).
+
+**Copy the reason, never the look.** Ask why that work moves them and what it makes them feel, and find a new way there. A second version of the thing they already have is not a gift. The opposite mistake is as common: a run with 3D, bold colour and plenty of motion was turned down, because it was a clever pun and the person wanted a mood. Movement isn't feeling.
 
 ## 3. See work that moves you
 
 Capture at least **three expressive references while they move** (`look.mjs --frames 6`, or a browser tool), from award galleries or the user's world. For each, write the second it got you, and how that second was made.
 
 A thumbnail in a gallery doesn't count: it shows the colours, not the experience. Neither does a leader's page that is only plain text. When sites don't load, try them in a browser tool, give them longer, or choose others. **A slow connection makes this step slower; it doesn't make it optional.** If you truly can't reach three, tell the user before you design, not after.
+
+Best of all, take the one the user chooses as your target and match it first (`references/match.md`). This is a second, closer look, once the takes have shown which way to go. The first look (`references/questions.md`, step 4) comes before any idea.
 
 ## 4. Give every direction a moment
 
@@ -41,6 +45,7 @@ A moment is the thing that happens which people would describe to somebody else.
 What happens: <one sentence with a verb>
 Why only here: <what about this subject makes it belong to them and nobody else>
 When: <within ten seconds, without hunting for it>
+What they feel: <the feeling in the brief; if it's only "that's clever", keep looking>
 What they'd tell a friend: "You have to see this, it ..."
 How it's made: <technique, download size, and which found skill or plugin helps>
 On a phone, and with reduced motion: <what they get instead; still good>
@@ -50,12 +55,14 @@ On a phone, and with reduced motion: <what they get instead; still good>
 
 The moment serves the job; it never stands in front of it. Nobody waits through it to find an address or a price, and it can be skipped, repeated visits included.
 
-## 5. Four tests, before the reviewer sees it
+## 5. Six tests, before the reviewer sees it
 
-1. **Swap.** Put another person's or company's name, photo and words on it. If it works just as well, it's a template. Start again from what is true only of them.
-2. **Squint.** `node scripts/compare_boards.mjs .rda/directions/*.html` maps where things sit on each first screen. Options marked ALIKE are one option: change one, or drop it.
-3. **Remove.** Take the moment away. If the page is nearly the same, it was decoration.
-4. **Friend.** Read your "You have to see this" sentence aloud. If it describes a style ("it's really clean") and not something that happens, there is no moment yet.
+1. **Eye.** Hide every word and look at one still for a second. Can a stranger say what they're looking at, and is it beautiful before it means anything? People see first and think afterwards, so an idea that has to be explained has already failed, however clever it is. In one run a seamless steel block was meant to say "care you can't see"; the user asked "what is this box?" What they sent instead was a hand holding up a folder. What the eye takes in at once: a person or a hand, one familiar object that carries the meaning, one light that makes it feel real, and space around it. If your tools can't make it look real, choose a photograph or an illustration, or another idea.
+2. **Sell.** Show the still to somebody who knows nothing. Can they say **what this person or product does**, and do they want it? A picture can be clear, beautiful and about the wrong thing. In one run a hand drew a bridge that became real, for a software engineer: lovely, and a civil engineer's portfolio. A tiny lit room in a hand was charming and sold nobody. What worked was the person's own software glowing in the place it was made for. So: their real work visible on the first screen, in their real world, with the right tools of the right trade. Metaphors come second.
+3. **Swap.** Put another person's or company's name, photo and words on it. If it works just as well, it's a template. Start again from what is true only of them.
+4. **Squint.** `node scripts/compare_boards.mjs .rda/directions/*.html` maps where things sit on each first screen. Options marked ALIKE are one option: change one, or drop it.
+5. **Remove.** Take the moment away. If the page is nearly the same, it was decoration.
+6. **Friend.** Read your "You have to see this" sentence aloud. If it describes a style ("it's really clean") and not something that happens, there is no moment yet.
 
 A direction that fails any of these isn't ready, whatever the audit says.
 
@@ -67,4 +74,4 @@ Show it moving: give the live page, and a strip of frames (`look.mjs --frames`) 
 
 ## 7. When the answer is "meh"
 
-"Not impressive", "no spark", "looks like everything else": the idea is wrong, not the details. Don't adjust colours or spacing. Say what you misread, go back to step 2, look at something they love, and start from a new moment. Keep only the facts and the content.
+"Not impressive", "no spark", "looks like everything else": the idea is wrong, not the details. Don't adjust colours or spacing. Ask which part missed: the idea, the feeling, the look, or that it isn't them (`references/questions.md`, step 5). Then start from a new moment. Keep only the facts and the content.
