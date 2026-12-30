@@ -22,6 +22,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 | Subagents who didn't make it check the work before the user sees it | `gate.py finish` |
 | Hold up beside a great target | `dissect.mjs --beside` |
 | Real content and true claims. No gradients on cards, coloured edge stripes, em dashes or generic icons | `audit_page.mjs` |
+| A blend: not the user's old site again, nor the target's twin | `same.mjs`, inside `gate.py finish` |
 | Ask before installing, paying, publishing or deleting | the user |
 
 **No gate, no work.** Run `python3 scripts/gate.py start` before you make anything and `python3 scripts/gate.py finish` before you call it finished, and paste what each one prints into your message. A closed gate lists what's missing: do it, don't explain it away. If something truly can't be done, tell the user and let them decide; `gate.py` shows how to record it in their own words. A precise change or a known job doesn't need the gates.
@@ -38,7 +39,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 
 ## The steps
 
-**1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. If they bring an example, it is the target: do step 2, then go to step 4. There is no need to visit the sources; note it in `.rda/waived.md` as `- sources: the user brought the target. User: "<their words>"`.
+**1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. Open what they already have, past its entrance screen, and write down the one thing people remember about it and what they want to keep. If they bring an example, it is the target: do step 2, then go to step 4. There is no need to visit the sources; note it in `.rda/waived.md` as `- sources: the user brought the target. User: "<their words>"`.
 
 **2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: apple-design, impeccable, frontend-design, Microsoft's Playwright browser, and two studies to learn from, SpaceX and Meta. A 3D job adds the Three.js skills and RDA's own `references/3d-design.md`. This says which are missing and how to install each:
 
@@ -81,7 +82,11 @@ This is where the quality comes from, so spend your time here (`references/match
 node scripts/dissect.mjs <target url> --beside <your url> --out .rda/match
 ```
 
-**6. Make it theirs.** Now change what carries identity: the subject, the main object, the words, the pictures, the colours, the signature moment. It should pass six quick tests: a stranger sees what it is, what this person does, and wants it; it fits nobody else; the moment matters; there is something to tell a friend (`references/spark.md`).
+**6. Make it theirs.** Now change what carries identity: the subject, the main object, the words, the pictures, the colours, the signature moment. It should pass six quick tests: a stranger sees what it is, what this person does, and wants it; it fits nobody else; the moment matters; there is something to tell a friend (`references/spark.md`). **Blend in this order**: the target gives the bones, other references give one part each, what they already have gives one thing worth keeping, made better, and you add the idea none of them had (`references/match.md`). Then check that no single source shows through:
+
+```bash
+node scripts/same.mjs <your url> --with <their current site> --with <target url>
+```
 
 **7. Show it live, early.** One screen that moves beats ten that don't. Take the reaction, change **one thing at a time**, and keep what they liked. Don't start over unless they say the direction itself is wrong; then change the target, not the details. If something doesn't land, ask which part missed.
 

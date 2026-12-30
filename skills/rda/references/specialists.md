@@ -93,7 +93,7 @@ Send one new auditor who built nothing and wrote none of the reports:
 
 > Check finished work against its guidelines. Read every card in `.rda/audit/cards/`, `DESIGN.md`, the brief and the answered reviews in `.rda/reviews/`. Open the new captures in [folder], the chosen board and, for a redesign, the captures from before.
 >
-> Go through **every rule on every card** and write `.rda/reviews/final.md`, starting with the same three lines plus `Round: final`, then a table: rule, met / not met / doesn't apply, and the picture or measurement that shows it. Never mark a rule met without evidence; write "not checked" instead. Then answer: Is each "fixed" item really fixed? Did everything listed under "Good" survive? Did a fix make something else worse? Is this the board the user chose? For a redesign: is it clearly better than before, and what is still not as good as the field's leaders?
+> Go through **every rule on every card** and write `.rda/reviews/final.md`, starting with the same three lines plus `Round: final`, then a table: rule, met / not met / doesn't apply, and the picture or measurement that shows it. Never mark a rule met without evidence; write "not checked" instead. Then answer: Is each "fixed" item really fixed? Did everything listed under "Good" survive? Put the user's current site and the target beside the result: is it the same idea, photo, message or order in new colours? Did a fix make something else worse? Is this the board the user chose? For a redesign: is it clearly better than before, and what is still not as good as the field's leaders?
 >
 > Change nothing.
 

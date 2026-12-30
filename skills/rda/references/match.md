@@ -22,6 +22,15 @@ This is how designers learn. One case isn't proof, but it is what this guide is 
 - The user chooses it, or sends it. Theirs always beats yours.
 - Its main effect must be possible with what you have. If it lives on a film crew's footage, find out first where the user's equal will come from: their own photos or recordings, an image generator they agreed to, a real 3D model. If there is no answer, choose another target.
 
+## Blending, in this order
+
+1. **The references first.** One target gives the bones: the order of moments, the distances, the movement. Two or three others give one part each, such as a menu or a way of showing projects.
+2. **Then what the user already has.** Keep one thing, the best one, and make it better. Ask which. Everything else on the old site is what they came to you to leave: its background, accent, typefaces, photo treatment, section order and sentences.
+3. **Then the idea none of them had**, from this person's own subject.
+4. **Then look for the joins.** One light, one type system, one speed of movement. A blend reads as one hand; a mix reads as five sites taped together.
+
+`same.mjs` measures the result beside each source. It catches colours, typefaces, labels, pictures, phrases and the first screen, not ideas. In December 2026 two agents were asked for something entirely different from a person's current site. One came back with the same background to the digit, the same accent and one of the same sentences: 6 of 8. The other changed every colour and scored 1 of 8, and its owner still saw the old site in it: the same photo as the hero, the same message, the same stacked cards. Both had left out the old site's best idea. So look, too.
+
 ## Working beside it
 
 1. Run `dissect.mjs`, read the build sheet, and open every frame. Write what happens at each moment in one line. Heavy 3D sites can take two or three minutes, so run it in the background. If it stops at a loading screen or is refused, look at the site in a browser tool the user can see, and note the same things by hand.

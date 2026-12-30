@@ -1,4 +1,5 @@
 """gate.py and pair.mjs: one door in, one door out."""
+import json
 import os
 import shutil
 import subprocess
@@ -55,10 +56,30 @@ class Gate(unittest.TestCase):
             with open(os.path.join(d, "wall.png"), "wb") as f:
                 f.write(b"\x89PNG" + b"1" * 6000)
             wall = "- wall: wall.png\n"
+            self.assertIn(closed, gate(wall + line % "number three, the igloo"), "what they already have wasn't looked at")
+            wall += "- have: nothing yet\n"
             for early in ("surprise me", "Continue.", "go on"):
                 self.assertIn(closed, gate(wall + line % early), early)
             self.assertIn(closed, gate(wall + "- target: I liked the igloo best\n"), "the user's words are needed")
             self.assertNotIn(closed, gate(wall + line % "number three, the igloo"))
+
+    def test_the_result_is_a_blend_and_not_their_old_site_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            def gate(have, report=None):
+                with open(os.path.join(d, "target.md"), "w") as f:
+                    f.write("- have: %s\n- target: https://ref.example, for its light. User: \"that one\"\n" % have)
+                if report is not None:
+                    with open(os.path.join(d, "same.json"), "w") as f:
+                        json.dump(report, f)
+                return subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "finish", "--dir", d], capture_output=True, text=True).stdout.split("GATE CLOSED:")[1].split(".")[0]
+            old, ref = {"url": "https://old.example/", "close": False}, {"url": "https://ref.example", "close": False}
+            self.assertIn("blend", gate("https://old.example, a dark page with a hat"), "never compared")
+            self.assertIn("blend", gate("https://old.example", {"sources": [ref]}), "their own site was left out")
+            self.assertIn("blend", gate("https://old.example", {"sources": [old]}), "the target was left out")
+            self.assertIn("blend", gate("https://old.example", {"sources": [{**old, "close": True}, ref]}))
+            self.assertNotIn("blend", gate("https://old.example", {"sources": [old, ref]}))
+            self.assertNotIn("blend", gate("nothing yet", {"sources": [ref]}))
+            self.assertIn("blend", gate("nothing yet", ["odd"]), "a broken report is not a pass")
 
     def test_help_shows_the_whole_format(self):
         for name, word in (("looked", "| Part of our page | Picture |"), ("reviewed", "Round: final"), ("equipped", "declined by the user"), ("gate", "waived.md"), ("study", "--feeling")):
