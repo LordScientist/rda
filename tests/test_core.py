@@ -1,0 +1,121 @@
+"""core.py: a few tools every project starts with. The agent can't argue them away."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
+SKILLS = ("apple-design", "impeccable", "frontend-design")
+IDS = {"apple-design": "emilkowalski/skills/apple-design", "impeccable": "pbakaus/impeccable/impeccable", "frontend-design": "anthropics/skills/frontend-design"}
+MCP = {"mcpServers": {"playwright": {"command": "npx", "args": ["@playwright/mcp@latest"], "env": {"TOKEN": "do-not-print-me"}}}}
+
+
+class Core(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home, self.project = os.path.join(tmp.name, "home"), os.path.join(tmp.name, "project")
+        os.makedirs(os.path.join(self.project, ".rda"))
+        os.makedirs(self.home)
+        self.table = os.path.join(self.project, ".rda", "skills.md")
+
+    def put(self, path, text):
+        path = os.path.join(self.home, path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+        return path
+
+    def install(self, *names, where=".agents/skills"):
+        return {n: self.put("%s/%s/SKILL.md" % (where, n), "---\nname: %s\n---\n" % n) for n in names}
+
+    def rows(self, paths, used=""):
+        with open(self.table, "w") as f:
+            f.write("| Name | Decision | Read | Used for |\n|---|---|---|---|\n")
+            for n, p in paths.items():
+                f.write("| %s | installed | %s | %s |\n" % (IDS[n], p, used))
+            f.write("| microsoft/playwright-mcp | installed | | %s |\n" % used)
+
+    def run_(self, script="core.py", *args):
+        env = {**os.environ, "HOME": self.home, "USERPROFILE": self.home, "APPDATA": self.home}
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, script), *(args or (".rda/skills.md",))], capture_output=True, text=True, cwd=self.project, env=env)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_an_empty_computer_is_told_exactly_what_to_install(self):
+        code, out = self.run_()
+        self.assertEqual(code, 1)
+        for want in ("npx -y skills add emilkowalski/skills --skill apple-design -g -y", "npx -y skills add pbakaus/impeccable --skill impeccable -g -y", "npx -y skills add anthropics/skills --skill frontend-design -g -y",
+                     "claude mcp add playwright", "Antigravity", '"@playwright/mcp@latest"'):
+            self.assertIn(want, out)
+        self.assertIn("warning", out.lower(), "what the security checks say is not hidden")
+        self.assertIn("restart", out)
+        self.assertNotIn("not yours to drop", out, "one message for each missing tool")
+        self.assertNotIn("bypass", out)
+        with open(self.table) as f:
+            self.assertIn("| emilkowalski/skills/apple-design |", f.read())
+
+    def test_installed_read_and_connected_passes(self):
+        paths = self.install(*SKILLS)
+        self.put(".gemini/config/mcp_config.json", json.dumps(MCP))
+        self.rows(paths)
+        code, out = self.run_()
+        self.assertEqual(code, 0, out)
+
+    def test_every_place_an_agent_keeps_them_counts(self):
+        for where in (".claude/skills", ".gemini/antigravity/skills", ".claude/plugins/cache/m/p/1.0/skills", ".config/Claude/local-agent-mode-sessions/a/b/rpm/plugin_1/skills"):
+            self.rows(self.install(*SKILLS, where=where))
+            self.assertNotIn("skills add", self.run_()[1], where)
+        for path, text in ((".claude.json", json.dumps(MCP)), (".cursor/mcp.json", json.dumps(MCP)), (".codex/config.toml", '[mcp_servers.playwright]\ncommand = "npx"\nargs = ["@playwright/mcp@latest"]\n'), (".gemini/settings.json", json.dumps(MCP))):
+            full = self.put(path, text)
+            self.assertEqual(self.run_()[0], 0, path)
+            os.remove(full)
+
+    def test_never_prints_what_is_in_the_settings(self):
+        self.put(".claude.json", json.dumps(MCP))
+        self.assertNotIn("do-not-print-me", self.run_()[1])
+
+    def test_installed_but_never_opened_is_not_enough(self):
+        self.install(*SKILLS)
+        self.put(".claude.json", json.dumps(MCP))
+        code, out = self.run_()
+        self.assertEqual(code, 1)
+        self.assertIn("open", out.lower())
+
+    def test_the_agent_cannot_drop_one(self):
+        paths = self.install(*SKILLS)
+        self.put(".claude.json", json.dumps(MCP))
+        for excuse in ("dropped: this site has no gestures at all", "declined by the user"):
+            self.rows(paths)
+            with open(self.table) as f:
+                text = f.read()
+            with open(self.table, "w") as f:
+                f.write(text.replace("apple-design | installed |", "apple-design | %s |" % excuse))
+            self.assertEqual(self.run_()[0], 1, excuse)
+
+    def test_at_the_end_each_one_was_used(self):
+        paths = self.install(*SKILLS)
+        self.put(".claude.json", json.dumps(MCP))
+        self.rows(paths)
+        self.assertEqual(self.run_("core.py", ".rda/skills.md", "--final")[0], 1)
+        self.rows(paths, "opened the sources and tested the menu")
+        self.assertEqual(self.run_("core.py", ".rda/skills.md", "--final")[0], 0)
+
+    def test_the_gate_asks_for_them_first_and_only_the_user_can_let_go(self):
+        code, out = self.run_("gate.py", "start")
+        self.assertEqual(code, 1)
+        self.assertLess(out.index("apple-design"), out.index("research.md"), "the tools come before the sources")
+        self.assertIn("GATE CLOSED: core", out)
+        with open(os.path.join(self.project, ".rda", "waived.md"), "w") as f:
+            f.write("".join('- %s: cannot. User: "go on"\n' % n for n in ("core", "sources", "tools")))
+        self.assertIn("the user let go of: core", self.run_("gate.py", "start")[1])
+
+    def test_broken_or_empty_settings_do_not_crash_it(self):
+        for text in ("", "{not json", "\x00"):
+            self.put(".gemini/config/mcp_config.json", text)
+            self.assertNotIn("Traceback", self.run_()[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

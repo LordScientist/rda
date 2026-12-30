@@ -799,7 +799,7 @@ def main(argv):
         s["github"] = gh if gh and "error" not in gh else None
         s["quality"], s["flags"] = quality(s, now)
         s["installed"] = s["skillId"] in installed
-        s["install"] = "npx skills add %s --skill %s" % (s["source"], s["skillId"])
+        s["install"] = "npx -y skills add %s --skill %s -g -y" % (s["source"], s["skillId"])
         s["page"] = PAGE_URL % (s["source"], s["skillId"])
         for name, r in s["relevance"].items():
             final = round(0.55 * r["score"] + 0.45 * s["quality"], 3)

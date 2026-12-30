@@ -17,6 +17,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 | | Checked by |
 |---|---|
 | Go to every source before designing, and go back to each inspiration while building | `gate.py start`, then `finish` |
+| Have the core tools: apple-design, impeccable, frontend-design and the Playwright browser | `core.py`, inside both gates |
 | Install what the job needs, read it, and use it | `gate.py start`, then `finish` |
 | Subagents who didn't make it check the work before the user sees it | `gate.py finish` |
 | Hold up beside a great target | `dissect.mjs --beside` |
@@ -39,7 +40,13 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 
 **1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. If they bring an example, it is the target: do step 2, then go to step 4. There is no need to visit the sources; note it in `.rda/waived.md` as `- sources: the user brought the target. User: "<their words>"`.
 
-**2. Equip.** Find what this job needs, whatever it is: a website, an app, 3D, a logo.
+**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: apple-design, impeccable, frontend-design, and Microsoft's Playwright browser. This says which are missing and how to install each:
+
+```bash
+python3 scripts/core.py .rda/skills.md
+```
+
+Then find what this job needs besides, whatever it is: a website, an app, 3D, a logo.
 
 ```bash
 python3 scripts/scout.py --brief "<the request>" --save .rda/scout.json
@@ -47,9 +54,9 @@ python3 scripts/scout.py --brief "<the request>" --save .rda/scout.json
 
 It searches skills.sh, awesomeclaudeplugins.com, Anthropic's official and community directories, and GitHub.
 
-Open the picks, drop the misfits, ask once, install them yourself, and read their instructions **before** you build. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
+Open the picks, drop the misfits, ask for one yes to everything (the core tools and the picks, with anything their security checks warn about), install them yourself, and read their instructions **before** you build. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
 
-**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open **every** source in a browser tool, several tabs at once, and go through the best site of every live gallery to its end. Save a picture of each in `.rda/refs/`, with your browser tool or `node scripts/look.mjs <url> --out .rda/refs`; if neither can save one, ask the user for a screenshot. Keep short notes, and show the user a wall. Let them choose **one target**: the site or piece they wish were theirs.
+**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open **every** source in the Playwright browser or another the user can see, several tabs at once, and go through the best site of every live gallery to its end. Save a picture of each in `.rda/refs/`, with your browser tool or `node scripts/look.mjs <url> --out .rda/refs`; if neither can save one, ask the user for a screenshot. Keep short notes, and show the user a wall. Let them choose **one target**: the site or piece they wish were theirs.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"

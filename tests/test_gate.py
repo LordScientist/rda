@@ -27,17 +27,17 @@ class Gate(unittest.TestCase):
                 r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir", d], capture_output=True, text=True)
                 return r.returncode, r.stdout
             self.assertEqual(gate("- sources: five sites refuse this country\n- tools: skills.sh is down\n")[0], 1, "the user's own words are needed")
-            code, out = gate('- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
+            code, out = gate('- core: no npx here. User: "ok"\n- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
             self.assertEqual(code, 0, out)
-            self.assertIn("OPEN, but the user let go of: sources, tools", out)
-            self.assertEqual(gate("- **sources**: five refuse. User: 'go on'\n- **tools**: down. User: 'skip it'\n")[0], 0)
+            self.assertIn("OPEN, but the user let go of: core, sources, tools", out)
+            self.assertEqual(gate("- **core**: no npx. User: 'ok'\n- **sources**: five refuse. User: 'go on'\n- **tools**: down. User: 'skip it'\n")[0], 0)
             self.assertIn("can't be read", gate("- sources are hard to open\n")[1])
             self.assertIn('User: "', gate("")[1], "a closed gate shows how to record it")
 
     def test_letting_go_of_some_sources_does_not_let_go_of_using_the_rest(self):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "waived.md"), "w") as f:
-                f.write("".join('- %s: cannot. User: "fine"\n' % n for n in ("sources", "tools", "reviewers")))
+                f.write("".join('- %s: cannot. User: "fine"\n' % n for n in ("core", "sources", "tools", "reviewers")))
             r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "finish", "--dir", d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 1)
             self.assertIn("GATE CLOSED: inspired", r.stdout)

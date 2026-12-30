@@ -65,6 +65,23 @@ The vocabulary lives in `scripts/scout_needs.json`, so adding a new need or the 
 - Plugins work in Claude Code only. Elsewhere, look for the same author's skills.
 - If the directory doesn't answer, the scout says that no plugins were considered.
 
+## The core tools
+
+Four tools serve every design job, so the scout doesn't decide on them and neither do you. They are in `scripts/core_tools.json`:
+
+| Tool | Used for |
+|---|---|
+| **apple-design** (`emilkowalski/skills`) | how things move and respond: springs, drag, depth, restraint |
+| **impeccable** (`pbakaus/impeccable`) | critique and polish of every screen |
+| **frontend-design** (`anthropics/skills`) | a distinct direction for type, colour and composition |
+| **Playwright MCP** (`microsoft/playwright-mcp`) | a real browser: visit the sources, save pictures, use the finished page like a person |
+
+- Run `core.py` first. Name them all in one message, with what their security checks say, and wait for the yes. They are required for RDA, but it's the user's computer: **never install before the yes**, and never use a flag that skips security checks.
+- An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`.
+- The browser follows RDA's rules: decline optional cookies, never get around a bot check, never sign in or buy for the user.
+- When two of them disagree, or disagree with RDA, use the order under "When skills disagree". Apple's translucent materials don't lift the taboo on gradients on cards.
+- To add one, edit `core_tools.json`. It should be widely used, maintained, useful in every project, and have **no failed security check**. In December 2026 that left out `design-taste-frontend`, one of the most installed: one of its three checks had failed. The scout can still suggest others.
+
 ## 3. Check the recommendations
 
 Scores are evidence, not verdicts. For each recommended skill:
@@ -82,7 +99,7 @@ If a need has no recommendation, RDA's own guidance covers it.
 
 1. Open each pick's page and instructions (step 3) and drop the misfits.
 2. Ask for the rest in one message, and wait for the yes. It covers exactly what you named.
-3. **Install them yourself.** Skills: the `npx skills add` command. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you. A big repository on a slow connection can time out: add `--sparse .claude-plugin plugins`, and run it in the background. **If it still can't be done from your side, don't drop it.** Bring it to the user: the exact commands, each in its own block, ready to run, with one line on what it adds. Check afterwards that it arrived, then use it.
+3. **Install them yourself.** Skills: the `npx -y skills add ... -g -y` command from the scout, which doesn't stop to ask questions you can't answer. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you. A big repository on a slow connection can time out: add `--sparse .claude-plugin plugins`, and run it in the background. **If it still can't be done from your side, don't drop it.** Bring it to the user: the exact commands, each in its own block, ready to run, with one line on what it adds. Check afterwards that it arrived, then use it.
 4. **Use them now.** A new plugin's skills may not show up until the next session or `/reload-plugins`. Don't wait: open the installed `SKILL.md` files, under `~/.claude/plugins/cache` or `~/.claude/skills`, and follow them. Put that path in the table.
 5. Give each one its stage: a 3D skill at the build, a typography skill with the fonts, a critic with the review.
 

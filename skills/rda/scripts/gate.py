@@ -2,15 +2,16 @@
 """The two gates. Nothing is made before the first, and nothing is called finished before the second.
 
 Usage:
-    python3 gate.py start      every source visited, every tool decided on and installed
+    python3 gate.py start      the core tools installed, every source visited, every tool decided on
     python3 gate.py finish     what inspired each part, what each tool did, and who else has checked it
 
-Reads .rda/ in the current folder (or --dir PATH). Runs looked.py, equipped.py and reviewed.py, which say
+Reads .rda/ in the current folder (or --dir PATH). Runs core.py, looked.py, equipped.py and reviewed.py, which say
 exactly what is missing. Exit codes: 0 open, 1 closed.
 
 When something truly can't be done, tell the user what happened and let them decide. Only if they let it go,
 write it in .rda/waived.md with their own words. The gate then opens and says so out loud:
 
+    - core: this computer can't run npx. User: "leave Playwright out"
     - sources: five of them refuse this country, so they were not visited. User: "fine, go on without them"
     - inspired: the pictures were lost. User: "just show me the result"
     - tools: skills.sh is down today. User: "skip it"
@@ -20,6 +21,7 @@ import os
 import re
 import sys
 
+import core
 import equipped
 import looked
 import reviewed
@@ -37,12 +39,12 @@ def main(argv):
     finish, at = argv[0] == "finish", lambda name: os.path.join(folder, name)
     waived = {}
     for line in read(at("waived.md")).splitlines() if os.path.isfile(at("waived.md")) else []:
-        m = re.match(r"^\s*[-*] (sources|inspired|tools|reviewers): (.+? User: [\"'\u201c\u2018].{2,})$", line.replace("**", ""))
+        m = re.match(r"^\s*[-*] (core|sources|inspired|tools|reviewers): (.+? User: [\"'\u201c\u2018].{2,})$", line.replace("**", ""))
         if m:
             waived[m.group(1)] = m.group(2)
         elif line.strip().startswith(("-", "*")):
             print("This line in waived.md can't be read: %s\n" % line.strip())
-    checks = {"sources": lambda: looked.main([at("research.md")]), **({"inspired": lambda: looked.main([at("research.md"), "--inspired"])} if finish else {}),
+    checks = {"core": lambda: core.main([at("skills.md")] + ["--final"] * finish), "sources": lambda: looked.main([at("research.md")]), **({"inspired": lambda: looked.main([at("research.md"), "--inspired"])} if finish else {}),
               "tools": lambda: equipped.main([at("skills.md")] + ["--final"] * finish)}
     if finish:
         checks["reviewers"] = lambda: reviewed.main([at("reviews")])
