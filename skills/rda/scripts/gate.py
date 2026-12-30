@@ -39,9 +39,9 @@ def main(argv):
     finish, at = argv[0] == "finish", lambda name: os.path.join(folder, name)
     waived = {}
     for line in read(at("waived.md")).splitlines() if os.path.isfile(at("waived.md")) else []:
-        m = re.match(r"^\s*[-*] (core [\w-]+|sources|inspired|tools|reviewers): (.+? User: [\"'\u201c\u2018].{2,})$", line.replace("**", ""))
+        m = re.match(r"^\s*[-*] (core [\w-]+|sources|inspired|tools|reviewers): (.+? User: [\"'\u201c\u2018].{2,})$", line.replace("**", ""), re.I)
         if m:
-            waived[m.group(1)] = m.group(2)
+            waived[m.group(1).lower()] = m.group(2)
         elif line.strip().startswith(("-", "*")):
             print("This line in waived.md can't be read: %s\n" % line.strip())
     checks = {"core": lambda: core.main([at("skills.md")] + ["--final"] * finish + ["--without=" + n[5:] for n in waived if n.startswith("core ")]), "sources": lambda: looked.main([at("research.md")]), **({"inspired": lambda: looked.main([at("research.md"), "--inspired"])} if finish else {}),

@@ -125,6 +125,17 @@ class Core(unittest.TestCase):
                 f.write(text.replace("apple-design | installed |", "apple-design | %s |" % excuse))
             self.assertEqual(self.run_()[0], 1, excuse)
 
+    def test_the_picture_can_be_given_from_the_project_or_from_its_folder(self):
+        paths = self.install(*SKILLS)
+        full = self.picture()
+        for path in (".rda/browser.png", "browser.png", full):
+            self.rows(paths)
+            with open(self.table) as f:
+                text = f.read()
+            with open(self.table, "w") as f:
+                f.write(text.replace(full, path))
+            self.assertEqual(self.run_()[0], 0, path)
+
     def test_at_the_end_each_one_was_used(self):
         paths = self.install(*SKILLS)
         self.put(".claude.json", json.dumps(MCP))
@@ -139,7 +150,7 @@ class Core(unittest.TestCase):
         self.assertLess(out.index("apple-design"), out.index("research.md"), "the tools come before the sources")
         self.assertIn("GATE CLOSED: core", out)
         with open(os.path.join(self.project, ".rda", "waived.md"), "w") as f:
-            f.write("".join('- %s: cannot. User: "go on"\n' % n for n in ("core playwright", "sources", "tools")))
+            f.write("".join('- %s: cannot. User: "go on"\n' % n for n in ("core Playwright", "sources", "tools")))
         code, out = self.run_("gate.py", "start")
         self.assertEqual(code, 1, "letting go of one tool is not letting go of all")
         self.assertIn("apple-design", out)

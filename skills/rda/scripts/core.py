@@ -94,8 +94,8 @@ def main(argv):
         elif not read.replace("\\", "/").endswith("%s/SKILL.md" % name) or not os.path.isfile(os.path.expanduser(read)):
             todo.append("%s is installed. Open %s, and put that path under Read." % (name, path))
     for tool in mcp:
-        proof = os.path.join(os.path.dirname(os.path.abspath(table)), os.path.expanduser(rows[tool["id"]][1]))
-        if os.path.isfile(proof) and proof.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+        read = os.path.expanduser(rows[tool["id"]][1])  # a path from .rda, or from the project
+        if read.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) and (os.path.isfile(read) or os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(table)), read))):
             continue  # it has taken a picture, so it works in this agent, however it was added
         settings = find_mcp(tool["package"])
         if settings:
