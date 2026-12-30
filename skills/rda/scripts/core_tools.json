@@ -10,7 +10,7 @@
     {"id": "microsoft/playwright-mcp", "name": "playwright", "package": "@playwright/mcp",
      "for": "a real browser: visiting the sources, saving pictures, and testing what was built",
      "setup": {
-       "Claude Code": "claude mcp add playwright npx @playwright/mcp@latest",
+       "Claude Code": "claude mcp add -s user playwright npx @playwright/mcp@latest",
        "Codex": "codex mcp add playwright npx \"@playwright/mcp@latest\"",
        "VS Code": "code --add-mcp '{\"name\":\"playwright\",\"command\":\"npx\",\"args\":[\"@playwright/mcp@latest\"]}'",
        "Antigravity, Cursor, Gemini CLI and others": "add this to the agent's MCP settings: {\"mcpServers\": {\"playwright\": {\"command\": \"npx\", \"args\": [\"@playwright/mcp@latest\"]}}}"

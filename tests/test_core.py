@@ -31,12 +31,18 @@ class Core(unittest.TestCase):
     def install(self, *names, where=".agents/skills"):
         return {n: self.put("%s/%s/SKILL.md" % (where, n), "---\nname: %s\n---\n" % n) for n in names}
 
-    def rows(self, paths, used=""):
+    def picture(self):
+        path = os.path.join(self.project, ".rda", "browser.png")
+        with open(path, "wb") as f:
+            f.write(b"\x89PNG" + b"1" * 6000)
+        return path
+
+    def rows(self, paths, used="", browser=True):
         with open(self.table, "w") as f:
             f.write("| Name | Decision | Read | Used for |\n|---|---|---|---|\n")
             for n, p in paths.items():
                 f.write("| %s | installed | %s | %s |\n" % (IDS[n], p, used))
-            f.write("| microsoft/playwright-mcp | installed | | %s |\n" % used)
+            f.write("| microsoft/playwright-mcp | installed | %s | %s |\n" % (self.picture() if browser else "", used))
 
     def run_(self, script="core.py", *args):
         env = {**os.environ, "HOME": self.home, "USERPROFILE": self.home, "APPDATA": self.home}
@@ -46,13 +52,14 @@ class Core(unittest.TestCase):
     def test_an_empty_computer_is_told_exactly_what_to_install(self):
         code, out = self.run_()
         self.assertEqual(code, 1)
-        for want in ("npx -y skills add emilkowalski/skills --skill apple-design -g -y", "npx -y skills add pbakaus/impeccable --skill impeccable -g -y", "npx -y skills add anthropics/skills --skill frontend-design -g -y",
-                     "claude mcp add playwright", "Antigravity", '"@playwright/mcp@latest"'):
+        for want in ("npx -y skills add emilkowalski/skills --skill apple-design -g", "npx -y skills add pbakaus/impeccable --skill impeccable -g", "npx -y skills add anthropics/skills --skill frontend-design -g",
+                     "claude mcp add -s user playwright", "Antigravity", '"@playwright/mcp@latest"'):
             self.assertIn(want, out)
         self.assertIn("warning", out.lower(), "what the security checks say is not hidden")
         self.assertIn("restart", out)
         self.assertNotIn("not yours to drop", out, "one message for each missing tool")
-        self.assertNotIn("bypass", out)
+        self.assertFalse([l for l in out.splitlines() if "skills add" in l and ("bypass" in l or "-y" in l.split("skills add")[1])], "no install command overrides the security block")
+        self.assertNotIn("-g -y", out, "--yes would also override the installer's security block")
         with open(self.table) as f:
             self.assertIn("| emilkowalski/skills/apple-design |", f.read())
 
@@ -64,13 +71,37 @@ class Core(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
     def test_every_place_an_agent_keeps_them_counts(self):
-        for where in (".claude/skills", ".gemini/antigravity/skills", ".claude/plugins/cache/m/p/1.0/skills", ".config/Claude/local-agent-mode-sessions/a/b/rpm/plugin_1/skills"):
+        for where in (".claude/skills", ".gemini/antigravity/skills", ".claude/plugins/cache/m/p/1.0/skills", ".gemini/config/skills", ".config/Claude/local-agent-mode-sessions/a/b/rpm/plugin_1/skills"):
             self.rows(self.install(*SKILLS, where=where))
             self.assertNotIn("skills add", self.run_()[1], where)
+        self.rows(self.install(*SKILLS), browser=False)
         for path, text in ((".claude.json", json.dumps(MCP)), (".cursor/mcp.json", json.dumps(MCP)), (".codex/config.toml", '[mcp_servers.playwright]\ncommand = "npx"\nargs = ["@playwright/mcp@latest"]\n'), (".gemini/settings.json", json.dumps(MCP))):
             full = self.put(path, text)
-            self.assertEqual(self.run_()[0], 0, path)
+            code, out = self.run_()
+            self.assertEqual(code, 1, "settings alone don't prove the browser works")
+            self.assertIn(path, out)
+            self.assertIn("take a picture", out)
+            self.assertNotIn("claude mcp add", out)
             os.remove(full)
+
+    def test_settings_that_do_not_connect_it_here_are_not_a_connection(self):
+        other = {"projects": {"/some/other": MCP, }, "history": ["@playwright/mcp"]}
+        off = {"mcpServers": {"playwright": {**MCP["mcpServers"]["playwright"], "disabled": True}}}
+        for text in (other, off):
+            self.put(".claude.json", json.dumps(text))
+            self.assertIn("claude mcp add", self.run_()[1])
+        self.put(".claude.json", json.dumps({"projects": {self.project: MCP}}))
+        self.assertNotIn("claude mcp add", self.run_()[1])
+
+    def test_a_skill_only_listed_in_a_marketplace_is_not_installed(self):
+        self.install(*SKILLS, where=".claude/plugins/marketplaces/m/skills")
+        self.assertIn("skills add emilkowalski/skills", self.run_()[1])
+
+    def test_another_skills_instructions_do_not_count(self):
+        self.install(*SKILLS)
+        wrong = self.put(".agents/skills/rda/SKILL.md", "x")
+        self.rows({n: wrong for n in SKILLS})
+        self.assertEqual(self.run_()[0], 1)
 
     def test_never_prints_what_is_in_the_settings(self):
         self.put(".claude.json", json.dumps(MCP))
@@ -108,8 +139,14 @@ class Core(unittest.TestCase):
         self.assertLess(out.index("apple-design"), out.index("research.md"), "the tools come before the sources")
         self.assertIn("GATE CLOSED: core", out)
         with open(os.path.join(self.project, ".rda", "waived.md"), "w") as f:
-            f.write("".join('- %s: cannot. User: "go on"\n' % n for n in ("core", "sources", "tools")))
-        self.assertIn("the user let go of: core", self.run_("gate.py", "start")[1])
+            f.write("".join('- %s: cannot. User: "go on"\n' % n for n in ("core playwright", "sources", "tools")))
+        code, out = self.run_("gate.py", "start")
+        self.assertEqual(code, 1, "letting go of one tool is not letting go of all")
+        self.assertIn("apple-design", out)
+        self.rows(self.install(*SKILLS), browser=False)
+        code, out = self.run_("gate.py", "start")
+        self.assertEqual(code, 0, out)
+        self.assertIn("core playwright", out)
 
     def test_broken_or_empty_settings_do_not_crash_it(self):
         for text in ("", "{not json", "\x00"):

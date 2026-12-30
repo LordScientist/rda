@@ -69,6 +69,8 @@ Skip steps 3 to 5 for a known job, a light pass or a quiet tool.
 
 ### 2. Scout skills and plugins
 
+**First the core tools**: `python3 scripts/core.py .rda/skills.md` says which of apple-design, impeccable, frontend-design and the Playwright browser are missing (`references/companions.md`, "The core tools"). Ask for them together with the scout's picks.
+
 Find the best skills and plugins *today* for this exact brief. Never rely on a remembered list.
 
 ```bash

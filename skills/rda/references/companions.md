@@ -76,8 +76,8 @@ Four tools serve every design job, so the scout doesn't decide on them and neith
 | **frontend-design** (`anthropics/skills`) | a distinct direction for type, colour and composition |
 | **Playwright MCP** (`microsoft/playwright-mcp`) | a real browser: visit the sources, save pictures, use the finished page like a person |
 
-- Run `core.py` first. Name them all in one message, with what their security checks say, and wait for the yes. They are required for RDA, but it's the user's computer: **never install before the yes**, and never use a flag that skips security checks.
-- An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`.
+- Run `core.py` first to see what is missing, then the scout. Name all of it in one message, with what their security checks say, and wait for the yes. They are required for RDA, but it's the user's computer: **never install before the yes**, and never use a flag that skips security checks.
+- An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`. Then take one picture with it, which shows that it works in this agent.
 - The browser follows RDA's rules: decline optional cookies, never get around a bot check, never sign in or buy for the user.
 - When two of them disagree, or disagree with RDA, use the order under "When skills disagree". Apple's translucent materials don't lift the taboo on gradients on cards.
 - To add one, edit `core_tools.json`. It should be widely used, maintained, useful in every project, and have **no failed security check**. In December 2026 that left out `design-taste-frontend`, one of the most installed: one of its three checks had failed. The scout can still suggest others.
@@ -99,7 +99,7 @@ If a need has no recommendation, RDA's own guidance covers it.
 
 1. Open each pick's page and instructions (step 3) and drop the misfits.
 2. Ask for the rest in one message, and wait for the yes. It covers exactly what you named.
-3. **Install them yourself.** Skills: the `npx -y skills add ... -g -y` command from the scout, which doesn't stop to ask questions you can't answer. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you. A big repository on a slow connection can time out: add `--sparse .claude-plugin plugins`, and run it in the background. **If it still can't be done from your side, don't drop it.** Bring it to the user: the exact commands, each in its own block, ready to run, with one line on what it adds. Check afterwards that it arrived, then use it.
+3. **Install them yourself.** Skills: the `npx -y skills add ... -g` command the scripts print. Don't add `--yes` or `--bypass-audit` to it: both override the installer's own security block. If it stops at a question you can't answer, give the user the command to run. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you. A big repository on a slow connection can time out: add `--sparse .claude-plugin plugins`, and run it in the background. **If it still can't be done from your side, don't drop it.** Bring it to the user: the exact commands, each in its own block, ready to run, with one line on what it adds. Check afterwards that it arrived, then use it.
 4. **Use them now.** A new plugin's skills may not show up until the next session or `/reload-plugins`. Don't wait: open the installed `SKILL.md` files, under `~/.claude/plugins/cache` or `~/.claude/skills`, and follow them. Put that path in the table.
 5. Give each one its stage: a 3D skill at the build, a typography skill with the fonts, a critic with the review.
 
@@ -119,7 +119,7 @@ Present all the picks in one message with the numbers that justify them:
 >
 > Install them? (`npx skills add jakubkrehel/skills --skill better-typography`, ...)
 
-Use the install command from the scout output, unless the skill's README gives its own installer. If the user declines any, carry on without it. Every stage of RDA works without companions.
+Use the install command from the scout output, unless the skill's README gives its own installer. If the user declines any, carry on without it (a core tool too, once their words are in `.rda/waived.md`). Every stage of RDA works without companions.
 
 **find-skills** is the ecosystem's own search and install tool (`npx skills add vercel-labs/skills --skill find-skills`). With it installed, the agent can look out for new skills at any point in a project, not only at the start. Offer it the first time you scout if it isn't installed.
 
