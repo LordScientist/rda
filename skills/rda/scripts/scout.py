@@ -8,7 +8,7 @@ Usage:
 
 What it does, in order:
 
- 1. Builds many short searches: a set for the kind of job (website, 3d,
+ 1. Builds many short searches: a set for the kind of job (website,
     motion or logo, defined in scout_needs.json) plus searches made from the brief's own
     words and any --need given. The directory returns nothing for long phrases,
     so volume comes from many short queries.
@@ -81,6 +81,7 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import equipped
+import libraries
 
 # skills.sh moved to www.skills.sh in December 2026; the bare domain redirects there.
 SEARCH_URL = "https://www.skills.sh/api/search?q=%s&limit=%d"
@@ -255,6 +256,15 @@ def anthropic_entries(place, source, standing):
              "github": {"stars": 0, "pushed_at": None, "archived": False, "licence": None}} for p in data.get("plugins") or [] if p.get("name")]
 
 
+def ask_github(path):
+    """GitHub's answer to one question as a dict, through `gh` if the anonymous allowance is spent, or None."""
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    status, data = fetch("https://api.github.com/" + path, headers={"Accept": "application/vnd.github+json", **({"Authorization": "Bearer " + token} if token else {})})
+    if status != 200 and not token and shutil.which("gh"):
+        status, data = gh_cli(path)
+    return data if status == 200 and isinstance(data, dict) else None
+
+
 def github_entries(query, token):
     """Repositories of Claude skills and plugins that match, or None if GitHub didn't answer."""
     q = urllib.parse.quote(query + " claude skill in:name,description,topics")
@@ -414,7 +424,7 @@ def guess_kind(brief):
         found = spec.get("detect") and re.search(spec["detect"], b)
         if kind == "logo" and found and site and site.start() < found.start():
             continue
-        if spec.get("detect") and re.search(spec["detect"], b):
+        if found:
             return kind
     return "website"
 
@@ -625,7 +635,7 @@ def main(argv):
     for name, spec in VOCAB["optional"].items():
         if brief_words & set(spec["triggers"]) and name not in needs:
             needs[name] = (list(spec["searches"]), set(spec["terms"]), set(spec.get("require", [])), set(spec.get("off_topic", [])))
-    kind_word = {"logo": "logo", "3d": "3d"}.get(kind, "website")
+    kind_word = {"logo": "logo"}.get(kind, "website")
     stack = [w for w in keywords if w in STACKS]
     subject = [w for w in keywords if w not in STACKS][:6]
     # The word that shows it's about websites can't be the brief's own word again: a tracker for an
@@ -654,6 +664,7 @@ def main(argv):
     listed_jobs = {place: plugin_pool.submit(anthropic_entries, place, source, standing) for place, source, standing in ANTHROPIC}
     gh_token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     github_jobs = [plugin_pool.submit(github_entries, q, gh_token) for q in plugin_queries[:GITHUB_SEARCHES]]
+    library_job = plugin_pool.submit(libraries.find, args.brief, ask_github)
     results = run_searches(queries)
     # Networks and the directory have bad minutes: retry what failed, waiting longer each time.
     # (search() already paces itself to the directory's rate limit.)
@@ -664,6 +675,7 @@ def main(argv):
         time.sleep(wait)
         results.update(run_searches(retry))
     if all(r is None for r in results.values()):
+        print("\n".join(libraries.lines(library_job.result())))
         plugin_pool.shutdown(cancel_futures=True)
         print("Could not reach skills.sh. Fall back to `npx skills find <query>`, a web search, "
               "or the snapshot in references/companions.md.", file=sys.stderr)
@@ -839,6 +851,7 @@ def main(argv):
     found = {q: job.result() for q, job in plugin_jobs.items()}
     listed = {place: job.result() for place, job in listed_jobs.items()}
     on_github = [job.result() for job in github_jobs]
+    found_libraries = library_job.result()
     plugin_pool.shutdown()
     seen_plugins, plugin_repos = {}, set()
     for q, batch in found.items():
@@ -925,6 +938,7 @@ def main(argv):
         "recommended": [dict(public(p["skill"]), needs=p["needs"], final=p["final"], picked_for=p["for"]) for p in recommended],
         "plugins_checked": plugins_checked, "plugin_places": counts, "plugin_searches": len(plugin_queries), "plugins_seen": len(seen_plugins),
         "recommended_plugins": [dict(public(p["skill"]), needs=p["needs"], final=p["final"], picked_for=p["for"]) for p in plugin_picks],
+        "libraries": found_libraries, "recommended_libraries": [p for p in found_libraries["found"] if p["fits"]],
         "new_and_rising": [dict(public(r["skill"]), need=r["need"]) for r in rising],
         "by_need": {n: [dict(public(s), final=f, eligible=e) for f, e, s in rows[: args.top]]
                     for n, rows in table.items()},
@@ -934,7 +948,7 @@ def main(argv):
         with open(args.save, "w") as f:
             json.dump(report, f, indent=2)
         equipped.start_table(os.path.join(os.path.dirname(os.path.abspath(args.save)), "skills.md"),
-                             [(p["skill"]["id"], p["skill"]["installed"]) for p in recommended + plugin_picks])
+                             [(p["skill"]["id"], p["skill"]["installed"]) for p in recommended + plugin_picks] + [(p["id"], False) for p in report["recommended_libraries"]])
 
     if args.json:
         print(json.dumps(report, indent=2))
@@ -1011,6 +1025,7 @@ def main(argv):
             print("   %s" % s["page"])
     elif plugins_checked:
         print("\nPLUGINS: none fit well enough to suggest.")
+    print("\n" + "\n".join(libraries.lines(found_libraries)))
     if rising:
         print("\nNEW AND RISING (relevant but less proven; worth a look, not a blind install):")
         for r in rising:

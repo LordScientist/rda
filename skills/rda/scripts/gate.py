@@ -10,6 +10,7 @@ The user picks the target from pictures, before anything is built. Record it in 
 
     - have: https://their-current-site.com, a dark page, remembered for the face inside a hat   (or: nothing yet)
     - wall: refs/wall.png
+      (wall: they brought it   when the user came with their own example)
     - target: igloo.inc, for its light and the way it opens. User: "number three, the igloo"
 
 Reads .rda/ in the current folder (or --dir PATH). Runs core.py, looked.py, equipped.py and reviewed.py, which say
@@ -44,6 +45,18 @@ def have(path):
     return m.group(1).strip() if m else ""
 
 
+def address(text):
+    """The address a line starts with (https://a.com/x, a.com, ./old/index.html), or any http address in it, or None."""
+    m = re.match(r"(?:https?://[^\s,;)\"']+|(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:/[^\s,;)\"']*)?|[^\s,;]+\.html?)(?=[\s,;.)]|$)", text, re.I) or re.search(r"https?://[^\s,;)\"']+", text)
+    found = m.group(0).rstrip("./") if m else None
+    return None if found and re.search(r"\.(png|jpe?g|webp|gif|svg|pdf|mp4)$", found, re.I) else found
+
+
+def plain(url):
+    """One address, however it is written: no scheme, no www, no closing slash, no capitals."""
+    return re.sub(r"^(https?://)?(www\.)?", "", url.strip(), flags=re.I).rstrip("./").lower()
+
+
 def blend(path, report):
     """Was the result put beside the user's own site and the target, and does neither show through?"""
     theirs = have(path)
@@ -51,20 +64,19 @@ def blend(path, report):
         print("NOT YET. %s doesn't say what the user already had (- have: <address>, or: nothing yet)." % path)
         return 1
     pick = re.search(r"^\s*[-*] target: (.+?) User:", read(path).replace("**", ""), re.M | re.I)
-    address = lambda text: re.search(r"https?://[^\s,;)\"']+", text)
-    needed = [m.group(0).rstrip("./") for m in (address(theirs), address(pick.group(1) if pick else "")) if m]
+    needed = [a for a in (address(theirs), address(pick.group(1) if pick else "")) if a]
     try:
         with open(report, encoding="utf-8") as f:
-            seen = {s["url"].rstrip("./"): s["close"] for s in json.load(f)["sources"]}
+            seen = {plain(s["url"]): s["close"] for s in json.load(f)["sources"]}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         seen = {}
-    missing, close = [u for u in needed if u not in seen], [u for u, near in seen.items() if near]
+    missing, close = [u for u in needed if plain(u) not in seen], [u for u, near in seen.items() if near]
     if missing:
         print("NOT YET. Put the result beside its sources: node scripts/same.mjs <your page> %s" % " ".join("--with " + u for u in needed))
     elif close:
         print("NOT YET. It is too close to %s. Change what same.mjs listed, then run it again." % ", ".join(close))
     else:
-        print("BLEND: %s." % ("compared with " + ", ".join(seen) if seen else "nothing to compare with"))
+        print("BLEND: %s." % ("compared with " + ", ".join(seen) if seen else "no address to measure, so compare the pictures by eye with pair.mjs"))
         return 0
     return 1
 
@@ -75,14 +87,15 @@ def target(path):
     wall = re.search(r"^\s*[-*] wall: *(\S.*?)\s*$", text, re.M | re.I)
     pick = re.search(r"^\s*[-*] target: (.+?) User: [\"'\u201c\u2018](.{2,}?)[\"'\u201d\u2019]?\s*$", text, re.M | re.I)
     places = [wall.group(1), os.path.join(os.path.dirname(path), wall.group(1))] if wall else []
+    brought = bool(wall) and re.match(r"(they|the user) brought", wall.group(1), re.I)
     if not have(path):
         print("NOT YET. Open what they already have, past its entrance, and write in %s: - have: <address>, <the one thing people remember>. If there is nothing, - have: nothing yet." % path)
-    elif not any(os.path.isfile(p) and os.path.getsize(p) > 3000 for p in places):
+    elif not brought and not any(os.path.isfile(p) and os.path.getsize(p) > 3000 for p in places):
         print("NOT YET. Show the user one picture with the best of what you found, and save it (- wall: <picture> in %s)." % path)
     elif not pick:
         print('NOT YET. Ask which one they wish were theirs, wait, and write it in %s:\n  - target: <which, and what for>. User: "<their own words>"' % path)
-    elif re.sub(r"\W+", " ", pick.group(2)).strip().lower() in ("surprise me", "continue", "go on", "go ahead", "proceed"):
-        print('NOT YET. "%s" doesn\'t pick one. Show the wall and ask which.' % pick.group(2))
+    elif re.sub(r"\W+", " ", pick.group(2)).strip().lower() in ("surprise me", "continue", "go on", "go ahead", "proceed", "you choose", "you pick", "up to you", "whatever you think", "anything"):
+        print('NOT YET. "%s" doesn\'t pick one. Show the wall and ask which. If they have seen it and still leave it to you, that goes in waived.md as "- target:".' % pick.group(2))
     else:
         print("TARGET: %s" % pick.group(1))
         return 0

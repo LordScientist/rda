@@ -28,17 +28,17 @@ class Gate(unittest.TestCase):
                 r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir", d], capture_output=True, text=True)
                 return r.returncode, r.stdout
             self.assertEqual(gate("- sources: five sites refuse this country\n- tools: skills.sh is down\n")[0], 1, "the user's own words are needed")
-            code, out = gate('- core apple-design: no npx here. User: "ok"\n- core impeccable: no npx here. User: "ok"\n- core frontend-design: no npx here. User: "ok"\n- core playwright: no npx here. User: "ok"\n- core spacex: no npx here. User: "ok"\n- core meta: no npx here. User: "ok"\n- target: they asked me to pick. User: "you choose"\n- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
+            code, out = gate('- core find-skills: no npx here. User: "ok"\n- core apple-design: no npx here. User: "ok"\n- core impeccable: no npx here. User: "ok"\n- core frontend-design: no npx here. User: "ok"\n- core playwright: no npx here. User: "ok"\n- core spacex: no npx here. User: "ok"\n- core meta: no npx here. User: "ok"\n- target: they asked me to pick. User: "you choose"\n- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
             self.assertEqual(code, 0, out)
-            self.assertIn("OPEN, but the user let go of: core apple-design, core impeccable, core frontend-design, core playwright, core spacex, core meta, target, sources, tools", out)
-            self.assertEqual(gate("- core apple-design: no npx here. User: 'ok'\n- core impeccable: no npx here. User: 'ok'\n- core frontend-design: no npx here. User: 'ok'\n- core playwright: no npx here. User: 'ok'\n- core spacex: no npx here. User: 'ok'\n- core meta: no npx here. User: 'ok'\n- target: mine to pick. User: 'you choose'\n- **sources**: five refuse. User: 'go on'\n- **tools**: down. User: 'skip it'\n")[0], 0)
+            self.assertIn("OPEN, but the user let go of: core find-skills, core apple-design, core impeccable, core frontend-design, core playwright, core spacex, core meta, target, sources, tools", out)
+            self.assertEqual(gate("- core find-skills: no npx here. User: 'ok'\n- core apple-design: no npx here. User: 'ok'\n- core impeccable: no npx here. User: 'ok'\n- core frontend-design: no npx here. User: 'ok'\n- core playwright: no npx here. User: 'ok'\n- core spacex: no npx here. User: 'ok'\n- core meta: no npx here. User: 'ok'\n- target: mine to pick. User: 'you choose'\n- **sources**: five refuse. User: 'go on'\n- **tools**: down. User: 'skip it'\n")[0], 0)
             self.assertIn("can't be read", gate("- sources are hard to open\n")[1])
             self.assertIn('User: "', gate("")[1], "a closed gate shows how to record it")
 
     def test_letting_go_of_some_sources_does_not_let_go_of_using_the_rest(self):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "waived.md"), "w") as f:
-                f.write("".join('- %s: cannot. User: "fine"\n' % n for n in ("core apple-design", "core impeccable", "core frontend-design", "core playwright", "core spacex", "core meta", "target", "sources", "tools", "reviewers")))
+                f.write("".join('- %s: cannot. User: "fine"\n' % n for n in ("core find-skills", "core apple-design", "core impeccable", "core frontend-design", "core playwright", "core spacex", "core meta", "target", "sources", "tools", "reviewers")))
             r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "finish", "--dir", d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 1)
             self.assertIn("GATE CLOSED: inspired", r.stdout)
@@ -61,7 +61,10 @@ class Gate(unittest.TestCase):
             for early in ("surprise me", "Continue.", "go on"):
                 self.assertIn(closed, gate(wall + line % early), early)
             self.assertIn(closed, gate(wall + "- target: I liked the igloo best\n"), "the user's words are needed")
+            for early in ("you choose", "whatever you think"):
+                self.assertIn(closed, gate(wall + line % early), early)
             self.assertNotIn(closed, gate(wall + line % "number three, the igloo"))
+            self.assertNotIn(closed, gate("- have: nothing yet\n- wall: they brought it\n" + line % "I want it like this one"), "their own target needs no wall")
 
     def test_the_result_is_a_blend_and_not_their_old_site_again(self):
         with tempfile.TemporaryDirectory() as d:
@@ -80,6 +83,11 @@ class Gate(unittest.TestCase):
             self.assertNotIn("blend", gate("https://old.example", {"sources": [old, ref]}))
             self.assertNotIn("blend", gate("nothing yet", {"sources": [ref]}))
             self.assertIn("blend", gate("nothing yet", ["odd"]), "a broken report is not a pass")
+            www = [{**old, "url": "HTTPS://www.Old.example"}, ref]
+            self.assertNotIn("blend", gate("http://old.example/", {"sources": www}), "one address, written two ways")
+            self.assertIn("blend", gate("old.example, a dark page", {"sources": [ref]}), "an address without https is an address")
+            self.assertIn("blend", gate("./old/index.html", {"sources": [ref]}), "so is a page on this computer")
+            self.assertNotIn("blend", gate("a leaflet, no site", {"sources": [ref]}))
 
     def test_help_shows_the_whole_format(self):
         for name, word in (("looked", "| Part of our page | Picture |"), ("reviewed", "Round: final"), ("equipped", "declined by the user"), ("gate", "waived.md"), ("study", "--feeling")):

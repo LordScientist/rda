@@ -9,7 +9,6 @@ A direction is a complete, buildable proposal that starts from a moment (`refere
 - **Palette**: 4 to 6 colours with hex values and roles: background, surface, ink (text), muted text, accent, and optionally a second accent. Check text and accent contrast against the background (WCAG AA: 4.5:1 for body text, 3:1 for large text and UI elements).
 - **Layout**: the concept in one sentence, plus a rough wireframe of the hero and one content section.
 - **Icons**: the family, size and stroke, chosen to match the type (`references/icons.md`), or "none" if the direction doesn't need them.
-- **For 3D directions**: a still of the hero shot, material swatches and a three-to-five-shot camera storyboard (`references/3d.md`).
 - **Signature move**: the direction's moment, the thing that happens which people would describe to a friend. An oversized headline or a bold colour can carry it, but isn't one on its own. Spend boldness here and keep everything else calm.
 - **Reason**: one line linking the direction to the brief and the references ("Built for trust: a sober serif and plenty of space, borrowing the restraint of Reference 2.").
 

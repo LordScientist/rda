@@ -20,7 +20,6 @@
 
 **Icons from one family.** Use the family, size and stroke DESIGN.md names, beside text at roughly the text's size, with a name on every icon-only button (`references/icons.md`).
 
-**3D to a budget.** If the direction has a 3D scene, build it to the budgets in `references/3d.md`: poster first, the scene loaded after the text, pixel density capped at 2, nothing rendering while idle or off screen, a still scene with reduced motion, and a working page without WebGL.
 
 **Quality floor, every time.** Responsive down to 360px wide, visible keyboard focus, `prefers-reduced-motion` respected, images with `alt` text and set dimensions, semantic headings in order, fonts loaded with `display=swap`.
 
@@ -64,7 +63,7 @@ There are two layers. The audit script measures everything that can be measured,
    | motion | animation that keeps looping with reduced motion requested (WARN) |
    | icons | icon-only controls without a name (FAIL); mixed families, too many sizes or strokes, mixed outline and fill, icons out of scale with text (WARN) |
    | slop | each generic-design tell (WARN); three or more (FAIL). See `references/anti-slop.md` |
-   | 3d | only for WebGL pages: blank scene or no fallback without WebGL (FAIL); draw calls, triangles, idle or off-screen rendering, reduced motion, pixel density, asset weight and compression, text alternative (WARN or FAIL). See `references/3d.md` |
+   | 3d | only for WebGL pages: blank scene or no fallback without WebGL (FAIL); draw calls, triangles, idle or off-screen rendering, reduced motion, pixel density, asset weight and compression, text alternative (WARN or FAIL). |
 
    Each finding names the element (for example `main > p.lede`) and the measured value, so you can fix it in code without seeing the page.
 2. **Fix** every FAIL. Fix every WARN too, or write down why it's deliberate (a WARN for a decorative 11px caption may be fine).

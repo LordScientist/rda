@@ -74,7 +74,7 @@ def main(argv):
         print("NOT YET. There is no scout.json beside %s: run the scout with --save first." % args.table)
         return 1
     table, todo, ready = rows(args.table), [], 0
-    for pick in report.get("recommended", []) + report.get("recommended_plugins", []):
+    for pick in report.get("recommended", []) + report.get("recommended_plugins", []) + report.get("recommended_libraries", []):
         decision, read, used = table.get(pick["id"], ("", "", ""))
         low = decision.lower()
         if low.startswith(("installed", "already here")):

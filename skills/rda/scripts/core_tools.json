@@ -2,9 +2,14 @@
   "_readme": [
     "The tools every design project starts with, whatever the scout finds. Read by core.py.",
     "Keep it short: each one adds instructions. Add a skill only if it is widely used, still maintained, has no failed security check, and serves every project. Put anything its checks warn about in 'note'.",
-    "'designs' are text files to read and learn from; they are kept in ~/.rda/designs. 'kits' are added only when the job needs them: 3D when the scout, the brief or package.json says so, or with core.py --3d."
+    "'designs' are text files to read and learn from; they are kept in ~/.rda/designs."
   ],
   "skills": [
+    {
+      "id": "vercel-labs/skills/find-skills",
+      "for": "finding a skill for whatever this job turns out to need",
+      "note": "one of its three security checks carries a warning, none failed (December 2026)"
+    },
     {
       "id": "emilkowalski/skills/apple-design",
       "for": "movement, touch, depth and restraint: how an interface feels in the hand"
@@ -47,40 +52,5 @@
         "Antigravity, Cursor, Gemini CLI and others": "add this to the agent's MCP settings: {\"mcpServers\": {\"playwright\": {\"command\": \"npx\", \"args\": [\"@playwright/mcp@latest\"]}}}"
       }
     }
-  ],
-  "kits": {
-    "3d": {
-      "packages": [
-        "three",
-        "@react-three/fiber",
-        "@splinetool/runtime",
-        "@splinetool/react-spline",
-        "babylonjs",
-        "@babylonjs/core",
-        "@google/model-viewer"
-      ],
-      "skills": [
-        {
-          "id": "cloudai-x/threejs-skills/threejs-fundamentals",
-          "for": "the current way to set up a scene, camera and loop"
-        },
-        {
-          "id": "cloudai-x/threejs-skills/threejs-lighting",
-          "for": "light and shadow, which decide whether 3D looks real"
-        },
-        {
-          "id": "cloudai-x/threejs-skills/threejs-materials",
-          "for": "surfaces you want to touch"
-        }
-      ],
-      "guides": [
-        {
-          "id": "lordscientist/rda/3d-design",
-          "name": "3d-design",
-          "file": "3d-design.md",
-          "for": "RDA's own 3D design: four worlds, and the order to build in"
-        }
-      ]
-    }
-  }
+  ]
 }

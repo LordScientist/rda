@@ -64,7 +64,7 @@ Open the screenshots and check these by eye (or, without vision, ask the user to
 - **Equal weight.** If everything is the same size and emphasis, nothing leads.
 - **Copy.** Read the headline aloud. Could it sit on a competitor's page unchanged?
 - **Other defaults.** A near-black page with one acid-green or vermilion accent; a broadsheet layout of hairline rules and dense columns for a brief that isn't editorial; numbered markers (01, 02, 03) on content that isn't a sequence; one word of a headline picked out in italic or colour.
-- **3D.** The tells in `references/3d.md`: iridescent blobs, particle nebulae, random floating shapes, auto-rotation for its own sake.
+- **3D.** Iridescent blobs, particle nebulae, random floating shapes, auto-rotation for its own sake.
 
 ## 4. The user decides
 

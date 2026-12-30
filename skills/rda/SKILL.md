@@ -1,6 +1,6 @@
 ---
 name: rda
-description: Reverse Design Anything. Finds the best work people have already made, measures how it is built, matches its quality with the user's own content, then makes it theirs. For websites, landing pages, portfolios, 3D and WebGL sites, app screens, restyles and logos. It goes to the big inspiration sites instead of the model's memory, finds, installs and uses the best current skills and plugins for the job, asks the few questions that matter, takes an award-level reference apart, builds beside it until the two hold up next to each other, and checks the result with scripts and reviewers. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page", "make a 3D site", "make me a logo", "make this look better", "design something like this", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
+description: Reverse Design Anything. Finds the best work people have already made, measures how it is built, matches its quality with the user's own content, then makes it theirs. For websites, landing pages, portfolios, app screens, restyles and logos. It goes to the big inspiration sites instead of the model's memory, finds, installs and uses the best current skills and plugins for the job, asks the few questions that matter, takes an award-level reference apart, builds beside it until the two hold up next to each other, and checks the result with scripts and reviewers. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page", "make me a logo", "make this look better", "design something like this", "audit my design" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
 license: MIT
 ---
 
@@ -17,7 +17,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 | | Checked by |
 |---|---|
 | Go to every source before designing, and go back to each inspiration while building | `gate.py start`, then `finish` |
-| Have the core tools: apple-design, impeccable, frontend-design, the Playwright browser, and the SpaceX and Meta studies; for 3D, the 3D set too | `core.py`, inside both gates |
+| Have the core tools: apple-design, impeccable, frontend-design, the Playwright browser, find-skills, and the SpaceX and Meta studies | `core.py`, inside both gates |
 | Install what the job needs, read it, and use it | `gate.py start`, then `finish` |
 | Subagents who didn't make it check the work before the user sees it | `gate.py finish` |
 | Hold up beside a great target | `dissect.mjs --beside` |
@@ -35,25 +35,26 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 - **A known job** (a cart, a settings page): state your assumptions, skip the questions, still match the best example of its kind.
 - **"Take this one and..."**: copy the whole thing, movement included, before changing anything. Then change one thing at a time while they watch. Carrying over only its fonts and colours is starting again. Their site is the target, as in step 1.
 - **Taste decides it** (a portfolio, a launch, a brand): all the steps below.
+- **A 3D scene**: not RDA's work. A separate plugin will make those. Tell the user, design the page around it here, and leave the scene to them or to a 3D skill they choose.
 - **A redesign with many screens**: these steps for the first screen, then `references/full-pipeline.md`.
 
 ## The steps
 
-**1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. Open what they already have, past its entrance screen, and write down the one thing people remember about it and what they want to keep. If they bring an example, it is the target: do step 2, then go to step 4. There is no need to visit the sources; note it in `.rda/waived.md` as `- sources: the user brought the target. User: "<their words>"`.
+**1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. Open what they already have, past its entrance screen, and write down the one thing people remember about it and what they want to keep. If they bring an example, it is the target: do step 2, then go to step 4. There is no need to visit the sources; note it in `.rda/waived.md` as `- sources: the user brought the target. User: "<their words>"`, and put `- wall: they brought it` in `.rda/target.md`.
 
-**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: apple-design, impeccable, frontend-design, Microsoft's Playwright browser, and two studies to learn from, SpaceX and Meta. A 3D job adds the Three.js skills and RDA's own `references/3d-design.md`. This says which are missing and how to install each:
+**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: find-skills, apple-design, impeccable, frontend-design, Microsoft's Playwright browser, and two studies to learn from, SpaceX and Meta. This says which are missing and how to install each:
 
 ```bash
 python3 scripts/core.py .rda/skills.md
 ```
 
-Then find what this job needs besides, whatever it is: a website, an app, 3D, a logo.
+Then find what this job needs besides, whatever it is: a website, an app, a logo.
 
 ```bash
 python3 scripts/scout.py --brief "<the request>" --save .rda/scout.json
 ```
 
-It searches skills.sh, awesomeclaudeplugins.com, Anthropic's official and community directories, and GitHub.
+It searches skills.sh, awesomeclaudeplugins.com, Anthropic's official and community directories, and GitHub. It also looks for **code libraries**, which those directories don't list, and always names five: `paper-design/liquid-logo`, `meta/astryx`, `vercel-labs/skills`, `ruucm/shadergradient` and `dashersw/liquid-glass-js`. Those that fit the brief need a decision like any other pick.
 
 Open the picks, drop the misfits, ask for one yes to everything (the core tools and the picks, with anything their security checks warn about), install them yourself, and read their instructions **before** you build. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
 
@@ -102,7 +103,7 @@ Say plainly what you skipped, what isn't finished, and what you're unsure of. 0 
 
 ## Other jobs
 
-- **Logo**: `references/logo.md`, with its own sources; the gates are for screens. **3D**: `references/3d.md`, then `references/3d-design.md`.
+- **Logo**: `references/logo.md`, with its own sources; the gates are for screens.
 - **Audit only**: capture every screen, run the audit, then `references/specialists.md`.
 
 ## Guides, for when you need one

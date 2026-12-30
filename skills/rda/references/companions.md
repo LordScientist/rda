@@ -14,7 +14,7 @@ python3 scripts/scout.py --brief "<the user's request, in their words>" --save .
 
 Useful options:
 
-- `--kind website|3d|logo` when the kind isn't obvious from the brief. The default, `auto`, looks for words like "logo", or "3D", "three.js", "WebGL", "immersive" and "shader".
+- `--kind website|logo` when the kind isn't obvious from the brief. The default, `auto`, looks for words like "logo".
 - `--need "<word>"` for a need the defaults miss: a stack (`tailwind`, `astro`), a medium (`email template`), a technique (`scroll animation`). Repeatable.
 - `--max-picks N` to change how many skills it recommends (default 4).
 
@@ -35,8 +35,8 @@ Knowing this lets you read its output critically.
 
 **Volume.** The skills.sh directory returns nothing for long phrases, so the scout runs many short searches. The searches come from three places:
 
-- **A fixed set per kind of job.** For a website: typography, visual design, layout, colour, icons, anti-slop, critique and accessibility. For a 3D site, all of those plus 3D web, 3D performance, shaders and scroll storytelling. For a logo: logo, vector, brand identity and anti-slop.
-- **Optional needs the brief triggers**: motion, design system, app icons, 3D assets.
+- **A fixed set per kind of job.** For a website: typography, visual design, layout, colour, icons, anti-slop, critique and accessibility. For a logo: logo, vector, brand identity and anti-slop.
+- **Optional needs the brief triggers**: motion, design system, app icons.
 - **The brief's own words.** Names in the brief ("Ember & Oak") are not searched.
 
 The vocabulary lives in `scripts/scout_needs.json`, so adding a new need or the words of a new library is an edit to that file, not to the code.
@@ -71,21 +71,33 @@ These serve every design job, so the scout doesn't decide on them and neither do
 
 | Tool | Used for |
 |---|---|
+| **find-skills** (`vercel-labs/skills`) | searching for one more skill when the job turns out to need it |
 | **apple-design** (`emilkowalski/skills`) | how things move and respond: springs, drag, depth, restraint |
 | **impeccable** (`pbakaus/impeccable`) | critique and polish of every screen |
 | **frontend-design** (`anthropics/skills`) | a distinct direction for type, colour and composition |
 | **Playwright MCP** (`microsoft/playwright-mcp`) | a real browser: visit the sources, save pictures, use the finished page like a person |
 | **spacex** and **meta** (studies from `voltagent/awesome-design-md`) | two opposite ways to be confident: full-screen photographs and few words, or products first in calm white space |
-| **For 3D only**: threejs-fundamentals, -lighting, -materials (`cloudai-x/threejs-skills`) and RDA's `3d-design.md` | how to set up, light and surface a scene, and what makes one beautiful |
 
 - **The studies are texts to learn from, not styles to put on.** Fetch them with the `curl` line `core.py` prints, not the collection's own installer, which reports usage. Take the reason (one button because there is one next step), never the logo, typeface, pictures or words. RDA's taboos still win: Meta puts gradients behind products, and we don't. If neither suits the project, say why under "Used for". For another brand the user loves, the collection has over a hundred more.
-- Meta's own component library, Astryx (`meta/astryx`), is a good pick for a dashboard or a large app. It isn't required, because it starts every page from its own templates.
-- **3D is noticed** from the scout, the brief or `package.json`. If it becomes 3D later, run `core.py .rda/skills.md --3d`.
 - Run `core.py` first to see what is missing, then the scout. Name all of it in one message, with what their security checks say, and wait for the yes. They are required for RDA, but it's the user's computer: **never install before the yes**, and never use a flag that skips security checks.
 - An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`. Then take one picture with it, which shows that it works in this agent.
 - The browser follows RDA's rules: decline optional cookies, never get around a bot check, never sign in or buy for the user.
 - When two of them disagree, or disagree with RDA, use the order under "When skills disagree". Apple's translucent materials don't lift the taboo on gradients on cards.
 - To add one, edit `core_tools.json`. It should be widely used, maintained, useful in every project, and have **no failed security check**. In December 2026 that left out `design-taste-frontend`, one of the most installed: one of its three checks had failed. The scout can still suggest others.
+
+## Code libraries
+
+Some of the best tools aren't skills or plugins but code for the page, so no skill directory lists them. `scripts/libraries.py` looks on GitHub for the effect the brief asks for, and `scripts/libraries.json` holds five it always names:
+
+| Library | Reach for it when | Know first |
+|---|---|---|
+| `paper-design/liquid-logo` | a logo should move like liquid metal | its licence forbids building a competing product; the effect also comes in `@paper-design/shaders-react`, Apache-2.0 |
+| `meta/astryx` | a dashboard, admin screens or a large app | starts pages from its own templates, so give it the user's look |
+| `vercel-labs/skills` | always: it is the installer, and `npx skills find` searches | |
+| `ruucm/shadergradient` | a whole background should move slowly in colour | never on cards, buttons or panels |
+| `dashersw/liquid-glass-js` | one or two surfaces should be real glass | unchanged since June 2025; test long pages on a phone |
+
+One that fits the brief gets a row in `.rda/skills.md` and a decision, like a skill: ask, install, read its README, use it. "Dropped" needs a real reason. To search again by hand: `python3 scripts/libraries.py "<the effect>"`.
 
 ## 3. Check the recommendations
 
@@ -106,7 +118,7 @@ If a need has no recommendation, RDA's own guidance covers it.
 2. Ask for the rest in one message, and wait for the yes. It covers exactly what you named.
 3. **Install them yourself.** Skills: the `npx -y skills add ... -g` command the scripts print. Don't add `--yes` or `--bypass-audit` to it: both override the installer's own security block. If it stops at a question you can't answer, give the user the command to run. Plugins: the two `claude plugin` commands, in a terminal (`/plugin ...` only works when the user types it). If `claude` isn't found, look for the program that is running you. A big repository on a slow connection can time out: add `--sparse .claude-plugin plugins`, and run it in the background. **If it still can't be done from your side, don't drop it.** Bring it to the user: the exact commands, each in its own block, ready to run, with one line on what it adds. Check afterwards that it arrived, then use it.
 4. **Use them now.** A new plugin's skills may not show up until the next session or `/reload-plugins`. Don't wait: open the installed `SKILL.md` files, under `~/.claude/plugins/cache` or `~/.claude/skills`, and follow them. Put that path in the table.
-5. Give each one its stage: a 3D skill at the build, a typography skill with the fonts, a critic with the review.
+5. Give each one its stage: a motion skill at the build, a typography skill with the fonts, a critic with the review.
 
 ```bash
 python3 scripts/equipped.py .rda/skills.md            # before takes and boards
@@ -155,9 +167,7 @@ If the scout reports it can't reach skills.sh, try in order: the search box on a
 | Critique and polish | `pbakaus/impeccable` | 24 design commands and a 63-rule detector for generic UI | Apache-2.0 |
 | Anti-slop | `leonxlnx/taste-skill` design-taste-frontend | Most-installed taste skill (900k+ installs, 132k stars) | MIT |
 | Anti-slop | `heydamir/unslop` unslop | Audit of slop signs, then fix passes, with before/after story videos | CC-BY-4.0 |
-| 3D (Three.js, R3F) | `cloudai-x/threejs-skills` (fundamentals, react-three-fiber, asset-pipeline, shaders, postprocessing) | Most-installed Three.js set; current WebGL and WebGPU APIs | MIT |
 | Scroll storytelling | `greensock/gsap-skills` gsap-scrolltrigger | GSAP's official ScrollTrigger skill | MIT |
-| 3D scroll worlds | `mengto/skills` build-threejs-scroll-worlds | Scroll-driven Three.js worlds: world bible, camera, budget, verification | MIT |
 | Logos | `kaankiziltug/logo-design-skill` logo-design | Top dedicated logo skill: brief-to-files process with test and export scripts | MIT |
 | Recording the direction | Google DESIGN.md (`google-labs-code/design.md`) | Open format and linter for design tokens; not a skill | Apache-2.0 |
 | React component system | Meta Astryx (`meta/astryx`) | Agent-ready React design system; beta | MIT |
