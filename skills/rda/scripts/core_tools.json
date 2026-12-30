@@ -1,0 +1,56 @@
+{
+  "_readme": [
+    "The tools every design project starts with, whatever the scout finds. Read by core.py.",
+    "Keep it short: each one adds instructions. Add a skill only if it is widely used, still maintained, has no failed security check, and serves every project. Put anything its checks warn about in 'note'.",
+    "'designs' are text files to read and learn from; they are kept in ~/.rda/designs."
+  ],
+  "skills": [
+    {
+      "id": "vercel-labs/skills/find-skills",
+      "for": "finding a skill for whatever this job turns out to need",
+      "note": "one of its three security checks carries a warning, none failed (December 2026)"
+    },
+    {
+      "id": "emilkowalski/skills/apple-design",
+      "for": "movement, touch, depth and restraint: how an interface feels in the hand"
+    },
+    {
+      "id": "pbakaus/impeccable/impeccable",
+      "for": "critique, polish and the last ten percent of every screen",
+      "note": "two of its three security checks carry a warning, none failed (December 2026): read it before running its scripts"
+    },
+    {
+      "id": "anthropics/skills/frontend-design",
+      "for": "a distinct direction for type, colour and composition"
+    }
+  ],
+  "designs_note": "Independent studies of public websites (MIT licence), not affiliated with either company. Borrow the reasons, never the logo, fonts, pictures or words.",
+  "designs": [
+    {
+      "id": "voltagent/awesome-design-md/spacex",
+      "name": "spacex",
+      "for": "a study of SpaceX's site: full-screen photographs, black and white, one button, few words",
+      "url": "https://cdn.jsdelivr.net/npm/getdesign@0.6.27/templates/spacex.md"
+    },
+    {
+      "id": "voltagent/awesome-design-md/meta",
+      "name": "meta",
+      "for": "a study of Meta's store: products first, white space, calm type, a clear buy button",
+      "url": "https://cdn.jsdelivr.net/npm/getdesign@0.6.27/templates/meta.md"
+    }
+  ],
+  "mcp": [
+    {
+      "id": "microsoft/playwright-mcp",
+      "name": "playwright",
+      "package": "@playwright/mcp",
+      "for": "a real browser: visiting the sources, saving pictures, and testing what was built",
+      "setup": {
+        "Claude Code": "claude mcp add -s user playwright npx @playwright/mcp@latest",
+        "Codex": "codex mcp add playwright npx \"@playwright/mcp@latest\"",
+        "VS Code": "code --add-mcp '{\"name\":\"playwright\",\"command\":\"npx\",\"args\":[\"@playwright/mcp@latest\"]}'",
+        "Antigravity, Cursor, Gemini CLI and others": "add this to the agent's MCP settings: {\"mcpServers\": {\"playwright\": {\"command\": \"npx\", \"args\": [\"@playwright/mcp@latest\"]}}}"
+      }
+    }
+  ]
+}

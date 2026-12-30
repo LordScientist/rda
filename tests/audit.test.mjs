@@ -154,3 +154,9 @@ describe("audit", { concurrency: 3 }, () => {
     assert.equal(r.fails, "[]", JSON.stringify(r));
   });
 });
+
+test("a coloured full stop after the headline is a tell", async (t) => {
+  const tells = async (body) => (await audit(t, page("h1{color:#111}", body))).find("page", "slop", "WARN").map((f) => f.summary.split(":")[0]);
+  assert.ok((await tells(`<h1>Ada Lovelace<span style="color:#d33">.</span></h1><p>Engineer.</p>`)).includes("dot-accent"));
+  assert.ok(!(await tells(`<h1>Ada Lovelace<span>.</span></h1><p>Engineer.</p>`)).includes("dot-accent"), "same colour is only punctuation");
+});

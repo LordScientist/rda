@@ -48,7 +48,8 @@ def plugins(repo, stars, *entries, about="", updated=10, **more):
 class Network:
     """Answers urlopen for skills.sh, GitHub and the plugin directory. `fail(url)` may raise or return an HTTP status."""
 
-    def __init__(self, skills=SKILLS, fail=lambda url: None, repo=None, directory=(), zipped=False, official=(), github=()):
+    def __init__(self, skills=SKILLS, fail=lambda url: None, repo=None, directory=(), zipped=False, official=(), github=(), libraries=()):
+        self.libraries = libraries
         self.skills, self.fail, self.repo, self.asked = skills, fail, repo or {}, []
         self.directory, self.zipped, self.official, self.github = list(directory), zipped, list(official), list(github)
 
@@ -73,7 +74,7 @@ class Network:
         elif u.netloc == "raw.githubusercontent.com" and u.path.startswith("/anthropics/"):
             body = json.dumps({"name": u.path.split("/")[2], "plugins": self.official if "official" in u.path else []})
         elif u.path == "/search/repositories":
-            body = json.dumps({"items": self.github})
+            body = json.dumps({"items": self.github if "claude%20skill" in url else self.libraries})
         elif u.netloc == "raw.githubusercontent.com" and any(u.path.startswith("/%s/" % g["full_name"]) for g in self.github):
             name = u.path.split("/")[2]
             body = json.dumps({"name": name + "-market", "plugins": [{"name": name + "-pack"}]})
@@ -349,6 +350,46 @@ class DecisionList(unittest.TestCase):
             self.assertEqual(again.count("bold/web#awwwards"), 1)
 
 
+class Libraries(unittest.TestCase):
+    """The tools a design plugin has no excuse to miss."""
+    ALL = {"paper-design/liquid-logo", "meta/astryx", "vercel-labs/skills", "ruucm/shadergradient", "dashersw/liquid-glass-js"}
+    repo = staticmethod(lambda name, about, stars=5000, language="TypeScript", licence="MIT", days=20, **more: {"full_name": name, "name": name.split("/")[1], "description": about, "stargazers_count": stars,
+                        "language": language, "license": licence and {"spdx_id": licence}, "pushed_at": ago(days).isoformat(), "archived": False, **more})
+
+    def test_all_five_are_named_whatever_the_brief_and_even_offline(self):
+        for net in (Network(), Network(fail=lambda u: 500 if "github" in u else None)):
+            code, text = run(net, "a bakery homepage", text=True)
+            for name in self.ALL:
+                self.assertIn(name, text)
+
+    def test_each_one_is_offered_when_the_brief_calls_for_it(self):
+        for brief, name in (("a liquid metal logo for a band", "paper-design/liquid-logo"), ("a dashboard for a courier", "meta/astryx"), ("a page with a moving gradient behind it", "ruucm/shadergradient"),
+                            ("a header made of glass", "dashersw/liquid-glass-js"), ("an admin panel", "meta/astryx"), ("a liquid glass player", "dashersw/liquid-glass-js"), ("our logo in chrome metal, animated", "paper-design/liquid-logo")):
+            _, r = run(Network(), brief)
+            self.assertIn(name, [p["id"] for p in r["recommended_libraries"]], brief)
+        for brief in ("a bakery homepage", "a landing page for a fitness app", "a restaurant where guests book tables", "a shop selling glass vases", "a landing page for my Chrome extension", "no gradients, a calm shop", "I don't want glass panels"):
+            self.assertEqual([p["id"] for p in run(Network(), brief)[1]["recommended_libraries"]], [], brief)
+        self.assertIn("meta/astryx", run(Network(), "a landing page for a fitness app", text=True)[1].split("MIGHT SUIT")[1].split("ALWAYS")[0])
+
+    def test_others_are_found_but_not_apps_phones_strays_or_the_unlicensed(self):
+        rows = [self.repo("good/glass", "Glass components for React"), self.repo("some/player", "A video player with a liquid glass look"), self.repo("phone/glass", "Glass controls library", language="Kotlin"),
+                self.repo("old/glass", "Glass effect library", days=900), self.repo("no/licence", "Glass effect library", licence=None), self.repo("tiny/glass", "Glass effect library", stars=4)]
+        _, r = run(Network(libraries=rows), "a header made of glass")
+        self.assertEqual([p["id"] for p in r["libraries"]["found"] if not p["always"]], ["good/glass"])
+
+    def test_a_silent_github_is_said(self):
+        self.assertIn("GitHub didn't answer for: glass", run(Network(fail=lambda u: 500 if "github" in u else None), "a header made of glass", text=True)[1])
+
+    def test_the_licence_that_is_not_open_is_said(self):
+        self.assertIn("PolyForm", run(Network(), "a logo", text=True)[1])
+
+    def test_one_that_fits_needs_a_decision(self):
+        with tempfile.TemporaryDirectory() as d:
+            run(Network(), "a header made of glass", "--save", os.path.join(d, "scout.json"))
+            with open(os.path.join(d, "skills.md")) as f:
+                self.assertIn("| dashersw/liquid-glass-js |", f.read())
+
+
 class Installed(unittest.TestCase):
     def test_sees_plugins_added_in_the_desktop_app(self):
         with tempfile.TemporaryDirectory() as home:
@@ -388,7 +429,7 @@ class Brief(unittest.TestCase):
         for brief, kind in (("a logo for my bakery", "logo"), ("an app logo", "logo"), ("a website logo for a cafe", "logo"),
                             ("website for my bakery, I already have a logo", "website"),
                             ("portfolio that shows logos I designed", "website"), ("logo for my new website", "logo"),
-                            ("3D landing page for a game studio", "3d"), ("bakery homepage", "website")):
+                            ("bakery homepage", "website")):
             self.assertEqual(scout.guess_kind(brief), kind, brief)
 
 

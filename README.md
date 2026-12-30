@@ -56,7 +56,7 @@ Ask for what you want in your own words, and RDA starts by itself. As a plugin y
 
 - "Build me a portfolio site for a ceramic artist"
 - "Redesign this app, it looks generic"
-- "Make a 3D landing page for my game"
+- "Make a landing page for my game"
 - "Design me a logo"
 - "Audit my design and tell me what to fix"
 
@@ -79,7 +79,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 ## What happens, step by step
 
 1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. It then goes to the sources, Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community (a script checks that it really did), writes down what it learned for this and later projects, and shows you a wall of pictures to react to. Only then does it invent, and it shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
-2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. It asks once, installs what you approve, and a script checks that everything it installed was really used.
+2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. A core set comes first in every project: find-skills, apple-design, impeccable, Anthropic's frontend-design, Microsoft's Playwright browser, and studies of how SpaceX and Meta design. It also searches GitHub for code libraries, and always knows five: liquid-logo, Astryx, skills, ShaderGradient and Liquid Glass JS. It asks once, installs what you approve, and a script checks that everything it installed was really used.
 3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Match.** You choose one great example. RDA measures how it's built, then builds yours beside it until the two hold up next to each other. Then it makes it yours: your content, your pictures, your own signature. It never takes someone's logo, words, pictures or code.
 5. **Fonts and icons.** Compares many fonts and icon families side by side, and chooses from the pictures instead of the names. If an icon is missing, it adapts an open one to match.
@@ -89,7 +89,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
 10. **Taste.** Offers to remember *why* you liked something, not only its style, so the next design can surprise you instead of repeating the last. It saves only what you approve.
 
-Logos and 3D sites have their own versions of these steps. A small, exact request, such as "make this button blue", skips all of it.
+Logos have their own version of these steps. A small, exact request, such as "make this button blue", skips all of it.
 
 ## The scripts also work on their own
 
@@ -114,7 +114,7 @@ python3 scripts/study.py "portfolio website" --feeling "one light carving a face
 node scripts/dissect.mjs https://an-award-site.com --beside http://localhost:3000
 ```
 
-**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 28 signs of generic design. Four are never allowed: gradients on cards, coloured stripes on card edges, em dashes and generic icons:
+**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 29 signs of generic design. Four are never allowed: gradients on cards, coloured stripes on card edges, em dashes and generic icons:
 
 ```bash
 node scripts/audit_page.mjs http://localhost:3000
@@ -154,7 +154,7 @@ The scout searches skills.sh and awesomeclaudeplugins.com with words from your b
 
 An audit can't judge taste. It catches what can be measured; you and the agent still have to look.
 
-**Known limits.** This is an early version (0.3). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
+**Known limits.** This is an early version (0.4). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
 
 ## Contributing
 

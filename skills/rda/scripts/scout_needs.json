@@ -25,24 +25,6 @@
                       "off_topic": ["prose", "writing", "copywriting", "essay", "blog", "humanize"]}
       }
     },
-    "3d": {
-      "detect": "\\b(3d|three\\.?js|webgl|webgpu|r3f|react three fiber|shaders?|glsl|immersive|spline|babylon(js)?|gltf|scrollytelling)\\b",
-      "extends": "website",
-      "kind_terms": ["website", "web", "site", "landing", "page", "frontend", "3d", "three.js", "threejs", "webgl", "scene", "r3f"],
-      "off_topic": ["flutter", "swiftui", "android", "ios", "kotlin", "react native", "jetpack compose", "unity", "unreal", "godot", "game engine", "wpf", "winui", "cad", "robotics"],
-      "needs": {
-        "3d web": {"searches": ["three.js", "threejs", "webgl", "react three fiber", "3d website", "3d web"],
-                   "terms": ["three.js", "threejs", "webgl", "webgpu", "r3f", "react three fiber", "3d", "drei", "babylon", "spline", "gltf", "scene"]},
-        "3d performance": {"searches": ["threejs performance", "webgl performance", "gltf optimization", "3d optimization"],
-                           "terms": ["performance", "optimization", "optimize", "draw calls", "instancing", "lod", "draco", "ktx2", "meshopt", "compression", "frame rate"],
-                           "require": ["3d", "three.js", "threejs", "webgl", "gltf", "r3f", "mesh"]},
-        "shaders": {"searches": ["glsl", "shader", "webgpu", "tsl"],
-                    "terms": ["shader", "shaders", "glsl", "tsl", "webgpu", "fragment", "postprocessing"],
-                    "require": ["3d", "three.js", "threejs", "webgl", "webgpu", "glsl", "shader", "gpu"]},
-        "scroll storytelling": {"searches": ["scrollytelling", "scroll animation", "scroll 3d", "gsap scrolltrigger"],
-                                "terms": ["scroll", "scrollytelling", "scrolltrigger", "camera", "storytelling", "gsap", "parallax"]}
-      }
-    },
     "website": {
       "kind_terms": ["website", "websites", "web", "site", "landing", "page", "frontend", "ui", "portfolio"],
       "off_topic": ["flutter", "swiftui", "android", "ios", "kotlin", "react native", "jetpack compose", "unity", "wpf", "winui"],
@@ -136,17 +118,14 @@
                       "triggers": ["system", "tokens", "components", "component"]},
     "app icon": {"searches": ["app icon", "favicon", "icon design"],
                  "terms": ["app icon", "favicon", "icon", "icons"],
-                 "triggers": ["favicon", "icon", "icons", "pwa"]},
-    "3d assets": {"searches": ["blender", "3d model", "gltf"],
-                  "terms": ["blender", "3d model", "gltf", "glb", "mesh", "asset pipeline"],
-                  "triggers": ["model", "models", "blender", "product", "configurator"]}
-  },
+                 "triggers": ["favicon", "icon", "icons", "pwa"]}
+},
   "off_topic": {
     "tools": ["stitch", "penpot", "canva", "framer", "webflow", "wordpress", "shopify", "salesforce", "power apps", "medusa", "wix", "squarespace"],
     "words": ["video", "audio", "sound", "music", "podcast", "voice", "slides", "presentation", "powerpoint", "pptx", "excel",
               "spreadsheet", "docx", "game", "games", "tiktok", "youtube", "outro", "intro", "seo", "email", "newsletter",
               "database", "sql", "trading", "finance", "resume", "3d", "lottie", "remotion", "code review", "official brand", "blender"],
-    "allow": {"3d": ["3d", "blender"]}
+    "allow": {}
   },
   "stacks": ["react", "nextjs", "next.js", "vue", "nuxt", "svelte", "astro", "tailwind", "shadcn", "html", "css", "wordpress",
              "shopify", "webflow", "flutter", "swiftui", "figma", "r3f", "three.js", "threejs", "gsap"]

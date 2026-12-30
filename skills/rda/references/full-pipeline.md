@@ -14,7 +14,7 @@
 
 ## Pick the right weight
 
-- **Full pipeline**: a new website or page, a 3D site, a redesign, a new logo or identity. Run every stage. When the user asks for a whole product to look better ("make it look nice", "polished", "sleek", "modern"), that's a redesign, even if it already has a style: the current look becomes one option among the directions, not the answer. The result must transform it (`references/niche.md`, step 5).
+- **Full pipeline**: a new website or page, a redesign, a new logo or identity. Run every stage. When the user asks for a whole product to look better ("make it look nice", "polished", "sleek", "modern"), that's a redesign, even if it already has a style: the current look becomes one option among the directions, not the answer. The result must transform it (`references/niche.md`, step 5).
 - **Light pass**: one part of a page (a section, the fonts, a component) in a project whose direction the user is happy with (`DESIGN.md`, brand files, an established style). Skip stages 2-4 and present 2-3 options for that part, plus one from your imagination. Still look (capture the current screens first, with `--storage` if they sit behind a sign-in), and still run the audit. If unsure whether the user is happy with the current direction, ask in one line.
 - **Audit only**: the user wants existing work reviewed, not changed. Write a short brief from the product itself, capture every screen, run the script audit, then the specialists (`references/specialists.md`, steps 1 to 3). Report what's good and what needs fixing, most important first, and ask what to fix.
 - **No pipeline**: a precise instruction ("make the button #1A73E8"). Just do it, once you know which thing on the screen it means (see "Feedback" below).
@@ -46,7 +46,7 @@ For: <who uses it>
 Job: <the one thing it must achieve>
 Feeling: <the scene they chose, in their words>
 Hero: <the person / the work / the product / the visitor>
-How far: <quiet tool / confident / showpiece; motion, 3D and sound: yes, no, or try it>
+How far: <quiet tool / confident / showpiece; motion and sound: yes, no, or try it>
 Not: <what they've turned down, and what you'll deliberately not do>
 Moves them because: <the reason behind what they love, not its style (references/taste.md)>
 World: <the place or material this belongs near, e.g. "clay, glaze and kilns">
@@ -69,13 +69,15 @@ Skip steps 3 to 5 for a known job, a light pass or a quiet tool.
 
 ### 2. Scout skills and plugins
 
+**First the core tools**: `python3 scripts/core.py .rda/skills.md` says which of apple-design, impeccable, frontend-design, find-skills, the Playwright browser, and the SpaceX and Meta studies are missing (`references/companions.md`, "The core tools"). Ask for them together with the scout's picks.
+
 Find the best skills and plugins *today* for this exact brief. Never rely on a remembered list.
 
 ```bash
 python3 scripts/scout.py --brief "<the user's request, in their words>" --save .rda/scout.json
 ```
 
-The scout searches skills.sh for skills, and four places for Claude Code plugins, which it lists apart: awesomeclaudeplugins.com, Anthropic's official and community directories, and GitHub. It runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It detects 3D briefs, always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Each pick is marked as chosen for this project or as a usual pick that suits most projects; the usual ones take at most half the places when better-fitting skills exist. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it, and tell the user if it stays thin. Describe what the product is and does in the brief ("offline", "checkout", "tracks progress"), because that's what brings in the skills made for it, and add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
+The scout searches skills.sh for skills, and four places for Claude Code plugins, which it lists apart: awesomeclaudeplugins.com, Anthropic's official and community directories, and GitHub. It runs dozens of searches (paced to skills.sh's limit of 30 a minute, so allow it a few minutes; start it in the background and carry on with references), reads the trending list, learns new vocabulary from the best results and searches it, then scores each skill for each need: relevance to the brief first, then installs, stars, updates, growth and security audits. It always saves a slot for a good anti-slop skill, and lists NEW AND RISING skills separately. Each pick is marked as chosen for this project or as a usual pick that suits most projects; the usual ones take at most half the places when better-fitting skills exist. If it warns of THIN EVIDENCE (exit 4), run it again before trusting it, and tell the user if it stays thin. Describe what the product is and does in the brief ("offline", "checkout", "tracks progress"), because that's what brings in the skills made for it, and add `--need "<word>"` for anything the defaults miss. Reuse `.rda/scout.json` if it's under 30 days old and for the same brief.
 
 For each recommended skill and plugin, open its page and its own instructions and confirm it fits; drop any that don't. For a plugin, read its hooks and servers too: they run on the user's machine. The scout starts `.rda/skills.md`; fill in each decision. Then **install what the user approves and use it**: finding tools and leaving them is the same as not looking. If you can't install one yourself, bring it to the user ready to run, and go on once it's there. The gate below fails until every pick is installed, declined or dropped for a reason; at the end, `--final` asks what each one was used for.
 
@@ -97,7 +99,7 @@ Then name the project's niche and find its leaders: the best shipped products in
 
 ### 4. Reverse-design
 
-Visit every source `study.py` lists, and record each one (`references/research.md`, "Where I looked"). Then pick 7-10 strong references in three groups: the user's own, three or four niche leaders, and three or four award winners (from 3D galleries for 3D briefs), chosen for what the niche lacks. Capture every one and look at it:
+Visit every source `study.py` lists, and record each one (`references/research.md`, "Where I looked"). Then pick 7-10 strong references in three groups: the user's own, three or four niche leaders, and three or four award winners, chosen for what the niche lacks. Capture every one and look at it:
 
 ```bash
 node scripts/look.mjs <url> <url> ... --out .rda/refs          # add --frames 6 for scroll or 3D sites
@@ -128,7 +130,7 @@ node scripts/icons.mjs home,house search calendar "<the project's own subjects>"
 
 ### 6. Directions
 
-**Start from the takes that landed, not from a layout.** Give each direction its moment (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A 3D direction adds a hero still, materials and a camera storyboard (`references/3d.md`). A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, meet one of its reasons in a form they haven't seen, and take at least one direction outside it: never the same look again (`references/taste.md`). Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
+**Start from the takes that landed, not from a layout.** Give each direction its moment (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, meet one of its reasons in a form they haven't seen, and take at least one direction outside it: never the same look again (`references/taste.md`). Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
 
 ```bash
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
@@ -158,7 +160,7 @@ Show the boards with their one-line reasons and a one-line slop result, "My imag
 
 ### 8. Build
 
-Build from `DESIGN.md`, following `references/build-and-check.md`. Before installing anything, find the project's package manager from its lockfile and use only that one. For a redesign, the boards show a few hero screens but the job is every screen in `.rda/screens.md`: restyle the shared parts first, then the brand assets and entry screens, then each page in turn, and tick each line as it's done. Then: tokens first, a spacing scale, one focal point per screen, WCAG AA contrast, real copy, one icon family, restraint everywhere except the signature move. Build 3D scenes to the budgets in `references/3d.md`. Apply the scouted skills where they fit.
+Build from `DESIGN.md`, following `references/build-and-check.md`. Before installing anything, find the project's package manager from its lockfile and use only that one. For a redesign, the boards show a few hero screens but the job is every screen in `.rda/screens.md`: restyle the shared parts first, then the brand assets and entry screens, then each page in turn, and tick each line as it's done. Then: tokens first, a spacing scale, one focal point per screen, WCAG AA contrast, real copy, one icon family, restraint everywhere except the signature move. Apply the scouted skills where they fit.
 **Done when** the page runs locally.
 
 ### 9. Self-check
@@ -185,10 +187,6 @@ Keep the study notes for the next project (`study.py "<the subject>" --keep .rda
 
 Follow `references/logo.md` from start to finish: brief and questions, scout (`--kind logo`), references, 6 to 8 SVG concepts, the test sheet, a shortlist of three plus one from your imagination, checkpoint 3, refining, and export. The rules, checkpoints and taboos above still apply.
 
-## 3D websites
-
-Run the website pipeline with `references/3d.md` beside it. It adds a world bible in stage 6 (`.rda/3d.md`), budgets, a poster and a no-WebGL version in stage 8, and frames checked shot by shot in stage 9. Text always stays in HTML.
-
 ## Tools, and what to do without them
 
 | Need | Preferred | Fallback |
@@ -208,4 +206,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `learned.md` (what the sources taught you, short enough to work from), `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `3d.md` (3D only), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `takes/` (the quick takes), `predictions.md` (what you expected to land, and what did), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `learned.md` (what the sources taught you, short enough to work from), `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `takes/` (the quick takes), `predictions.md` (what you expected to land, and what did), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
