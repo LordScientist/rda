@@ -33,6 +33,7 @@ The opposite failure is real too: white background, thin grey borders, one defau
 | `pill-everything` | Nearly every box a pill or bubble | Two or three radii, used by size and role |
 | `uppercase-labels` | Small, widely tracked uppercase labels above sections | Sentence case, or let the heading stand alone |
 | `heavy-headings` | Headings at weight 800-900 | Hierarchy from size and space; heavy weight only as a deliberate signature |
+| `dot-accent` | A headline or name closed with a coloured full stop. In December 2026 two different models, working apart, both gave the same person the same first screen: name with a coloured dot on the left, portrait on the right, two buttons below | Plain punctuation. Then ask whether the first screen could belong to anyone else |
 | `sparkle` | The ✨ character | Remove |
 | `icon-tiles` | Every icon sitting in its own tinted square | Bare icons in the text colour, or no icons |
 | `identical-cards` | Three or more equal cards, each icon + title + line | Vary by importance; prose; a list; one feature given room |

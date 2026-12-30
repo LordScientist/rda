@@ -17,7 +17,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 | | Checked by |
 |---|---|
 | Go to every source before designing, and go back to each inspiration while building | `gate.py start`, then `finish` |
-| Have the core tools: apple-design, impeccable, frontend-design and the Playwright browser | `core.py`, inside both gates |
+| Have the core tools: apple-design, impeccable, frontend-design, the Playwright browser, and the SpaceX and Meta studies; for 3D, the 3D set too | `core.py`, inside both gates |
 | Install what the job needs, read it, and use it | `gate.py start`, then `finish` |
 | Subagents who didn't make it check the work before the user sees it | `gate.py finish` |
 | Hold up beside a great target | `dissect.mjs --beside` |
@@ -40,7 +40,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 
 **1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. If they bring an example, it is the target: do step 2, then go to step 4. There is no need to visit the sources; note it in `.rda/waived.md` as `- sources: the user brought the target. User: "<their words>"`.
 
-**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: apple-design, impeccable, frontend-design, and Microsoft's Playwright browser. This says which are missing and how to install each:
+**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: apple-design, impeccable, frontend-design, Microsoft's Playwright browser, and two studies to learn from, SpaceX and Meta. A 3D job adds the Three.js skills and RDA's own `references/3d-design.md`. This says which are missing and how to install each:
 
 ```bash
 python3 scripts/core.py .rda/skills.md
@@ -56,7 +56,7 @@ It searches skills.sh, awesomeclaudeplugins.com, Anthropic's official and commun
 
 Open the picks, drop the misfits, ask for one yes to everything (the core tools and the picks, with anything their security checks warn about), install them yourself, and read their instructions **before** you build. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
 
-**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open **every** source in the Playwright browser or another the user can see, several tabs at once, and go through the best site of every live gallery to its end. Save a picture of each in `.rda/refs/`, with your browser tool or `node scripts/look.mjs <url> --out .rda/refs`; if neither can save one, ask the user for a screenshot. Keep short notes, and show the user a wall. Let them choose **one target**: the site or piece they wish were theirs.
+**3. Go to the source.** `study.py` prepares the searches and shows what earlier projects learned. Open **every** source in the Playwright browser or another the user can see (many refuse a hidden one, or show it only a loading screen), several tabs at once, and go through the best site of every live gallery to its end. Save a picture of each in `.rda/refs/`, with your browser tool or `node scripts/look.mjs <url> --out .rda/refs`; if neither can save one, ask the user for a screenshot. Keep short notes, and show the user a wall. Let them choose **one target**: the site or piece they wish were theirs. **Stop and wait for their answer.** "Surprise me" or "continue", said before they saw pictures, isn't a choice. Record it in `.rda/target.md` (`gate.py --help` shows how). Do this early: show pictures before you spend long on anything else.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
@@ -97,7 +97,7 @@ Say plainly what you skipped, what isn't finished, and what you're unsure of. 0 
 
 ## Other jobs
 
-- **Logo**: `references/logo.md`, with its own sources; the gates are for screens. **3D**: `references/3d.md`.
+- **Logo**: `references/logo.md`, with its own sources; the gates are for screens. **3D**: `references/3d.md`, then `references/3d-design.md`.
 - **Audit only**: capture every screen, run the audit, then `references/specialists.md`.
 
 ## Guides, for when you need one

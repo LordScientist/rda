@@ -366,6 +366,12 @@ function slopChecks(H, expectedFonts) {
   }
   if ((tells["uppercase-labels"] || []).length < 3) delete tells["uppercase-labels"];
 
+  // A coloured full stop closing the headline
+  for (const h of document.querySelectorAll("h1,h2")) {
+    const dot = [...h.querySelectorAll("*")].filter((e) => e.textContent.trim() === "." && !e.children.length).pop();
+    if (dot && visible(h) && h.textContent.trim().endsWith(".") && st(dot).color !== st(h).color) add("dot-accent", h);
+  }
+
   // Very heavy headings
   for (const h of document.querySelectorAll("h1,h2,h3")) if (visible(h) && parseInt(st(h).fontWeight) >= 800) add("heavy-headings", h, { weight: st(h).fontWeight });
   if ((tells["heavy-headings"] || []).length < 2) delete tells["heavy-headings"];
@@ -714,7 +720,7 @@ const SLOP_LABELS = {
   "gradient-text": "gradient-filled text", "ai-gradient": "blue/purple/pink gradient fills", glow: "coloured glows on 3+ elements",
   glass: "frosted glass on 3+ surfaces", blobs: "blurred blobs or orbs behind content", "background-grid": "decorative grid or dot pattern background",
   "transition-all": "transition: all on many elements", "pill-everything": "pill or bubble shapes on nearly everything",
-  "uppercase-labels": "small tracked uppercase labels (eyebrows)", "heavy-headings": "headings at weight 800-900",
+  "uppercase-labels": "small tracked uppercase labels (eyebrows)", "heavy-headings": "headings at weight 800-900", "dot-accent": "a coloured full stop after the headline",
   sparkle: "the ✨ sparkle", "hype-copy": "hype words in the copy",
   "vague-social-proof": "unsourced social proof", "placeholder-content": "placeholder content",
   "template-sections": "the stock landing-page section sequence", "badge-above-headline": "pill badge above the headline",

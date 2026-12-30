@@ -27,20 +27,38 @@ class Gate(unittest.TestCase):
                 r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir", d], capture_output=True, text=True)
                 return r.returncode, r.stdout
             self.assertEqual(gate("- sources: five sites refuse this country\n- tools: skills.sh is down\n")[0], 1, "the user's own words are needed")
-            code, out = gate('- core apple-design: no npx here. User: "ok"\n- core impeccable: no npx here. User: "ok"\n- core frontend-design: no npx here. User: "ok"\n- core playwright: no npx here. User: "ok"\n- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
+            code, out = gate('- core apple-design: no npx here. User: "ok"\n- core impeccable: no npx here. User: "ok"\n- core frontend-design: no npx here. User: "ok"\n- core playwright: no npx here. User: "ok"\n- core spacex: no npx here. User: "ok"\n- core meta: no npx here. User: "ok"\n- target: they asked me to pick. User: "you choose"\n- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
             self.assertEqual(code, 0, out)
-            self.assertIn("OPEN, but the user let go of: core apple-design, core impeccable, core frontend-design, core playwright, sources, tools", out)
-            self.assertEqual(gate("- core apple-design: no npx here. User: 'ok'\n- core impeccable: no npx here. User: 'ok'\n- core frontend-design: no npx here. User: 'ok'\n- core playwright: no npx here. User: 'ok'\n- **sources**: five refuse. User: 'go on'\n- **tools**: down. User: 'skip it'\n")[0], 0)
+            self.assertIn("OPEN, but the user let go of: core apple-design, core impeccable, core frontend-design, core playwright, core spacex, core meta, target, sources, tools", out)
+            self.assertEqual(gate("- core apple-design: no npx here. User: 'ok'\n- core impeccable: no npx here. User: 'ok'\n- core frontend-design: no npx here. User: 'ok'\n- core playwright: no npx here. User: 'ok'\n- core spacex: no npx here. User: 'ok'\n- core meta: no npx here. User: 'ok'\n- target: mine to pick. User: 'you choose'\n- **sources**: five refuse. User: 'go on'\n- **tools**: down. User: 'skip it'\n")[0], 0)
             self.assertIn("can't be read", gate("- sources are hard to open\n")[1])
             self.assertIn('User: "', gate("")[1], "a closed gate shows how to record it")
 
     def test_letting_go_of_some_sources_does_not_let_go_of_using_the_rest(self):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "waived.md"), "w") as f:
-                f.write("".join('- %s: cannot. User: "fine"\n' % n for n in ("core apple-design", "core impeccable", "core frontend-design", "core playwright", "sources", "tools", "reviewers")))
+                f.write("".join('- %s: cannot. User: "fine"\n' % n for n in ("core apple-design", "core impeccable", "core frontend-design", "core playwright", "core spacex", "core meta", "target", "sources", "tools", "reviewers")))
             r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "finish", "--dir", d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 1)
             self.assertIn("GATE CLOSED: inspired", r.stdout)
+
+    def test_the_user_picks_the_target_from_pictures(self):
+        with tempfile.TemporaryDirectory() as d:
+            def gate(text):
+                with open(os.path.join(d, "target.md"), "w") as f:
+                    f.write(text)
+                return subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir", d], capture_output=True, text=True).stdout
+            closed = "sources, target"
+            self.assertIn(closed, gate(""))
+            line = '- target: https://example.com, for its light. User: "%s"\n'
+            self.assertIn(closed, gate(line % "number three, the igloo"), "no wall was shown")
+            with open(os.path.join(d, "wall.png"), "wb") as f:
+                f.write(b"\x89PNG" + b"1" * 6000)
+            wall = "- wall: wall.png\n"
+            for early in ("surprise me", "Continue.", "go on"):
+                self.assertIn(closed, gate(wall + line % early), early)
+            self.assertIn(closed, gate(wall + "- target: I liked the igloo best\n"), "the user's words are needed")
+            self.assertNotIn(closed, gate(wall + line % "number three, the igloo"))
 
     def test_help_shows_the_whole_format(self):
         for name, word in (("looked", "| Part of our page | Picture |"), ("reviewed", "Round: final"), ("equipped", "declined by the user"), ("gate", "waived.md"), ("study", "--feeling")):

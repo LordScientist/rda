@@ -67,7 +67,7 @@ The vocabulary lives in `scripts/scout_needs.json`, so adding a new need or the 
 
 ## The core tools
 
-Four tools serve every design job, so the scout doesn't decide on them and neither do you. They are in `scripts/core_tools.json`:
+These serve every design job, so the scout doesn't decide on them and neither do you. They are in `scripts/core_tools.json`:
 
 | Tool | Used for |
 |---|---|
@@ -75,7 +75,12 @@ Four tools serve every design job, so the scout doesn't decide on them and neith
 | **impeccable** (`pbakaus/impeccable`) | critique and polish of every screen |
 | **frontend-design** (`anthropics/skills`) | a distinct direction for type, colour and composition |
 | **Playwright MCP** (`microsoft/playwright-mcp`) | a real browser: visit the sources, save pictures, use the finished page like a person |
+| **spacex** and **meta** (studies from `voltagent/awesome-design-md`) | two opposite ways to be confident: full-screen photographs and few words, or products first in calm white space |
+| **For 3D only**: threejs-fundamentals, -lighting, -materials (`cloudai-x/threejs-skills`) and RDA's `3d-design.md` | how to set up, light and surface a scene, and what makes one beautiful |
 
+- **The studies are texts to learn from, not styles to put on.** Fetch them with the `curl` line `core.py` prints, not the collection's own installer, which reports usage. Take the reason (one button because there is one next step), never the logo, typeface, pictures or words. RDA's taboos still win: Meta puts gradients behind products, and we don't. If neither suits the project, say why under "Used for". For another brand the user loves, the collection has over a hundred more.
+- Meta's own component library, Astryx (`meta/astryx`), is a good pick for a dashboard or a large app. It isn't required, because it starts every page from its own templates.
+- **3D is noticed** from the scout, the brief or `package.json`. If it becomes 3D later, run `core.py .rda/skills.md --3d`.
 - Run `core.py` first to see what is missing, then the scout. Name all of it in one message, with what their security checks say, and wait for the yes. They are required for RDA, but it's the user's computer: **never install before the yes**, and never use a flag that skips security checks.
 - An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`. Then take one picture with it, which shows that it works in this agent.
 - The browser follows RDA's rules: decline optional cookies, never get around a bot check, never sign in or buy for the user.
