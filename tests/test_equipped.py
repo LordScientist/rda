@@ -15,7 +15,7 @@ TYPE = "| good/type/typography | already here | {d}/SKILL.md | set the type scal
 class Equipped(unittest.TestCase):
     def check(self, rows, *more, scout=SCOUT):
         with tempfile.TemporaryDirectory() as d:
-            for name, text in (("scout.json", json.dumps(scout)), ("SKILL.md", "---\nname: x\n---\nwords\n"), ("skills.md", HEAD + rows.format(d=d))):
+            for name, text in (("scout.json", json.dumps(scout)), ("SKILL.md", "---\nname: x\n---\nwords\n"), ("README.md", "words\n"), ("skills.md", HEAD + rows.format(d=d))):
                 with open(os.path.join(d, name), "w") as f:
                     f.write(text)
             r = subprocess.run([sys.executable, SCRIPT, os.path.join(d, "skills.md"), *more], capture_output=True, text=True)
@@ -50,6 +50,13 @@ class Equipped(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("bold/web#awwwards", out)
         self.assertEqual(self.check(rows % "planned the scroll and scored the first screen", "--final")[0], 0)
+
+    def test_a_library_copied_by_hand_can_be_settled(self):
+        scout = {"recommended": [], "recommended_libraries": [{"id": "dashersw/liquid-glass-js", "always": True}]}
+        code, out = self.check("| dashersw/liquid-glass-js | installed | container.js | |\n", scout=scout)
+        self.assertEqual(code, 1)
+        self.assertIn("https://raw.githubusercontent.com/dashersw/liquid-glass-js/HEAD/README.md", out, "it says how to get the guide")
+        self.assertEqual(self.check("| dashersw/liquid-glass-js | installed | {d}/README.md | |\n", scout=scout)[0], 0)
 
     def test_nothing_found_is_fine_and_no_scout_is_not(self):
         self.assertEqual(self.check("", scout={"recommended": [], "recommended_plugins": []})[0], 0)

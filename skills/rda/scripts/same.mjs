@@ -18,7 +18,7 @@
 //
 // Exit codes: 0 a blend, 1 too close to a source, 2 usage, or a page that couldn't be read.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { evaluate, launch, open, sleep } from "./lib/browser.mjs";
 import { openable } from "./lib/local.mjs";
@@ -26,7 +26,8 @@ import { openable } from "./lib/local.mjs";
 const args = process.argv.slice(2), VALUED = ["--with", "--out", "--wait"], LIMIT = 4;
 const opt = (n, d) => { const i = args.indexOf(n); return i === -1 ? d : args[i + 1]; };
 const [mine] = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]));
-const sources = args.filter((a, i) => args[i - 1] === "--with"), out = opt("--out", ".rda/same.json"), wait = Number(opt("--wait", 2500));
+const web = (u) => (/^[a-z]+:\/\//i.test(u) || existsSync(u) ? u : /^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(u) ? "http://" + u : /^([\w-]+\.)+[a-z]{2,}(:\d+)?(\/|$)/i.test(u) && !/\.html?$/i.test(u) ? "https://" + u : u);
+const sources = args.filter((a, i) => args[i - 1] === "--with").map(web), out = opt("--out", ".rda/same.json"), wait = Number(opt("--wait", 2500));
 if (!mine || !sources.length) { console.error("Usage: node same.mjs <new page> --with <their current site> [--with <a reference>] [--out FILE]"); process.exit(2); }
 
 /** In the page: what a visitor would recognise again. */
@@ -139,7 +140,7 @@ async function readElsewhere(pages) {
 
 try {
   b = await launch();
-  const ours = await visit(mine), theirs = [], results = [], failed = [];
+  const ours = await visit(web(mine)), theirs = [], results = [], failed = [];
   for (const url of sources) { try { theirs.push({ url, page: await visit(url) }); } catch (e) { failed.push(e.message); } }
   await readElsewhere([ours, ...theirs.map((t) => t.page)]);
   await b.close();

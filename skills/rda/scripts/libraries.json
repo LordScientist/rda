@@ -1,28 +1,82 @@
 {
-  "_readme": ["Code libraries that make an effect or a whole interface. They aren't skills, so the skill directories don't list them.",
-              "'effects': when the brief matches 'when', the scout searches GitHub for 'search'. 'always': known by name and shown in every run. When one's effect matches, it needs a decision in skills.md.",
-              "Anything about licence, upkeep or taste that a person should know before saying yes goes in 'note'."],
-  "languages": ["JavaScript", "TypeScript", "HTML", "CSS", "SCSS", "Vue", "Svelte", "Astro", "MDX", "GLSL"],
+  "_readme": [
+    "Code libraries that make an effect or a whole interface. They aren't skills, so the skill directories don't list them.",
+    "'effects': when the brief says 'when', its libraries need a decision and the scout searches GitHub for 'search'. 'maybe' only mentions them. 'always': known by name and shown in every run.",
+    "Anything about licence, upkeep or taste that a person should know before saying yes goes in 'note'."
+  ],
+  "languages": [
+    "JavaScript",
+    "TypeScript",
+    "HTML",
+    "CSS",
+    "SCSS",
+    "Vue",
+    "Svelte",
+    "Astro",
+    "MDX",
+    "GLSL"
+  ],
   "effects": {
-    "living logo": {"when": "\\b(logos?|logomark|wordmark|emblem|brand mark|liquid metal|metallic|chrome)\\b", "search": "liquid logo in:name,description", "words": "logo"},
-    "moving colour": {"when": "\\b(gradients?|shaders?|aurora|ambient|animated background|moving background|living background)\\b", "search": "shader gradient in:name,description,topics", "words": "gradient|shader"},
-    "glass": {"when": "\\b(glass|glassy|glassmorphism|frosted|translucent|see.through|liquid)\\b", "search": "liquid glass in:name,description", "words": "glass"},
-    "app interface": {"when": "\\b(dashboards?|admin|saas|crm|back.?office|internal tools?|web app|apps?|design system|component library|data tables?|tables|settings)\\b", "search": "react design system in:description", "words": "design system|components?"}
+    "living logo": {
+      "when": "\\b(liquid metal|((liquid|metal(lic)?|chrome|molten|moving|animated|living) ([a-z]+ )?(logos?|wordmark|emblem|logomark))|((logos?|wordmark|emblem) [a-z ]{0,20}(liquid|metal(lic)?|chrome|molten|moves|moving|animated|alive)))\\b",
+      "maybe": "\\b(logos?|logomark|wordmark|emblem)\\b",
+      "search": "liquid logo in:name,description",
+      "words": "logo"
+    },
+    "moving colour": {
+      "when": "\\b(gradients?|shaders?|aurora|(moving|animated|living|shifting|flowing) ([a-z]+ )?(background|colou?rs?))\\b",
+      "maybe": "\\b(ambient|atmospheric|dreamy)\\b",
+      "search": "shader gradient in:name,description,topics",
+      "words": "gradient|shader"
+    },
+    "glass": {
+      "when": "\\b(liquid glass|glassy|glassmorphism|frosted glass|translucent|glass (headers?|nav|navigation|bars?|menus?|panels?|buttons?|cards?|effects?|ui|interface|look|surfaces?|sidebars?|players?|sheets?)|(made of|real|apple.?s?) glass)\\b",
+      "maybe": "\\b(see.through|frosted)\\b",
+      "search": "liquid glass in:name,description",
+      "words": "glass"
+    },
+    "app interface": {
+      "when": "\\b(dashboards?|admin|saas|crm|back.?office|internal tools?|web app|design system|component library|data tables?)\\b",
+      "maybe": "\\b(apps?|settings)\\b",
+      "search": "react design system in:description",
+      "words": "design system|components?"
+    }
   },
   "always": [
-    {"repo": "paper-design/liquid-logo", "effect": "living logo", "for": "turns a logo into moving liquid metal",
-     "install": "make it at https://liquid.paper.design, or in code: npm i @paper-design/shaders-react (LiquidMetal)",
-     "note": "liquid-logo itself is source-available (PolyForm Shield): fine to use, not to build a competing product with. The shaders package is Apache-2.0"},
-    {"repo": "meta/astryx", "effect": "app interface", "for": "Meta's own design system, made for agents: dashboards, admin screens, large apps",
-     "install": "npx -y skills add meta/astryx --skill astryx -g   (then npm i -g @astryxdesign/cli)",
-     "note": "MIT. One of its three security checks carries a warning (December 2026). It starts pages from its own templates, so give it the user's look, not its default"},
-    {"repo": "vercel-labs/skills", "effect": "", "for": "the installer behind `npx skills`, with find-skills to search for more",
-     "install": "npx skills find <words>", "note": "MIT. find-skills is also one of the core tools"},
-    {"repo": "ruucm/shadergradient", "effect": "moving colour", "for": "a slowly moving field of colour behind a page",
-     "install": "npm i @shadergradient/react @react-three/fiber three three-stdlib camera-controls",
-     "note": "MIT. For a whole background only: gradients on cards, buttons and panels stay a taboo. Pause it off screen and under reduced motion"},
-    {"repo": "dashersw/liquid-glass-js", "effect": "glass", "for": "glass that bends what is behind it, as on Apple's newest systems",
-     "install": "copy container.js, button.js, glass.css and styles.css from the repository; it also loads html2canvas",
-     "note": "MIT. Last changed June 2025, and it photographs the page to bend it, so test long pages on a phone. One or two surfaces, never every card"}
+    {
+      "repo": "paper-design/liquid-logo",
+      "effect": "living logo",
+      "for": "turns a logo into moving liquid metal",
+      "install": "make it at https://liquid.paper.design, or in code: npm i @paper-design/shaders-react (LiquidMetal)",
+      "note": "liquid-logo itself is source-available (PolyForm Shield): fine to use, not to build a competing product with. The shaders package is Apache-2.0"
+    },
+    {
+      "repo": "meta/astryx",
+      "effect": "app interface",
+      "for": "Meta's own design system, made for agents: dashboards, admin screens, large apps",
+      "install": "npx -y skills add meta/astryx --skill astryx -g   (then npm i -g @astryxdesign/cli)",
+      "note": "MIT. One of its three security checks carries a warning (December 2026). It starts pages from its own templates, so give it the user's look, not its default"
+    },
+    {
+      "repo": "vercel-labs/skills",
+      "effect": "",
+      "for": "the installer behind `npx skills`, with find-skills to search for more",
+      "install": "npx skills find <words>",
+      "note": "MIT. find-skills is also one of the core tools"
+    },
+    {
+      "repo": "ruucm/shadergradient",
+      "effect": "moving colour",
+      "for": "a slowly moving field of colour behind a page",
+      "install": "npm i @shadergradient/react @react-three/fiber three three-stdlib camera-controls",
+      "note": "MIT. For a whole background only: gradients on cards, buttons and panels stay a taboo. Pause it off screen and under reduced motion"
+    },
+    {
+      "repo": "dashersw/liquid-glass-js",
+      "effect": "glass",
+      "for": "glass that bends what is behind it, as on Apple's newest systems",
+      "install": "copy container.js, button.js, glass.css and styles.css from the repository; it also loads html2canvas",
+      "note": "MIT. Last changed June 2025, and it photographs the page to bend it, so test long pages on a phone. One or two surfaces, never every card"
+    }
   ]
 }

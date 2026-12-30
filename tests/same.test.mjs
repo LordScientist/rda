@@ -66,5 +66,7 @@ describe("same", { concurrency: 2 }, () => {
     const at = await serve(t, pages), out = join(folder(t).dir, "same.json");
     assert.equal((await run("same.mjs", at + "/fresh", "--with", at + "/none", "--out", out)).code, 2);
     assert.equal((await run("same.mjs", at + "/fresh")).code, 2, "nothing to compare with");
+    const bare = await run("same.mjs", at + "/fresh", "--with", at.replace("http://", "") + "/old", "--out", out);
+    assert.equal(bare.code, 0, "an address without http is still an address: " + bare.stderr);
   });
 });

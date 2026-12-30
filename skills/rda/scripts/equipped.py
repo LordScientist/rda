@@ -26,6 +26,7 @@ import os
 import re
 import sys
 
+import libraries
 from study import LAZY
 
 
@@ -79,7 +80,7 @@ def main(argv):
         low = decision.lower()
         if low.startswith(("installed", "already here")):
             if os.path.basename(read) not in ("SKILL.md", "README.md", "AGENTS.md", "plugin.json") or not os.path.isfile(os.path.expanduser(read)):
-                todo.append("%s: open its instructions, and put the path of the SKILL.md (or README.md) you read in the table." % pick["id"])
+                todo.append("%s: open its instructions, and put the path of the SKILL.md (or README.md) you read in the table.%s" % (pick["id"], "\n      " + libraries.readme(pick["id"]) if pick.get("always") else ""))
             elif args.final and len(used.split()) < 4:
                 todo.append("%s is installed but nothing says what it was used for. Use it where it fits, or remove it and say why." % pick["id"])
             else:

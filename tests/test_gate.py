@@ -87,7 +87,10 @@ class Gate(unittest.TestCase):
             self.assertNotIn("blend", gate("http://old.example/", {"sources": www}), "one address, written two ways")
             self.assertIn("blend", gate("old.example, a dark page", {"sources": [ref]}), "an address without https is an address")
             self.assertIn("blend", gate("./old/index.html", {"sources": [ref]}), "so is a page on this computer")
-            self.assertNotIn("blend", gate("a leaflet, no site", {"sources": [ref]}))
+            for text in ("a leaflet, no site", "portfolio.fig from their designer", "a Next.js starter"):
+                self.assertNotIn("blend", gate(text, {"sources": [ref]}), text)
+            for text in ("old.example: a dark page", "Their site (old.example), dark", "it is old.example", "localhost:3000"):
+                self.assertIn("blend", gate(text, {"sources": [ref]}), text)
 
     def test_help_shows_the_whole_format(self):
         for name, word in (("looked", "| Part of our page | Picture |"), ("reviewed", "Round: final"), ("equipped", "declined by the user"), ("gate", "waived.md"), ("study", "--feeling")):

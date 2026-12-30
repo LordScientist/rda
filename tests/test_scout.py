@@ -364,10 +364,12 @@ class Libraries(unittest.TestCase):
 
     def test_each_one_is_offered_when_the_brief_calls_for_it(self):
         for brief, name in (("a liquid metal logo for a band", "paper-design/liquid-logo"), ("a dashboard for a courier", "meta/astryx"), ("a page with a moving gradient behind it", "ruucm/shadergradient"),
-                            ("a header made of glass", "dashersw/liquid-glass-js"), ("an admin panel", "meta/astryx")):
+                            ("a header made of glass", "dashersw/liquid-glass-js"), ("an admin panel", "meta/astryx"), ("a liquid glass player", "dashersw/liquid-glass-js"), ("our logo in chrome metal, animated", "paper-design/liquid-logo")):
             _, r = run(Network(), brief)
             self.assertIn(name, [p["id"] for p in r["recommended_libraries"]], brief)
-        self.assertEqual(run(Network(), "a bakery homepage")[1]["recommended_libraries"], [])
+        for brief in ("a bakery homepage", "a landing page for a fitness app", "a restaurant where guests book tables", "a shop selling glass vases", "a landing page for my Chrome extension", "no gradients, a calm shop", "I don't want glass panels"):
+            self.assertEqual([p["id"] for p in run(Network(), brief)[1]["recommended_libraries"]], [], brief)
+        self.assertIn("meta/astryx", run(Network(), "a landing page for a fitness app", text=True)[1].split("MIGHT SUIT")[1].split("ALWAYS")[0])
 
     def test_others_are_found_but_not_apps_phones_strays_or_the_unlicensed(self):
         rows = [self.repo("good/glass", "Glass components for React"), self.repo("some/player", "A video player with a liquid glass look"), self.repo("phone/glass", "Glass controls library", language="Kotlin"),

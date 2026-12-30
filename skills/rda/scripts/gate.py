@@ -45,11 +45,16 @@ def have(path):
     return m.group(1).strip() if m else ""
 
 
+NOT_SITES = r"(?:png|jpe?g|webp|gif|svg|pdf|mp4|mov|fig|sketch|psd|xd|js|ts|jsx|tsx|css|md|json|txt|zip|py)"
+
+
 def address(text):
-    """The address a line starts with (https://a.com/x, a.com, ./old/index.html), or any http address in it, or None."""
-    m = re.match(r"(?:https?://[^\s,;)\"']+|(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:/[^\s,;)\"']*)?|[^\s,;]+\.html?)(?=[\s,;.)]|$)", text, re.I) or re.search(r"https?://[^\s,;)\"']+", text)
-    found = m.group(0).rstrip("./") if m else None
-    return None if found and re.search(r"\.(png|jpe?g|webp|gif|svg|pdf|mp4)$", found, re.I) else found
+    """The web address, or page on this computer, named in a line; None for a picture or plain words."""
+    for m in re.finditer(r"https?://[^\s,;)\"'>]+|\blocalhost:\d+[^\s,;)\"'>]*|[^\s,;(\"']+\.html?\b|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b(?:/[^\s,;)\"'>]*)?", text, re.I):
+        found = m.group(0).rstrip("./:")
+        if not re.search(r"\." + NOT_SITES + "$", found, re.I):
+            return found
+    return None
 
 
 def plain(url):
