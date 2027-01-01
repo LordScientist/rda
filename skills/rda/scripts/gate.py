@@ -184,10 +184,10 @@ def agreed(folder, name, question):
 
 STEPS = [  # (what is missing, what to do, how to tell that it's done)
     ("steps/1-understand.md", "ask the two to four questions, and write .rda/brief.md", lambda d: os.path.isfile(os.path.join(d, "brief.md"))),
+    ("steps/2-equip.md", "core.py: connect the Playwright browser first, and start scout.py in the background", lambda d: os.path.isfile(os.path.join(d, "skills.md"))),
     ("steps/3-choose.md, the feel", "study.py: one gallery, three to six pictures, ask", lambda d: chosen(d, "target")[0]),
     ("steps/3-choose.md, the design system", "systems.py: three at a time, drawn", lambda d: chosen(d, "system")[0]),
     ("steps/3-choose.md, the font", "ask whether the system's font stays", lambda d: chosen(d, "font")[0]),
-    ("steps/2-equip.md", "scout.py if it hasn't run, core.py, then gate.py start", lambda d: os.path.isfile(os.path.join(d, "scout.json"))),
     ("steps/4-take-apart.md", "dissect.mjs on the chosen site, then DESIGN.md", lambda d: os.path.isfile(os.path.join(d, "match", "build-sheet.md")) or os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(d)), "DESIGN.md"))),
     ("steps/5-four-versions.md", "build the first screen four ways, show them together, ask, then gate.py build", lambda d: chosen(d, "version")[0]),
     ("steps/6-match.md", "pair.mjs, and the table in inspired.md", lambda d: os.path.isfile(os.path.join(d, "inspired.md"))),

@@ -80,7 +80,8 @@ class Gate(unittest.TestCase):
     def test_where_says_what_was_chosen_and_what_comes_next(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertIn("steps/1-understand.md", self.gate(d, "where")[1])
-            code, out = self.gate(d, "where", brief="a portfolio", target='- target: https://example.com, its light. User: "number two"\n', rounds='| feel | Awwwards | a.png | "number two" |\n',
+            self.assertIn("connect the Playwright browser first", self.gate(d, "where", brief="a portfolio")[1], "the designer has to see before anything is chosen")
+            code, out = self.gate(d, "where", skills="", target='- target: https://example.com, its light. User: "number two"\n', rounds='| feel | Awwwards | a.png | "number two" |\n',
                                   times="1000\tstudy.py\n")
             self.assertEqual(code, 0)
             for want in ("number two", "steps/3-choose.md, the design system", "Awwwards"):
