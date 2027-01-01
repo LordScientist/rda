@@ -4,27 +4,28 @@ Research starts from the feeling the user chose and the takes that landed (stage
 
 ## Where to look
 
-Visit them all, several tabs at once, then build from the few that are strongest.
+**One gallery at a time.** `scripts/study.py` ranks them for this job and leaves out the ones already shown. A gallery where this user chose something before climbs for that kind of job; one that missed drops. It keeps only gallery names and hits, in `~/.rda/library/galleries.tsv`. Open the first, search it for the subject ("recipe", "checkout", "progress") and for the feeling, and show the user three to six pictures. If nothing lands, take the next, or hand over the browser: people often know it when they see it, and their own find outranks yours.
 
-**These seven are always visited**: Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community. **So is every other source `study.py` lists, sixteen in all, and the best site of every live gallery is gone through to its end.** Refused is fine when it's true; skipped isn't. `scripts/looked.py` checks it, and at the end asks which picture gave you which part, and whether you went back to it. `scripts/study.py` prepares the searches. Use a browser tool the user can see: several of them refuse a hidden browser, and that refusal is respected. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid.
+**Rank inside the gallery too, as a designer** (`references/eyes.md`): your reason for each picture is what it does to you, never how it was built. Look at about twelve and keep the best three to six, by: fits this job; matches what this user loves and why; is admired (awards, likes, saves, as the page shows them); differs from the others you keep. Likes come last, because the most liked design is also the most copied one. Keep one that their taste would not predict. The user's eye ends the search, not a quota: this guide used to send you to sixteen places first, and a portfolio took over an hour before its owner had seen a single screen.
 
-**Look in enough places.** The first gallery that answers is the one every other agent used too, and a design drawn from one place looks like it. Besides the galleries, open **the niche's own leaders** (`references/niche.md`) and **the user's world**: archives and museums, street and print design from where the audience lives. For an app, some must show real app screens.
+**Make each round a real choice.** Six dark portraits are one picture. Show different worlds: dark and warm, bright and plain, vast, tiny, drawn, technical. Keep the address of each. Behance and Dribbble are full of concepts nobody could ship: learn mood, light and composition from them, and structure from real products. Figma Community is mostly templates, which shows you what to avoid. Several galleries refuse a hidden browser; that is respected, so use one the user can see.
 
-Search each gallery for the subject ("recipe", "checkout", "progress"), not only its front page. Keep a list at the top of `.rda/research.md` as you go, so the user can see where the ideas came from and what was skipped:
+**When two or three rounds miss**, more of the same won't help. Ask what was missing, then change the kind of place: **the niche's own leaders** (`references/niche.md`), or **the user's world**, such as archives, museums, street and print design from where the audience lives. For an app, show real app screens.
+
+**Liquid Glass Design** is offered only when the brief or the feeling asks for glass. Seen every time, it would turn everything into glass. Its list names the maker of each piece; the pictures stay theirs.
+
+Write each round in `.rda/rounds.md`:
 
 ```md
-## Where I looked
-| Source | Searched for | Result | Picture | What I saw |
-|---|---|---|---|---|
-| Pinterest | market stall at dusk, food photography | opened | refs/pinterest-1.png | one bulb over a pan, steam, everything else dark |
-| Refero | meal planner, "choose one of three" | opened | refs/refero-1.png | three plates the same size, the price larger than the name |
-| Mobbin | meal planner | refused: needs an account, and the user has none | | |
-| Land-book | - | refused: blocks automated visits, and there is no browser to share | | |
+| For | Where | Pictures | User said |
+|---|---|---|---|
+| feel | Mobbin | refs/mobbin-1.png, refs/mobbin-2.png, refs/mobbin-3.png | "too plain, show me more" |
+| feel | Awwwards | refs/aww-1.png, refs/aww-2.png, refs/aww-3.png | "number 2, the dark one" |
 ```
 
-A source on the lists that you didn't open needs a reason in that table. "Not needed" isn't one, and neither is "slow connection": wait longer, or open it in a browser tool.
+A gallery that refuses isn't a round. Say so in a line and go on.
 
-**Three of the references must be expressive work seen moving**, for any brief above a quiet tool (`references/spark.md`, step 3). If award winners fail to load, open others from the same list until you have three.
+**For any brief above a quiet tool, see the chosen site moving** before you build (`references/spark.md`, step 3).
 
 Galleries come and go, and taste moves. The list below was current in December 2026. If one has closed or gone stale, skip it, and search for the galleries designers are using now. Prefer recent entries (the last year or so) so the references reflect current craft rather than last decade's trends.
 
@@ -84,7 +85,7 @@ Some sites block headless browsers, show a cookie banner over part of the page, 
 
 ## The teardown
 
-For each reference, write a short teardown. Keep notes; you'll cite them when presenting directions.
+For the site the user chose, and any other you borrow a part from, write a short teardown. Keep notes; you'll cite them when presenting directions.
 
 ```
 Reference: <name and URL>
@@ -118,13 +119,13 @@ Match how it's built as closely as you can: structure, distances, layers, moveme
 
 ## Keep what you learned
 
-You can't hold fifty pictures in mind; notes you can. Keep the few you are building from open, and let the notes cover the rest. `.rda/learned.md` has four parts: what pulls people in, how it's made, what is seen everywhere, what is worth borrowing. Every point names its source and says something you could act on. When the project ends, keep it for the next one:
+You can't hold fifty pictures in mind; notes you can. Keep the few you are building from open, and let the notes cover the rest. Notes are optional. If you keep them, `.rda/learned.md` has four parts: what pulls people in, how it's made, what is seen everywhere, what is worth borrowing. Every point names its source and says something you could act on. When the project ends, keep it for the next one:
 
 ```bash
 python3 scripts/study.py "portfolio website" --keep .rda/learned.md
 ```
 
-It goes to `~/.rda/library`, on this computer only. Leave out names, clients and anything private. A note under a month old replaces learning it all again, so spend that visit finding something new. The sites are still visited every time: taste moves, and the same notes twice give the same design twice.
+It goes to `~/.rda/library`, on this computer only. Leave out names, clients and anything private. A note under a month old replaces learning it all again, so look for something new: the same notes twice give the same design twice.
 
 ## Summarise before moving on
 

@@ -1,6 +1,7 @@
 """gate.py and pair.mjs: one door in, one door out."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -9,62 +10,118 @@ import unittest
 
 SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
 
+CORE = "".join('- core %s: no npx here. User: "ok"\n' % n for n in ("find-skills", "emil-design-eng", "apple-design", "impeccable", "frontend-design", "antialgorithm", "playwright"))
+
 
 class Gate(unittest.TestCase):
-    def test_both_doors_are_closed_on_an_empty_project_and_say_why(self):
-        with tempfile.TemporaryDirectory() as d:
-            for door, words in (("start", ("research.md", "scout")), ("finish", ("research.md", "scout", "subagent"))):
-                r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), door, "--dir", d], capture_output=True, text=True)
-                self.assertEqual(r.returncode, 1)
-                self.assertIn("CLOSED", r.stdout)
+    def gate(self, d, door, **files):
+        for name, text in files.items():
+            with open(os.path.join(d, name + ".md"), "w") as f:
+                f.write(text)
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), door, "--dir", d], capture_output=True, text=True)
+        self.assertNotIn("Traceback", r.stderr)
+        return r.returncode, r.stdout
+
+    def closed(self, out):
+        m = re.search(r"GATE CLOSED: (.*)\.", out)
+        return m.group(1).split(", ") if m else []
+
+    def test_every_door_is_closed_on_an_empty_project_and_says_why(self):
+        for door, words in (("start", ("No round for the feel", "scout")), ("build", ("four ways",)), ("finish", ("No round for the feel", "scout", "subagent"))):
+            with tempfile.TemporaryDirectory() as d:
+                code, out = self.gate(d, door)
+                self.assertEqual(code, 1)
+                self.assertIn("CLOSED", out)
                 for w in words:
-                    self.assertIn(w, r.stdout)
+                    self.assertIn(w, out)
 
     def test_what_the_user_let_go_is_said_out_loud(self):
         with tempfile.TemporaryDirectory() as d:
-            def gate(text):
-                with open(os.path.join(d, "waived.md"), "w") as f:
-                    f.write(text)
-                r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir", d], capture_output=True, text=True)
-                return r.returncode, r.stdout
-            self.assertEqual(gate("- sources: five sites refuse this country\n- tools: skills.sh is down\n")[0], 1, "the user's own words are needed")
-            code, out = gate('- core find-skills: no npx here. User: "ok"\n- core apple-design: no npx here. User: "ok"\n- core impeccable: no npx here. User: "ok"\n- core frontend-design: no npx here. User: "ok"\n- core playwright: no npx here. User: "ok"\n- core spacex: no npx here. User: "ok"\n- core meta: no npx here. User: "ok"\n- target: they asked me to pick. User: "you choose"\n- sources: five sites refuse this country. User: "fine, go on without them"\n- tools: skills.sh is down. User: "skip it"\n')
+            self.assertEqual(self.gate(d, "start", waived="- rounds: no gallery opens\n- tools: skills.sh is down\n")[0], 1, "the user's own words are needed")
+            waived = CORE + "".join('- %s: cannot. User: "fine"\n' % n for n in ("rounds", "target", "system", "font", "tools"))
+            code, out = self.gate(d, "start", waived=waived)
             self.assertEqual(code, 0, out)
-            self.assertIn("OPEN, but the user let go of: core find-skills, core apple-design, core impeccable, core frontend-design, core playwright, core spacex, core meta, target, sources, tools", out)
-            self.assertEqual(gate("- core find-skills: no npx here. User: 'ok'\n- core apple-design: no npx here. User: 'ok'\n- core impeccable: no npx here. User: 'ok'\n- core frontend-design: no npx here. User: 'ok'\n- core playwright: no npx here. User: 'ok'\n- core spacex: no npx here. User: 'ok'\n- core meta: no npx here. User: 'ok'\n- target: mine to pick. User: 'you choose'\n- **sources**: five refuse. User: 'go on'\n- **tools**: down. User: 'skip it'\n")[0], 0)
-            self.assertIn("can't be read", gate("- sources are hard to open\n")[1])
-            self.assertIn('User: "', gate("")[1], "a closed gate shows how to record it")
+            self.assertIn("OPEN, but the user let go of: core find-skills, core emil-design-eng, core apple-design, core impeccable, core frontend-design, core antialgorithm, core playwright, rounds, target, system, font, tools", out)
+            self.assertEqual(self.gate(d, "start", waived=waived.replace('"', "'").replace("- rounds", "- **rounds**"))[0], 0)
+            self.assertIn("can't be read", self.gate(d, "start", waived="- rounds are hard\n")[1])
+            self.assertIn('User: "', self.gate(d, "start", waived="")[1], "a closed gate shows how to record it")
 
-    def test_letting_go_of_some_sources_does_not_let_go_of_using_the_rest(self):
+    def test_letting_go_of_the_rounds_does_not_let_go_of_using_what_was_found(self):
         with tempfile.TemporaryDirectory() as d:
-            with open(os.path.join(d, "waived.md"), "w") as f:
-                f.write("".join('- %s: cannot. User: "fine"\n' % n for n in ("core find-skills", "core apple-design", "core impeccable", "core frontend-design", "core playwright", "core spacex", "core meta", "target", "sources", "tools", "reviewers")))
-            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "finish", "--dir", d], capture_output=True, text=True)
-            self.assertEqual(r.returncode, 1)
-            self.assertIn("GATE CLOSED: inspired", r.stdout)
+            waived = CORE + "".join('- %s: cannot. User: "fine"\n' % n for n in ("rounds", "target", "system", "font", "version", "tools", "reviewers"))
+            self.assertEqual(self.closed(self.gate(d, "finish", waived=waived)[1])[0], "inspired")
 
-    def test_the_user_picks_the_target_from_pictures(self):
+    def test_the_user_chooses_in_their_own_words(self):
         with tempfile.TemporaryDirectory() as d:
-            def gate(text):
-                with open(os.path.join(d, "target.md"), "w") as f:
-                    f.write(text)
-                return subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir", d], capture_output=True, text=True).stdout
-            closed = "sources, target"
-            self.assertIn(closed, gate(""))
-            line = '- target: https://example.com, for its light. User: "%s"\n'
-            self.assertIn(closed, gate(line % "number three, the igloo"), "no wall was shown")
-            with open(os.path.join(d, "wall.png"), "wb") as f:
-                f.write(b"\x89PNG" + b"1" * 6000)
-            wall = "- wall: wall.png\n"
-            self.assertIn(closed, gate(wall + line % "number three, the igloo"), "what they already have wasn't looked at")
-            wall += "- have: nothing yet\n"
-            for early in ("surprise me", "Continue.", "go on"):
-                self.assertIn(closed, gate(wall + line % early), early)
-            self.assertIn(closed, gate(wall + "- target: I liked the igloo best\n"), "the user's words are needed")
-            for early in ("you choose", "whatever you think"):
-                self.assertIn(closed, gate(wall + line % early), early)
-            self.assertNotIn(closed, gate(wall + line % "number three, the igloo"))
-            self.assertNotIn(closed, gate("- have: nothing yet\n- wall: they brought it\n" + line % "I want it like this one"), "their own target needs no wall")
+            have, line = "- have: nothing yet\n", '- target: https://example.com, for its light. User: "%s"\n'
+            asks = lambda text, name: name in self.closed(self.gate(d, "start", target=text)[1])
+            self.assertTrue(asks("", "target"))
+            self.assertTrue(asks(line % "number three, the igloo", "target"), "what they already have wasn't looked at")
+            self.assertTrue(asks(have + "- target: I liked the igloo best\n", "target"), "the user's words are needed")
+            for early in ("surprise me", "Continue.", "go on", "you choose", "whatever you think"):
+                self.assertTrue(asks(have + line % early, "target"), early)
+            self.assertFalse(asks(have + line % "number three, the igloo", "target"))
+            self.assertTrue(asks(have, "system"))
+            self.assertTrue(asks('- system: Carbon. User: "continue"\n', "system"))
+            self.assertFalse(asks('- system: Carbon, for its tables. User: "the blue one"\n', "system"))
+            self.assertFalse(asks('- system: Carbon, for its tables. User: "you choose"\n', "system"), "after seeing them, leaving it to you is an answer")
+            self.assertFalse(asks('- font: comes with the system. User: "keep it"\n', "font"))
+
+    def test_nothing_past_the_first_screen_before_they_choose_a_version(self):
+        with tempfile.TemporaryDirectory() as d:
+            for i in range(4):
+                with open(os.path.join(d, "%d.png" % i), "wb") as f:
+                    f.write(b"\x89PNG" + bytes([i]) * 6000)
+            row, pick = '| version | our page | 0.png, 1.png, 2.png, 3.png | "two" |\n', '- version: 2, with the type of 4. User: "two, but the letters of four"\n'
+            self.assertEqual(self.gate(d, "build", rounds=row, target="")[0], 1, "shown, not chosen")
+            self.assertEqual(self.gate(d, "build", rounds="", target=pick)[0], 1, "chosen, not shown")
+            self.assertEqual(self.gate(d, "build", rounds=row, target=pick)[0], 0)
+
+    def test_where_says_what_was_chosen_and_what_comes_next(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIn("steps/1-understand.md", self.gate(d, "where")[1])
+            self.assertIn("connect the Playwright browser first", self.gate(d, "where", brief="a portfolio")[1], "the designer has to see before anything is chosen")
+            code, out = self.gate(d, "where", skills="", target='- target: https://example.com, its light. User: "number two"\n', rounds='| feel | Awwwards | a.png | "number two" |\n',
+                                  times="1000\tstudy.py\n")
+            self.assertEqual(code, 0)
+            for want in ("number two", "steps/3-choose.md, the design system", "Awwwards"):
+                self.assertIn(want, out)
+            with open(os.path.join(d, "times.tsv"), "w") as f:
+                f.write("1000\tstudy.py\n1120\tsystems.py\n8320\tgate.py start\n")
+            out = self.gate(d, "where")[1]
+            self.assertIn("2 h 00 min between systems.py and gate.py start", out)
+            self.assertEqual(self.gate(os.path.join(d, "nothing"), "where")[0], 0)
+
+    def test_launch_day(self):
+        facts = "- who: Ama, ama@bread.com\n- visitors: Ghana\n- collects: email, to answer, 12 months\n- sells: nothing\n- children: no\n"
+        yes = '- policies: /privacy. User: "I read it, it\'s right"\n- live: https://bread.com. User: "yes, put it online"\n'
+        with tempfile.TemporaryDirectory() as d:
+            def site(*fails, old=False):
+                path = os.path.join(d, "launch.json")
+                with open(path, "w") as f:
+                    json.dump({"address": "https://bread.com", "pages": ["/"], "found": [{"level": level, "check": c, "text": "x"} for level, c in fails]}, f)
+                if old:
+                    os.utime(path, (1, 1))
+            closed = lambda **files: self.closed(self.gate(d, "launch", **files)[1])
+            self.assertEqual(closed(), ["facts", "measured", "policies", "live"])
+            site(("WARN", "being found"))
+            self.assertEqual(self.gate(d, "launch", launch=facts + yes)[0], 0, "no other gate is needed")
+            self.assertEqual(closed(launch=facts.replace("Ghana", "[country]") + yes), ["facts"])
+            self.assertEqual(closed(launch=facts + yes.replace("yes, put it online", "continue")), ["live"])
+            site(old=True)
+            self.assertEqual(closed(launch=facts + yes), ["measured"])
+            site(("FAIL", "being found"))
+            self.assertEqual(closed(), ["measured"])
+            self.assertEqual(self.gate(d, "launch", waived='- measured: later. User: "launch without it"\n')[0], 0)
+            no = '- policies: none. User: "just the check"\n- live: https://bread.com. User: "yes"\n'
+            site(("FAIL", "policies"))
+            self.assertEqual(self.gate(d, "launch", launch=no, waived="")[0], 0, "policies are optional")
+            site(("FAIL", "being found"))
+            self.assertEqual(closed(launch=no), ["measured"])
+            self.gate(d, "launch", launch=facts + yes, waived='- measured: later. User: "launch without it"\n')
+            site(("FAIL", "secrets"))
+            self.assertEqual(closed(), ["secrets"], "a public key is never let go of")
+            self.assertEqual(closed(waived='- secrets: fine. User: "ok"\n- live: fine. User: "ok"\n', launch=facts), ["secrets", "policies", "live"])
 
     def test_the_result_is_a_blend_and_not_their_old_site_again(self):
         with tempfile.TemporaryDirectory() as d:
@@ -93,16 +150,18 @@ class Gate(unittest.TestCase):
                 self.assertIn("blend", gate(text, {"sources": [ref]}), text)
 
     def test_help_shows_the_whole_format(self):
-        for name, word in (("looked", "| Part of our page | Picture |"), ("reviewed", "Round: final"), ("equipped", "declined by the user"), ("gate", "waived.md"), ("study", "--feeling")):
+        for name, word in (("looked", "| Part of our page | Picture |"), ("reviewed", "Round: final"), ("equipped", "declined by the user"), ("gate", "waived.md"), ("study", "--feeling"), ("rounds", "| For | Where |"), ("systems", "--draw")):
             r = subprocess.run([sys.executable, os.path.join(SCRIPTS, name + ".py"), "--help"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, name)
             self.assertIn(word, r.stdout, name)
 
     def test_the_instructions_are_well_formed(self):
-        with open(os.path.join(SCRIPTS, "..", "SKILL.md"), encoding="utf-8") as f:
-            fences = [line.rstrip("\n") for line in f if line.startswith("```")]
-        self.assertEqual(len(fences) % 2, 0)
-        self.assertEqual(set(fences[1::2]), {"```"}, "a closing fence stands alone")
+        steps = os.path.join(SCRIPTS, "..", "steps")
+        for path in [os.path.join(SCRIPTS, "..", "SKILL.md")] + [os.path.join(steps, n) for n in os.listdir(steps)]:
+            with open(path, encoding="utf-8") as f:
+                fences = [line.rstrip("\n") for line in f if line.startswith("```")]
+            self.assertEqual(len(fences) % 2, 0, path)
+            self.assertLessEqual(set(fences[1::2]), {"```"}, "a closing fence stands alone: " + path)
 
     def test_a_missing_folder_name_is_not_a_crash(self):
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir"], capture_output=True, text=True)

@@ -2,6 +2,8 @@
 
 One reviewer looking for everything finds the obvious things. A reviewer who has just read closely about one subject, and looks for nothing else, finds what the others miss. So RDA sends out a few specialists. Each one **studies first**, turns what it read into a short card of rules it can check, and only then looks at the work. When their findings are fixed, one last auditor checks the result against every rule on every card.
 
+These are never the project's designer (`steps/3-choose.md`): it chose this direction, and would defend it.
+
 Scripts come first, because they're cheap and exact: don't start this until `audit_page.mjs` reports 0 FAIL. Specialists are for what a script can't judge.
 
 ## 1. Choose the specialists
@@ -12,7 +14,7 @@ Send only the ones this work needs: usually three to five for a full build, one 
 |---|---|---|---|
 | **UX and flow** | Can people do what they came for? Navigation, order of information, forms, feedback, empty, loading and error states, wording | the brief, `niche.md` | [Usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [GOV.UK patterns](https://design-system.service.gov.uk/patterns/) |
 | **Type and spacing** | Scale, line length, line height, weight, rhythm between sections, grouping, alignment, density | `typography.md`, `DESIGN.md` | [Typography in ten minutes](https://practicaltypography.com/typography-in-ten-minutes.html), Apple on [type](https://developer.apple.com/design/human-interface-guidelines/typography) and [layout](https://developer.apple.com/design/human-interface-guidelines/layout) |
-| **Motion** | Transitions, hover, press and focus responses, timing, easing, what moves and why, reduced motion | the signature move in `DESIGN.md` | [Material motion](https://m3.material.io/styles/motion/overview), Apple on [motion](https://developer.apple.com/design/human-interface-guidelines/motion), [smooth animation](https://web.dev/articles/animations-guide), [reduced motion](https://web.dev/articles/prefers-reduced-motion) |
+| **Motion** | Does each movement say something, and the same character everywhere? Then transitions, hover, press and focus responses, timing, easing, reduced motion | the signature move in `DESIGN.md`, `eyes.md` | [Material motion](https://m3.material.io/styles/motion/overview), Apple on [motion](https://developer.apple.com/design/human-interface-guidelines/motion), [smooth animation](https://web.dev/articles/animations-guide), [reduced motion](https://web.dev/articles/prefers-reduced-motion) |
 | **Colour, icons and images** | Palette balance, where the accent goes, light and dark, one icon family, image quality, cropping, generic tells | `anti-slop.md`, `icons.md`, `imagery.md` | Apple on [colour](https://developer.apple.com/design/human-interface-guidelines/color) |
 | **Access and phones** | Keyboard, focus, names and roles, contrast in every state, touch, small screens | `build-and-check.md` | [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/), [component patterns](https://www.w3.org/WAI/ARIA/apg/patterns/) |
 | **Direction** | Is this the board the user chose, on every screen? Does it stand beside the leaders of its field? | `DESIGN.md`, the chosen board, `.rda/niche.md`, `.rda/research.md` | the niche leader and award winner the direction cites, captured with `look.mjs` |

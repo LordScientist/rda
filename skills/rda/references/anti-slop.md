@@ -52,7 +52,7 @@ The opposite failure is real too: white background, thin grey borders, one defau
 
 The audit also catches the same failures from other angles: off-palette colours, too many font sizes, animation that ignores reduced motion, and icons that don't belong together.
 
-**No gradients on cards, buttons or panels.** Not purple, not gold, not a faint one. It's the first thing people name when they call a design "vibe coded", and a flat colour does the job every time. What isn't a gradient here: shading that keeps text readable over a photo, two flat colours meeting at a hard edge, the light in a photo or 3D scene, and a loading shimmer. The audit allows those.
+**No gradients on cards, buttons or panels.** Not purple, not gold, not a faint one. The one way in is glass the user chose as the feel (`references/senior-review.md`, "Taboos"). It's the first thing people name when they call a design "vibe coded", and a flat colour does the job every time. What isn't a gradient here: shading that keeps text readable over a photo, two flat colours meeting at a hard edge, the light in a photo or 3D scene, and a loading shimmer. The audit allows those.
 
 ## 3. Look: what measurement can't catch
 

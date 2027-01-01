@@ -15,7 +15,7 @@ These are never acceptable, in any direction, whoever had the idea. Imagination 
 | Em dashes in any text people read, or a spaced short dash or double hyphen in their place (`em-dash`) | two sentences, a comma, a colon or brackets |
 | Generic icons: the sets every generated page uses (Lucide, Heroicons, Feather, Material, Font Awesome, Bootstrap Icons), or emoji as icons (`generic-icons`) | a family chosen by comparing many (`references/icons.md`), adapted where it has gaps |
 
-Only the user can lift a taboo, by asking for it themselves, for this project. Never suggest it. If they do, record it in `DESIGN.md` with `rda-allow:`. An existing product that already uses one of these icon sets is told so, and the choice to change is the user's.
+Only the user can lift a taboo, by asking for it themselves, for this project. Never suggest it. If they do, record it in `DESIGN.md` with `rda-allow:`. **Choosing a glass reference as the feel counts as asking**, because light inside the surface is what makes glass look like glass: tell them so in a line, write `rda-allow: glass, card-gradient`, and keep it to the surfaces that are glass in that reference. Plain cards stay flat, and text on glass still has to pass contrast over everything that can scroll behind it. An existing product that already uses one of these icon sets is told so, and the choice to change is the user's.
 
 The user's own dislikes count as taboos too: everything under "never" in the taste profile, and anything they have turned down in this project.
 
