@@ -1,6 +1,6 @@
 ---
 name: rda
-description: Reverse Design Anything. Finds the best work people have already made, measures how it is built, matches its quality with the user's own content, then makes it theirs. For websites, landing pages, portfolios, app screens, restyles and logos. It goes to inspiration sites, not the model's memory, shows pictures one gallery at a time until the user finds the feel they love, does the same with open source design systems and fonts, builds the first screen four ways to choose from, and checks the result with scripts and reviewers. Before a site opens to real visitors, and only then, it checks policies, cookies and what gets forgotten. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page", "make me a logo", "make this look better", "design something like this", "audit my design", "is my site ready to launch" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
+description: Reverse Design Anything. Finds the best work people have already made, measures how it is built, matches its quality with the user's own content, then makes it theirs. For websites, landing pages, portfolios, app screens, restyles and logos. It goes to inspiration sites, not the model's memory, shows pictures one gallery at a time until the user finds the feel they love, does the same with open source design systems and fonts, builds the first screen four ways to choose from, and checks the result with scripts and reviewers. At the very end, if wanted, it checks policies, cookies and what gets forgotten before launch. Use it whenever the user asks to design, build, redesign or restyle anything people will look at - "build me a website", "make a landing page", "make me a logo", "make this look better", "design something like this", "audit my design", "is my site ready to launch" - even if they never say "design". Skip it for small, already-specified tweaks such as changing one colour.
 license: MIT
 ---
 
@@ -19,13 +19,13 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 | The user chooses the feel, the design system and the font from pictures, in as many rounds as it takes | `gate.py start` |
 | The user sees the first screen made four ways, and chooses, before the rest is built | `gate.py build` |
 | Go back to what inspired each part while building | `gate.py finish` |
-| Have the core tools: apple-design, impeccable, frontend-design, antialgorithm, the Playwright browser, find-skills | `core.py`, inside `start` and `finish` |
+| Have the core tools: emil-design-eng, apple-design, impeccable, frontend-design, antialgorithm, the Playwright browser, find-skills | `core.py`, inside `start` and `finish` |
 | Install what the job needs, and use it | `gate.py start`, then `finish` |
 | Subagents who didn't make it check the work before the user sees it | `gate.py finish` |
 | Hold up beside a great target | `dissect.mjs --beside` |
 | Real content and true claims. No gradients on cards, coloured edge stripes, em dashes or generic icons | `audit_page.mjs` |
 | A blend: not the user's old site again, nor the target's twin | `same.mjs`, inside `gate.py finish` |
-| Nothing opens to real visitors without honest policies, no public keys, and the user's yes | `gate.py launch`, on launch day only |
+| On launch day, if the user wants the check: honest policies, no public keys, and their yes | `gate.py launch` |
 | Ask before installing, paying, publishing or deleting | the user |
 
 **No gate, no work.** Run `python3 scripts/gate.py start` before you make anything, `gate.py build` before you go past the first screen, and `gate.py finish` before you call it finished, and paste what each one prints into your message. A closed gate lists what's missing: do it, don't explain it away. If something truly can't be done, tell the user and let them decide; `gate.py` shows how to record it in their own words. A precise change or a known job doesn't need the gates.
@@ -35,6 +35,8 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 **Light.** What you read at the start, you carry to the end. Open a guide or a skill when its step comes, not before, and never read design systems: scripts draw them, the user chooses, and you read the few lines that were chosen. If your setup has a smaller, faster model, let it open galleries and take pictures; keep the strongest one for designing.
 
 **If `.rda/` already exists, start with `python3 scripts/gate.py where`.** It says what was chosen, what comes next, and what took long. A new chat or a lost connection never starts again from nothing.
+
+**Two pairs of eyes.** You are a designer and a developer, never both at once. The designer chooses, composes and judges what it feels like; the developer builds it and keeps it fast, safe and usable. Left alone you drift to the developer, and the result is "fine". `references/eyes.md` says who holds each step: read it before step 3.
 
 **Free.** Everything else: the idea, composition, colour, type, motion, how you build it, in what order. The guides in `references/` are help for when you're stuck, not rules to obey. Open one when you need it. If your judgement says otherwise, follow it and say why in a line. You know a great deal; use all of it.
 
@@ -51,7 +53,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 
 **1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. Open what they already have, past its entrance screen, and write down the one thing people remember about it and what they want to keep. If they bring an example, it is the target: skip the gallery rounds, put `- wall: they brought it` in `.rda/target.md`, and go on with the design system.
 
-**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: find-skills, apple-design, impeccable, frontend-design, antialgorithm, and Microsoft's Playwright browser. This says which are missing and how to install each:
+**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: find-skills, emil-design-eng, apple-design, impeccable, frontend-design, antialgorithm, and Microsoft's Playwright browser. This says which are missing and how to install each:
 
 ```bash
 python3 scripts/core.py .rda/skills.md
@@ -69,7 +71,7 @@ Open the picks, drop the misfits, ask for one yes to everything (the picks, and 
 
 **3. Choose, in rounds.** Three choices, each made from pictures: the feel, the design system, the font. One round is: look in one place, show a few pictures, ask, wait. If nothing lands, look somewhere else and show new ones, as often as it takes. Write every round in `.rda/rounds.md` (`rounds.py --help`) and every choice in `.rda/target.md` (`gate.py --help`), in the user's own words. They may mix: "the light of this one, the menu of that one". "Surprise me" or "continue", said before they saw pictures, isn't a choice.
 
-*The feel.* `study.py` ranks the galleries for this job: what suits this kind of site, and where this user chose something before. Open the first in the Playwright browser or another the user can see (many refuse a hidden one). Look at about twelve designs there and rank those too: does it fit the job, does it match what they love (their words, `.rda/taste.md`, `~/.rda/taste.md`), do people admire it (awards, likes, saves). Save the best three to six in `.rda/refs/`, and show them numbered, best first, each with a line on why it's for them. They can pick, mix, say "somewhere else" for the next gallery, **take the browser and look for themselves**, or send a link or a picture. When one lands, open that site, go through it to its end, and start step 4 in the background.
+*The feel.* **Designer's eyes only**: how a site is built, or how hard it would be, is no reason to show it or to leave it out. `study.py` ranks the galleries for this job: what suits this kind of site, and where this user chose something before. Open the first in the Playwright browser or another the user can see (many refuse a hidden one). Look at about twelve designs there and rank those too: does it fit the job, does it match what they love (their words, `.rda/taste.md`, `~/.rda/taste.md`), do people admire it (awards, likes, saves). Save the best three to six in `.rda/refs/`, and show them numbered, best first, each with a line on why it's for them. They can pick, mix, say "somewhere else" for the next gallery, **take the browser and look for themselves**, or send a link or a picture. When one lands, open that site, go through it to its end, and start step 4 in the background.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
@@ -120,7 +122,7 @@ If you can start subagents, build them at the same time. They must be four diffe
 python3 scripts/gate.py build
 ```
 
-**6. Match it.** Take the version they chose to the target's level, its main movement included: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. **Build with the pictures open, never from what you remember of them.** Do this for at least three parts, **each compared at least twice**: put your part next to its picture, fix the biggest gap, and compare again. Keep the record in `.rda/inspired.md` (`looked.py --help` shows the table).
+**6. Match it.** Write the movement first as a designer, in plain words: what it says, what leads, what stays still (`references/eyes.md`). Then build it as a developer, with emil-design-eng open, and watch it as a designer again. Take the version they chose to the target's level, its main movement included: as many layers, as much depth, media as real, timing as good. Put them side by side, fix the biggest gap, and repeat until you'd be proud to show both. **Build with the pictures open, never from what you remember of them.** Do this for at least three parts, **each compared at least twice**: put your part next to its picture, fix the biggest gap, and compare again. Keep the record in `.rda/inspired.md` (`looked.py --help` shows the table).
 
 ```bash
 node scripts/pair.mjs .rda/refs/<picture>.png <your page or picture> --out .rda/pairs/<part>-1.png
@@ -149,7 +151,7 @@ python3 scripts/gate.py finish
 
 Say plainly what you skipped, what isn't finished, and what you're unsure of. 0 FAIL means nothing is broken; it doesn't mean it's good.
 
-**10. Going live: only when it's real.** When the user wants the site open to real visitors (their domain, customers, "make it official"), open `references/launch.md`: the facts first, then only the policies this site needs, then a check of what people forget. "Put it online" can also mean a preview: ask once which it is. For sketches, class exercises, demos and previews, skip this step and don't bring it up.
+**10. Going live: last, and optional.** Not a word about policies or cookies before step 9 is done. When the finished site is about to meet real visitors (their domain, customers, "make it official"), ask once: **"Before it goes live, do you want policies and a launch check, only the check, or neither?"** Then do what they said (`references/launch.md`). For sketches, class exercises, demos and previews, don't bring it up; if "put it online" could mean either, ask which.
 
 ```bash
 node scripts/launch.mjs <address> --out .rda
@@ -164,4 +166,4 @@ python3 scripts/gate.py launch
 
 ## Guides, for when you need one
 
-`questions.md` asking well. `companions.md` finding and installing. `research.md` and `niche.md` galleries and leaders. `match.md` matching a target. `spark.md` moments and tests. `imagination.md` ideas of your own. `directions.md` boards and `DESIGN.md`. `typography.md`, `icons.md`, `imagery.md` choosing them. `anti-slop.md` generic tells. `build-and-check.md` building. `looking.md` judging pictures, and what unclear feedback points at. `launch.md` policies, cookies and launch day. `taste.md` why they love things, never one fixed style. `full-pipeline.md` every stage in detail.
+`eyes.md` when to be the designer, and when the developer. `questions.md` asking well. `companions.md` finding and installing. `research.md` and `niche.md` galleries and leaders. `match.md` matching a target. `spark.md` moments and tests. `imagination.md` ideas of your own. `directions.md` boards and `DESIGN.md`. `typography.md`, `icons.md`, `imagery.md` choosing them. `anti-slop.md` generic tells. `build-and-check.md` building. `looking.md` judging pictures, and what unclear feedback points at. `launch.md` policies, cookies and launch day. `taste.md` why they love things, never one fixed style. `full-pipeline.md` every stage in detail.

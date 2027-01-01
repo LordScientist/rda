@@ -10,7 +10,7 @@ import unittest
 
 SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
 
-CORE = "".join('- core %s: no npx here. User: "ok"\n' % n for n in ("find-skills", "apple-design", "impeccable", "frontend-design", "antialgorithm", "playwright"))
+CORE = "".join('- core %s: no npx here. User: "ok"\n' % n for n in ("find-skills", "emil-design-eng", "apple-design", "impeccable", "frontend-design", "antialgorithm", "playwright"))
 
 
 class Gate(unittest.TestCase):
@@ -41,7 +41,7 @@ class Gate(unittest.TestCase):
             waived = CORE + "".join('- %s: cannot. User: "fine"\n' % n for n in ("rounds", "target", "system", "font", "tools"))
             code, out = self.gate(d, "start", waived=waived)
             self.assertEqual(code, 0, out)
-            self.assertIn("OPEN, but the user let go of: core find-skills, core apple-design, core impeccable, core frontend-design, core antialgorithm, core playwright, rounds, target, system, font, tools", out)
+            self.assertIn("OPEN, but the user let go of: core find-skills, core emil-design-eng, core apple-design, core impeccable, core frontend-design, core antialgorithm, core playwright, rounds, target, system, font, tools", out)
             self.assertEqual(self.gate(d, "start", waived=waived.replace('"', "'").replace("- rounds", "- **rounds**"))[0], 0)
             self.assertIn("can't be read", self.gate(d, "start", waived="- rounds are hard\n")[1])
             self.assertIn('User: "', self.gate(d, "start", waived="")[1], "a closed gate shows how to record it")
@@ -112,6 +112,12 @@ class Gate(unittest.TestCase):
             site(("FAIL", "being found"))
             self.assertEqual(closed(), ["measured"])
             self.assertEqual(self.gate(d, "launch", waived='- measured: later. User: "launch without it"\n')[0], 0)
+            no = '- policies: none. User: "just the check"\n- live: https://bread.com. User: "yes"\n'
+            site(("FAIL", "policies"))
+            self.assertEqual(self.gate(d, "launch", launch=no, waived="")[0], 0, "policies are optional")
+            site(("FAIL", "being found"))
+            self.assertEqual(closed(launch=no), ["measured"])
+            self.gate(d, "launch", launch=facts + yes, waived='- measured: later. User: "launch without it"\n')
             site(("FAIL", "secrets"))
             self.assertEqual(closed(), ["secrets"], "a public key is never let go of")
             self.assertEqual(closed(waived='- secrets: fine. User: "ok"\n- live: fine. User: "ok"\n', launch=facts), ["secrets", "policies", "live"])

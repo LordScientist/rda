@@ -72,20 +72,21 @@ These serve every design job, so the scout doesn't decide on them and neither do
 | Tool | Used for |
 |---|---|
 | **find-skills** (`vercel-labs/skills`) | searching for one more skill when the job turns out to need it |
-| **apple-design** (`emilkowalski/skills`) | how things move and respond: springs, drag, depth, restraint |
+| **emil-design-eng** (`emilkowalski/skills`) | whether something should move at all, then the curve, the length and the details |
+| **apple-design** (`emilkowalski/skills`) | what is dragged, swiped or see-through: springs, depth, restraint |
 | **impeccable** (`pbakaus/impeccable`) | critique and polish of every screen |
 | **frontend-design** (`anthropics/skills`) | a distinct direction for type, colour and composition |
 | **antialgorithm** (`mankidev/antialgorithm`) | naming the average answer, and leaving it for a reason from this project |
 | **Playwright MCP** (`microsoft/playwright-mcp`) | a real browser: visit the sources, save pictures, use the finished page like a person |
 
-- **Read each one when its step comes**, not all at the start: `core.py` says when. Together they are about eight thousand words.
+- **Read each one when its step comes**, not all at the start: `core.py` says when. Together they are about ten thousand words, and most pages need only some of them.
 - **Design systems aren't core tools.** SpaceX, Meta, Apple and the others used to be read before every project, and pulled every project towards them. Now `systems.py` draws them for the user to choose from, and you read only what was chosen.
 - Run `core.py` first to see what is missing, then the scout. Name all of it in one message, with what their security checks say, and wait for the yes. They are required for RDA, but it's the user's computer: **never install before the yes**, and never use a flag that skips security checks.
 - An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`. Then take one picture with it, which shows that it works in this agent.
 - The browser follows RDA's rules: decline optional cookies, never get around a bot check, never sign in or buy for the user.
 - **antialgorithm works only on what the user left open.** It loads by itself for creative choices, and its own rules say the user's come first, so hold it to that: the chosen feel, system and font stay. Its roughening script is for pictures that should look made by hand, never for an interface. On a page for a job (a cart, a form, a table), the familiar way is often the right one: say so and keep it.
 - When two of them disagree, or disagree with RDA, use the order under "When skills disagree". Apple's translucent materials don't lift the taboo on gradients on cards.
-- To add one, edit `core_tools.json`. It should be widely used, maintained, useful in every project, and have **no failed security check**. In December 2026 that left out `design-taste-frontend`, one of the most installed: one of its three checks had failed. The scout can still suggest others.
+- To add one, edit `core_tools.json`. It should be widely used, maintained, useful in every project, and have **no failed security check**. In December 2026 that left out `design-taste-frontend`, one of the most installed: one of its three checks had failed. In January 2027 it left out LottieFiles' `motion-design` for the same reason. The scout can still suggest others.
 
 ## Code libraries
 

@@ -1,6 +1,6 @@
 # Going live
 
-For the day a site meets real visitors, and only then. A page can be beautiful, finished and still not ready: no privacy page, a tracker that starts by itself, a key in the code, "noindex" left over from testing.
+**Last, and optional.** For the day a finished site meets real visitors, and only then. A page can be beautiful, finished and still not ready: no privacy page, a tracker that starts by itself, a key in the code, "noindex" left over from testing.
 
 ## When this starts
 
@@ -10,7 +10,13 @@ For the day a site meets real visitors, and only then. A page can be beautiful, 
 | "Deploy it", "put it online", "give me a link" | Ask once: "Is this for real visitors, or a preview to look at?" A preview skips all of it |
 | A sketch, a class exercise, a demo on this computer, a screen in progress | Nothing. Don't mention policies |
 
-Mention it once, in a line, when a finished site is clearly meant for real people and nobody has brought it up: "Before this goes public, I can check the privacy page, cookies and what else gets forgotten." Then leave it.
+Never earlier than the finish: while the feel, the versions or the movement are still open, this subject only gets in the way. Then ask once, and do what they say:
+
+> Before it goes live, do you want **policies and a launch check**, **only the check**, or **neither**?
+
+- **Both**: everything below.
+- **Only the check**: go to part 5, and write `- policies: none. User: "<their words>"` in `.rda/launch.md`. The gate then stops asking for facts and policies. If the site collects anything about people or takes money, say once, in a sentence, that the law where their visitors live may ask for a privacy page. Then respect it.
+- **Neither**: nothing. Don't ask again. One exception, because it does harm within hours: if you come across a secret key that visitors can read, always say so.
 
 It also works alone, on a site RDA didn't build. It doesn't need the other gates.
 

@@ -120,7 +120,7 @@ def main(argv):
         if not decision.lower().startswith(("installed", "already here")):
             todo.append('%s: its decision has to be "installed" or "already here". It is not yours to drop.' % tool["id"])
         elif final and len(used.split()) < 4:
-            todo.append("%s: say what you used it for, in four words or more." % tool["id"])
+            todo.append("%s: say what you used it for, or why this job had no need of it, in four words or more." % tool["id"])
     if missing:
         print("NOT YET. These come before any design work. Name them to the user together with the scout's picks, wait for one yes, then install:")
         for m in missing:

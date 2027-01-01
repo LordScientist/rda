@@ -7,8 +7,8 @@ import tempfile
 import unittest
 
 SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
-SKILLS = ("find-skills", "apple-design", "impeccable", "frontend-design", "antialgorithm")
-IDS = {"find-skills": "vercel-labs/skills/find-skills", "apple-design": "emilkowalski/skills/apple-design", "impeccable": "pbakaus/impeccable/impeccable", "frontend-design": "anthropics/skills/frontend-design", "antialgorithm": "mankidev/antialgorithm/antialgorithm"}
+SKILLS = ("find-skills", "emil-design-eng", "apple-design", "impeccable", "frontend-design", "antialgorithm")
+IDS = {"find-skills": "vercel-labs/skills/find-skills", "emil-design-eng": "emilkowalski/skills/emil-design-eng", "apple-design": "emilkowalski/skills/apple-design", "impeccable": "pbakaus/impeccable/impeccable", "frontend-design": "anthropics/skills/frontend-design", "antialgorithm": "mankidev/antialgorithm/antialgorithm"}
 MCP = {"mcpServers": {"playwright": {"command": "npx", "args": ["@playwright/mcp@latest"], "env": {"TOKEN": "do-not-print-me"}}}}
 
 

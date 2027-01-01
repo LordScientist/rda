@@ -12,9 +12,15 @@
       "when": "only if a later step needs a skill nobody has"
     },
     {
+      "id": "emilkowalski/skills/emil-design-eng",
+      "for": "whether something should move at all, and then the curve, the length and the small details people only feel",
+      "note": "one of its three security checks carries a warning, none failed (January 2027)",
+      "when": "before the movement is built (step 6)"
+    },
+    {
       "id": "emilkowalski/skills/apple-design",
       "for": "movement, touch, depth and restraint: how an interface feels in the hand",
-      "when": "before the movement is built (step 6)"
+      "when": "when something is dragged, swiped or see-through (step 6)"
     },
     {
       "id": "pbakaus/impeccable/impeccable",

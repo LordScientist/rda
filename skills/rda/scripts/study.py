@@ -209,7 +209,7 @@ def main(argv):
             searches = [args.subject] + ([args.feeling] if args.feeling else []) if "{" in address else [""]
             for words in searches:
                 print("  " + address.format(q=urllib.parse.quote(words), d=slug(words)))
-    print("\nTHEN\n1. Look at about twelve, and rank them: does it fit this job; does it match what this user loves (their own words, then .rda/taste.md and\n"
+    print("\nTHEN\n1. Look as a designer: what it does to you in three seconds, never how it was built. Look at about twelve, and rank them: does it fit this job; does it match what this user loves (their own words, then .rda/taste.md and\n"
           "   ~/.rda/taste.md); do people admire it (awards, likes, saves, as the page shows them). Keep one that their taste would NOT predict.\n"
           "2. Save the best three to six, as different from each other as you can, with their addresses.\n"
           "3. Show them numbered, best first, each with one line on why it's for them, and ask. They can answer in four ways:\n"

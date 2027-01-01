@@ -9,7 +9,8 @@ Usage:
     python3 gate.py launch     only before real visitors come: the facts behind the policies, a check of the site without a
                                FAIL (launch.mjs), the policies read by the user, and their yes. It needs no other gate
 
-launch reads .rda/launch.md: who, visitors, collects, sells, children, policies and live (references/launch.md shows them).
+launch is optional: ask the user first. When they want no policies, "- policies: none. User: "just the check"" is enough, and
+nothing more is asked about them. Otherwise it reads .rda/launch.md: who, visitors, collects, sells, children, policies and live (references/launch.md shows them).
     python3 gate.py where      any time, and first of all when .rda already exists: what was chosen, what comes next,
                                and which steps took longest. It never blocks anything
 
@@ -136,7 +137,16 @@ FACTS = {"who": "who is behind the site, and how to reach them", "visitors": "wh
 STALE = 24 * 3600
 
 
+def no_policies(folder):
+    """The user said, in their own words, that they want none."""
+    what, _ = chosen(folder, "policies", "launch.md")
+    return bool(what and re.match(r"(none|no|skip\w*|not now)\b", what, re.I))
+
+
 def facts(folder):
+    if no_policies(folder):
+        print("FACTS: not needed, the user wants no policies.")
+        return 0
     missing = [k for k in FACTS if not re.search(r"\w{2}", rounds.line_of(folder, k, "launch.md")) or "[" in rounds.line_of(folder, k, "launch.md")]
     print("NOT YET. Read the code, ask for the rest in one message, and write in %s:\n%s" % (os.path.join(folder, "launch.md"), "\n".join("  - %s: %s" % (k, FACTS[k]) for k in missing)) if missing else "FACTS: written down.")
     return 1 if missing else 0
@@ -148,7 +158,7 @@ def measured(folder, secrets):
     try:
         with open(path, encoding="utf-8") as f:
             saved = json.load(f)
-        found = [x for x in saved["found"] if x["level"] == "FAIL" and (x["check"] == "secrets") == secrets]
+        found = [x for x in saved["found"] if x["level"] == "FAIL" and (x["check"] == "secrets") == secrets and not (x["check"] == "policies" and no_policies(folder))]
     except (OSError, ValueError, KeyError, TypeError):
         if not secrets:
             print("NOT YET. Look at the site as a stranger would: node launch.mjs <address> --out %s" % folder)
@@ -201,7 +211,7 @@ def where(folder):
     if every:
         print("LAST SHOWN\n  %s from %s. They said: %s" % (every[-1][0], every[-1][1], every[-1][3] or "nothing yet: show it again and ask"))
     todo = next(((name, how) for name, how, done in STEPS if not done(folder)), None)
-    print("NEXT\n  %s" % ("%s: %s" % todo if todo else "Everything was started. Run gate.py finish to see what is left."))
+    print("NEXT\n  %s" % ("%s: %s" % todo if todo else "Everything was started. Run gate.py finish to see what is left. Going live comes after that, and is optional."))
     marks = [line.split("\t", 1) for line in rounds.read(os.path.join(folder, "times.tsv")).splitlines() if re.match(r"\d+\t", line)]
     gaps = sorted(((int(b[0]) - int(a[0]), a[1], b[1]) for a, b in zip(marks, marks[1:])), reverse=True)[:3]
     if gaps and gaps[0][0] >= 60:

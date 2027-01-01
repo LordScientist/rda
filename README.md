@@ -74,16 +74,20 @@ RDA stops and waits for you:
 3. **The design system and the font.** The same way: your own headline, drawn in three systems at a time.
 4. **The first screen, four ways.** You pick one, mix them, or reject them all, before the rest is built.
 
-5. **Going live.** Only when a site is about to meet real visitors. It writes the policies from facts you confirm, and you read them before anything opens.
+5. **Going live, if you want it.** Once, after everything is finished, it asks whether you want policies and a launch check, only the check, or neither.
 
 It also asks when your feedback could mean more than one thing. It outlines and numbers them on a picture, and you answer with a number.
 
 Everything it finds and makes goes in a `.rda/` folder in your project: captures, notes, boards and reviews. Keep that folder out of public repositories, because it holds pictures of other people's sites.
 
+## Designer first, then developer
+
+A page can work perfectly and still be bad design. So RDA changes hats: it chooses references, composes screens and writes movement as a designer, and only then builds as a developer. While it looks for the feel, "easy to build" is not allowed as a reason.
+
 ## What happens, step by step
 
 1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one.
-2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. A core set comes first in every project: find-skills, apple-design, impeccable, Anthropic's frontend-design, antialgorithm, and Microsoft's Playwright browser. It also searches GitHub for code libraries, and always knows five: liquid-logo, Astryx, skills, ShaderGradient and Liquid Glass JS. It asks once, installs what you approve, and a script checks that everything it installed was really used.
+2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. A core set comes first in every project: find-skills, emil-design-eng, apple-design, impeccable, Anthropic's frontend-design, antialgorithm, and Microsoft's Playwright browser. It also searches GitHub for code libraries, and always knows five: liquid-logo, Astryx, skills, ShaderGradient and Liquid Glass JS. It asks once, installs what you approve, and a script checks that everything it installed was really used.
 3. **Feel.** Ranks the galleries for your kind of project, opens the first, and shows you the three to six designs that fit you best. You pick one, mix parts of several, ask for another gallery, take the browser and look yourself, or send your own link. It remembers which galleries worked for you. When one lands, RDA opens that site, goes through it to the end, and measures how it's built. For a redesign, it also lists and captures every screen, so none gets forgotten.
 4. **Design system.** Draws your own words in three systems at a time, so you compare systems and not famous websites. For an app, these are open source component libraries such as Meta's Astryx, shadcn/ui and IBM's Carbon. For a portfolio or a landing page, they are written studies of type, colour and spacing. One system for each project. You can also compare a single part, such as the card of SpaceX, Meta and Apple side by side, and take the one you like.
 5. **Font and icons.** The font usually comes with the system. If you don't love it, or it isn't free, you choose another from pictures. Icon families are compared the same way.
