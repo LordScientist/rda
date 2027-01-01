@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # GitHub's machine also has an unpacked Chromium, which Ubuntu doesn't let start its sandbox
+      # The browser most people have. This machine also has a plain Chromium, which would be found first
       CHROME_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
