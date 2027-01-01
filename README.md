@@ -5,7 +5,7 @@
 
 # RDA: Reverse Design Anything
 
-A design skill for AI coding agents. Ask for a website, a redesign or a logo, and instead of jumping straight to code, your agent works the way a designer does: it studies work that already succeeds, shows you a few real directions to choose from, builds the one you pick, then checks the result by measuring and looking at it.
+A design skill for AI coding agents. Ask for a website, a redesign or a logo, and instead of jumping straight to code, your agent works the way a designer does: it shows you work that already succeeds until you find the feel you love, lets you choose a design system and a font the same way, builds the first screen four ways, finishes the one you pick, then checks the result by measuring and looking at it.
 
 | Before | After |
 |---|---|
@@ -59,18 +59,22 @@ Ask for what you want in your own words, and RDA starts by itself. As a plugin y
 - "Make a landing page for my game"
 - "Design me a logo"
 - "Audit my design and tell me what to fix"
+- "Is my site ready to go live?"
 
-A full redesign takes a while and uses a good part of your plan: it searches, opens many sites, draws several boards and sends reviewers. For something small, say so, and it does a light pass.
+You see the first pictures after one gallery, not after all of them. A full redesign still takes a while and uses a good part of your plan: it builds four versions and sends reviewers. For something small, say so, and it does a light pass.
 
 It helps to put things you like in an `inspiration/` folder first: screenshots, sketches, brand files, saved images. If you have none, RDA finds its own references.
 
 ## You make the decisions
 
-RDA stops and waits for you at three points:
+RDA stops and waits for you:
 
 1. **Before installing anything.** It names the skill or package, who publishes it, and how widely it's used.
-2. **When it has no references.** It asks once whether you have any.
-3. **Before building.** It shows two or three directions, plus an idea of its own, and you pick one, mix them, or reject them all.
+2. **The feel.** It shows a few pictures from one gallery. Not for you? It opens another, as often as you like.
+3. **The design system and the font.** The same way: your own headline, drawn in three systems at a time.
+4. **The first screen, four ways.** You pick one, mix them, or reject them all, before the rest is built.
+
+5. **Going live.** Only when a site is about to meet real visitors. It writes the policies from facts you confirm, and you read them before anything opens.
 
 It also asks when your feedback could mean more than one thing. It outlines and numbers them on a picture, and you answer with a number.
 
@@ -78,13 +82,13 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 
 ## What happens, step by step
 
-1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one. It then goes to the sources, Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community (a script checks that it really did), writes down what it learned for this and later projects, and shows you a wall of pictures to react to. Only then does it invent, and it shows you a few rough, moving **quick takes**, so you can say "no" in seconds instead of after a full build.
-2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. A core set comes first in every project: find-skills, apple-design, impeccable, Anthropic's frontend-design, Microsoft's Playwright browser, and studies of how SpaceX and Meta design. It also searches GitHub for code libraries, and always knows five: liquid-logo, Astryx, skills, ShaderGradient and Liquid Glass JS. It asks once, installs what you approve, and a script checks that everything it installed was really used.
-3. **References.** Collects yours, names your field and finds its leaders. For a redesign, it also lists and captures every screen, so none gets forgotten.
-4. **Match.** You choose one great example. RDA measures how it's built, then builds yours beside it until the two hold up next to each other. Then it makes it yours: your content, your pictures, your own signature. It never takes someone's logo, words, pictures or code.
-5. **Fonts and icons.** Compares many fonts and icon families side by side, and chooses from the pictures instead of the names. If an icon is missing, it adapts an open one to match.
-6. **Directions.** Builds two or three different visual boards, each around a **moment**: something that happens which you'd describe to a friend. A script checks that they aren't one layout in different colours. Then it adds **"My imagination"**: one or two extra boards built on the agent's own idea. It can break design habits, but never your wishes, the goal or the product's rules. Before you see any board, a second agent reviews them all as a tough senior design engineer.
-7. **You pick.** Your choice is written down in `DESIGN.md`.
+1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one.
+2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. A core set comes first in every project: find-skills, apple-design, impeccable, Anthropic's frontend-design, antialgorithm, Microsoft's Playwright browser, and studies of how SpaceX and Meta design. It also searches GitHub for code libraries, and always knows five: liquid-logo, Astryx, skills, ShaderGradient and Liquid Glass JS. It asks once, installs what you approve, and a script checks that everything it installed was really used.
+3. **Feel.** Opens the gallery that suits the job best and shows you three to six pictures. You pick one, mix parts of several, or ask for another gallery. When one lands, RDA opens that site, goes through it to the end, and measures how it's built. For a redesign, it also lists and captures every screen, so none gets forgotten.
+4. **Design system.** Draws your own words in three systems at a time, so you compare systems and not famous websites. For an app, these are open source component libraries such as Meta's Astryx, shadcn/ui and IBM's Carbon. For a portfolio or a landing page, they are written studies of type, colour and spacing. One system for each project.
+5. **Font and icons.** The font usually comes with the system. If you don't love it, or it isn't free, you choose another from pictures. Icon families are compared the same way.
+6. **Four versions.** Builds the first screen four ways: as you chose it, with more of the feel, with more of the system, and **"My imagination"**, the agent's own idea. Before each open choice, [antialgorithm](https://github.com/mankidev/antialgorithm) makes it name the average answer and move away from it for a reason that fits you. A script checks that they aren't one layout in different colours.
+7. **You pick.** Your choice is written down in `DESIGN.md`, and the one you picked is built beside the site that inspired it until the two hold up next to each other. It never takes someone's logo, words, pictures or code.
 8. **Build.** Builds from `DESIGN.md`, covering every screen on the list.
 9. **Self-check.** Audits the result with a script, then sends specialists: subagents that each study one subject (UX, type and spacing, motion, and so on), then review the work against what they learned. A final auditor checks the finished design against every rule they wrote.
 10. **Taste.** Offers to remember *why* you liked something, not only its style, so the next design can surprise you instead of repeating the last. It saves only what you approve.
@@ -102,11 +106,26 @@ node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
   --theme light,dark --sheet
 ```
 
-**Study before designing.** Prepares searches on sixteen inspiration sites, and starts from what earlier projects learned:
+**Find where to look next.** Names the galleries that suit the job and haven't been tried, with searches ready to open:
 
 ```bash
 python3 scripts/study.py "portfolio website" --feeling "one light carving a face"
 ```
+
+**Compare design systems.** Names three that fit, then draws your words in them:
+
+```bash
+python3 scripts/systems.py "dark portfolio"
+python3 scripts/systems.py --draw resend suno runwayml --headline "Your headline here"
+```
+
+**Before real visitors come**, look at your own site the way a stranger does: trackers that start by themselves, a missing privacy page, leftover text, keys in the code, a forgotten `noindex`, the 404 page and more:
+
+```bash
+node scripts/launch.mjs https://your-site.com
+```
+
+It is a careful check, not legal advice.
 
 **Take a great site apart**, and put yours beside it:
 
@@ -154,7 +173,7 @@ The scout searches skills.sh and awesomeclaudeplugins.com with words from your b
 
 An audit can't judge taste. It catches what can be measured; you and the agent still have to look.
 
-**Known limits.** This is an early version (0.4). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
+**Known limits.** This is an early version (0.5). Apps that keep their data in the browser's own database (IndexedDB), as many offline apps do, can only be captured signed out for now. Chrome won't start when it's run as an administrator, as in many containers.
 
 ## Contributing
 

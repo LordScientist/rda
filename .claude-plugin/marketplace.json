@@ -10,7 +10,7 @@
     {
       "name": "rda",
       "source": "./",
-      "description": "Studies real work, shows a few design directions to choose from, builds the one you pick, then checks it.",
+      "description": "You choose the feel, the design system and the font from pictures, then pick from four versions. It builds and checks the rest.",
       "category": "design"
     }
   ]

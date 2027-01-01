@@ -8,9 +8,19 @@ It becomes an extra option after the usual two or three, labelled **"My imaginat
 
 ## When
 
-Your free ideas from stage 1 are a good place to start: the wildest one that nobody leaned towards may only have been badly shown. Do this after the usual directions are drafted, so you know what the sensible answers look like and can go somewhere else. Close the references first: no galleries, no leaders, no scouted skills, no taste profile likes. You already know the subject. Now use it.
+Your free ideas from stage 1 are a good place to start: the wildest one that nobody leaned towards may only have been badly shown. Do this after the usual directions are drafted, so you know what the sensible answers look like and can go somewhere else. Close the references first: no galleries, no leaders, no scouted skills, no taste profile likes. The one skill that stays open is **antialgorithm**, because it takes ideas away instead of handing you some. You already know the subject. Now use it.
 
-## 1. Go wide
+## 1. Leave the average first
+
+Your first idea feels right because it has been made a thousand times. So has its famous opposite. With antialgorithm, before the list:
+
+1. **Name the default**: "the default portfolio here is a dark page, a huge name, three cards." Write it at the top of `.rda/imagination.md`. None of it may be your main move.
+2. **Start from outside your own taste.** Facts about this user come first: their city, their work, what they said moved them. When those are thin, roll a seed from the skill's folder (`python3 scripts/seed.py idea` or `visual`), and tie it to the subject with a reason. Never use a place as a postcard.
+3. **See what you did last time** (`python3 scripts/moves.py`), and don't do it again. An escape used twice is the new default: cream paper, small numbered labels, a fake terminal, a wobbly line.
+
+Odd without a reason is as empty as safe. If you can't say in one sentence why it belongs to this user, it doesn't.
+
+## 2. Go wide
 
 Write at least twelve ideas in `.rda/imagination.md`, one line each. Don't judge them yet, and don't stop at the first good one: the first few are what anybody would say. If they all look alike, you haven't left home. Try several of these ways in:
 
@@ -25,7 +35,7 @@ Write at least twelve ideas in `.rda/imagination.md`, one line each. Don't judge
 
 An idea is about how the thing works, behaves or speaks to people. A different colour or font is a style, not an idea.
 
-## 2. Then be strict
+## 3. Then be strict
 
 Test the best few properly. The others need only a few words on why they were dropped. An idea has to pass every line:
 
@@ -51,9 +61,9 @@ For example, for a lighthouse museum's site whose job is to get people to plan a
 
 **Then check that it's really new.** Once you've chosen, and not before, search once or twice for a product that already does it. If you find one, it's a reference: choose again, or say plainly where it exists. If you don't, say "I searched and didn't find it", not "nobody has done this".
 
-If nothing passes, go back to step 1 once with different ways in. If still nothing does, say so plainly and show only the usual directions. A weak idea dressed up as imagination is worse than none.
+If nothing passes, go back to step 2 once with different ways in. If still nothing does, say so plainly and show only the usual directions. A weak idea dressed up as imagination is worse than none.
 
-## 3. Make it real
+## 4. Make it real
 
 Build it as a full board like the others (`references/directions.md`), so the user can compare fairly. The idea comes from you, but its fonts and icons are chosen with the same care as any direction's (stage 5). It has two differences:
 
@@ -64,7 +74,7 @@ It passes the same font, contrast and slop checks. Being original doesn't excuse
 
 Then the senior design engineer reviews it, before the user does. They judge the idea and the execution apart, and may not mark an idea down for being strange. If they drop it, try your next best idea.
 
-## 4. Show it honestly
+## 5. Show it honestly
 
 Present it last, apart from the others:
 
@@ -72,6 +82,7 @@ Present it last, apart from the others:
 
 - Say it's yours, what it does for people, and one thing you're unsure of.
 - Don't push it. Your recommendation can be any direction, and "my imagination" isn't the favourite just because it's yours.
+- Once they have seen it, keep its main move for next time: `python3 scripts/moves.py add "<the move, without names or private details>"`.
 - Offer the idea on its own: it can often be added to another direction.
 - If the user refuses it, let it go. Don't slip it into the build later.
 

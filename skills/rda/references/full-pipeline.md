@@ -54,22 +54,22 @@ Content: <what real content exists, or what you'll write>
 Constraints: <brand colours, fonts, framework, deadlines>
 ```
 
-3. **Go to the source, never to your memory.** Prepare the visit, open Pinterest, Cosmos, Behance, Dribbble, Awwwards, Mobbin and Figma Community in a browser tool, go inside the best live sites, write what you learned in `.rda/learned.md`, and pass the gate. No takes, boards or code before it passes. Then show the user a wall of six to nine pictures and ask which numbers pull them in.
+3. **Go to the source, never to your memory.** Show pictures one gallery at a time until the user finds the feel, then choose the design system and the font the same way (`SKILL.md`, step 3). No takes, boards or code before this gate opens.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
-python3 scripts/looked.py .rda/research.md
+python3 scripts/rounds.py .rda
 ```
 
 4. **Invent freely.** At least twelve moments that could give that feeling, before you open another guide or a skill.
 5. **Show three to five quick takes**: a few live seconds each, rough, differing in feeling and not only in look. Every one must pass the eye and sell tests first: with the words hidden, a stranger knows what it is, what this person does, and wants it. Write down first which you expect to land and why. Take the reaction, not an analysis. If none lands, ask which part missed and make new ones; never go on with the least bad.
 
 Skip steps 3 to 5 for a known job, a light pass or a quiet tool.
-**Done when** the brief has every heading, `looked.py` passes, and the user has leaned towards at least one take (or this kind of job needs none).
+**Done when** the brief has every heading, `rounds.py` passes, and the user has leaned towards at least one take (or this kind of job needs none).
 
 ### 2. Scout skills and plugins
 
-**First the core tools**: `python3 scripts/core.py .rda/skills.md` says which of apple-design, impeccable, frontend-design, find-skills, the Playwright browser, and the SpaceX and Meta studies are missing (`references/companions.md`, "The core tools"). Ask for them together with the scout's picks.
+**First the core tools**: `python3 scripts/core.py .rda/skills.md` says which of apple-design, impeccable, frontend-design, antialgorithm, find-skills, the Playwright browser, and the SpaceX and Meta studies are missing (`references/companions.md`, "The core tools"). Ask for them together with the scout's picks.
 
 Find the best skills and plugins *today* for this exact brief. Never rely on a remembered list.
 
@@ -99,16 +99,16 @@ Then name the project's niche and find its leaders: the best shipped products in
 
 ### 4. Reverse-design
 
-Visit every source `study.py` lists, and record each one (`references/research.md`, "Where I looked"). Then pick 7-10 strong references in three groups: the user's own, three or four niche leaders, and three or four award winners, chosen for what the niche lacks. Capture every one and look at it:
+The user has chosen the feel. Around it, pick three to five more references: the user's own, two or three niche leaders, and one or two award winners, chosen for what the niche lacks. Capture every one and look at it:
 
 ```bash
 node scripts/look.mjs <url> <url> ... --out .rda/refs          # add --frames 6 for scroll or 3D sites
 ```
 
-At least three must be expressive work you have seen moving, not thumbnails; if sites won't load, use a browser tool or choose others (`references/spark.md`, step 3).
+The one the user chose must be seen moving, not only as a thumbnail; if a site won't load, use a browser tool or choose another (`references/spark.md`, step 3).
 
 Write a teardown of each in `.rda/research.md` using the template there (type, grid, colour, hierarchy, imagery, icons, motion, signature move, feel, borrow, leave). End with 3-5 principles, each traced to a reference. Then fill in the reference matrix in `.rda/niche.md`: structure from the niche, expression from the award winners and the user's world. Borrow principles, never identities.
-**Done when** every reference has an image and a teardown, three expressive ones were seen moving, "Where I looked" covers every source, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
+**Done when** every reference has an image and a teardown, the chosen one was seen moving, `.rda/research.md` ends with the principles, and the matrix in `.rda/niche.md` is filled in.
 
 ### 5. Fonts and icons
 
@@ -130,7 +130,7 @@ node scripts/icons.mjs home,house search calendar "<the project's own subjects>"
 
 ### 6. Directions
 
-**Start from the takes that landed, not from a layout.** Give each direction its moment (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make 2-3 genuinely different directions: fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, meet one of its reasons in a form they haven't seen, and take at least one direction outside it: never the same look again (`references/taste.md`). Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
+**Start from the takes that landed, not from a layout.** Give each direction its moment (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make three genuinely different directions, all inside the feel, system and font the user chose (`SKILL.md`, step 5): fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, meet one of its reasons in a form they haven't seen, and take at least one direction outside it: never the same look again (`references/taste.md`). Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
 
 ```bash
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a
@@ -151,12 +151,13 @@ node scripts/compare_boards.mjs .rda/directions/a.html .rda/directions/b.html .r
 Boards marked ALIKE are one layout in other colours: change one or drop it. Then run the eye, sell, swap, remove and friend tests in `references/spark.md`, step 5.
 
 **Before the user sees any of it, send the senior review** (`references/senior-review.md`): one new subagent, acting as a senior design engineer, who made none of the boards. It criticises every one, your imagination most of all, looks for taboos and for anything the user has said they dislike, and marks each board show, fix first or drop. Fix what it finds, let it check once more, and only then show the boards.
-**Done when** there are two or three directions and at least one "My imagination" board (or a plain note that no idea passed), each has a moment that passes the six tests, no two are ALIKE, each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
+**Done when** there are three directions and at least one "My imagination" board (or a plain note that no idea passed), each has a moment that passes the six tests, no two are ALIKE, each board has an image, no fonts, contrast or slop FAIL, an entry in `.rda/looks.md`, and a "show" from the senior review.
 
 ### 7. Checkpoint 3: the user picks
 
 Show the boards with their one-line reasons and a one-line slop result, "My imagination" last and labelled, then stop. The user may pick one, mix parts, or reject all; if they reject all, don't adjust the boards: go back to `references/spark.md`, step 7, and start from a new moment. Then write the chosen direction as `DESIGN.md` at the project root (format in `references/directions.md`), including icons, and any slop tell the user chose to keep.
-**Done when** `DESIGN.md` exists and matches what the user chose.
+Record the round and the choice, and run `python3 scripts/gate.py build`.
+**Done when** that gate is open, and `DESIGN.md` exists and matches what the user chose.
 
 ### 8. Build
 
@@ -180,7 +181,7 @@ For a redesign, capture every screen in `.rda/screens.md` after the build, at de
 
 ### 10. Close: what you learned
 
-Keep the study notes for the next project (`study.py "<the subject>" --keep .rda/learned.md`). Then their taste. Compare what you predicted with what happened (`.rda/predictions.md`), and keep the reasons, not the styles. If the project showed clear preferences (something the user said, or the same choice twice), propose up to three taste-profile entries with the evidence, and write only the ones the user approves (`references/taste.md`). Never write the profile without asking.
+If the project taught you something, keep it for the next (`study.py "<the subject>" --keep .rda/learned.md`). Then their taste. Compare what you predicted with what happened (`.rda/predictions.md`), and keep the reasons, not the styles. If the project showed clear preferences (something the user said, or the same choice twice), propose up to three taste-profile entries with the evidence, and write only the ones the user approves (`references/taste.md`). Never write the profile without asking.
 **Done when** the user has answered, or there was nothing worth proposing.
 
 ## Logo pipeline
@@ -198,7 +199,9 @@ Follow `references/logo.md` from start to finish: brief and questions, scout (`-
 | Tell whether options are really different | `scripts/compare_boards.mjs` | Small grey copies of the first screens, side by side |
 | Measure a page or board | `scripts/audit_page.mjs` | The checklist in `references/build-and-check.md`, applied to screenshots |
 | Review by subject | Subagents, one per specialist (`references/specialists.md`) | The same reviews done one after another by the lead agent |
-| Browse galleries | A browser tool; `scripts/study.py` prepares the visit, `scripts/looked.py` checks that it was done | Web search and page fetch; ask for screenshots |
+| Browse galleries | A browser tool; `scripts/study.py` says which comes next, `scripts/rounds.py` checks that the user chose | Web search and page fetch; ask for screenshots |
+| Compare design systems | `scripts/systems.py` (list in `scripts/systems.json`) | Each system's documentation, in a browser tool |
+| Check a site before launch | `scripts/launch.mjs` (`references/launch.md`) | The same list by hand, in a private browser window |
 | Find photos and art | Pinterest in a browser tool, the user's own boards and inspiration folder (`references/imagery.md`) | Museum open-access collections and Unsplash; ask the user to save pins they choose |
 | Read sketches and designs | Figma connection, image attachments | Ask the user to export frames as PNG |
 
@@ -206,4 +209,4 @@ When a missing tool limits a stage, tell the user once, then carry on.
 
 ## Work files in `.rda/`
 
-`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `refs/` and `research.md`, `learned.md` (what the sources taught you, short enough to work from), `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `takes/` (the quick takes), `predictions.md` (what you expected to land, and what did), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).
+`brief.md`, `scout.json`, `skills.md` (each found skill or plugin: opened, used where, or dropped and why), `niche.md` (the niche, its leaders and the reference matrix), `screens.md` (redesigns: every screen, ticked as it's rebuilt), `rounds.md` (what was shown, and what the user said), `target.md` (what they chose), `systems/`, `versions/`, `refs/` and `research.md`, `learned.md` (what the sources taught you, short enough to work from), `fonts/`, `icons/`, `directions/`, `imagination.md` (your own ideas, and why each was kept or dropped), `directions/moments.md` (the moment behind each direction), `directions/review.md` (the senior review), `audit/` (script results, the specialists' `cards/` and reports, `decisions.md`, `final.md`), `look/`, `looks.md` (every image you judged, and what you saw), `takes/` (the quick takes), `launch.md` and `launch.json` (the facts behind the policies, and the launch check), `predictions.md` (what you expected to land, and what did), `notes.md` (observations for the taste profile) and `taste.md` (only what the user approved).

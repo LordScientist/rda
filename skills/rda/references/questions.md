@@ -55,21 +55,13 @@ Turn the answers into three sentences and send them: what they want people to fe
 
 Words still mislead, so check with pictures before building anything:
 
-1. **Go to the source, not to your memory.** What you remember of good design is old, blurred and the same for every project. Prepare the visit with one command: it shows what earlier projects already learned about this kind of thing, gives a ready search for the subject and for the feeling on every site, and starts the table.
+1. **Go to the source, not to your memory.** What you remember of good design is old, blurred and the same for every project. `study.py` names the gallery that suits the job, with a ready search for the subject and for the feeling:
 
    ```bash
    python3 scripts/study.py "portfolio website" --feeling "one light carving a face"
    ```
 
-   Open the addresses in a browser tool, several tabs at once, because loading is the slow part. Scroll past the first screen, and keep a picture of each. **Then go inside the best two or three live sites** and scroll to the end: a cover shows the paint, the inside shows the idea.
-
-   Write what you learned in `.rda/learned.md`, under 700 words, naming the source of each point. The notes keep your head clear, so you don't need all the pictures at once. **But build with the few you are using open in front of you**: what you remember of a picture is already duller than the picture. Then pass the gate, which isn't optional, and a slow connection only means waiting longer:
-
-   ```bash
-   python3 scripts/looked.py .rda/research.md
-   ```
-
-2. **Show the user a wall** of six to nine numbered pictures from what you found, from at least four different worlds (dark and warm, bright and plain, vast, tiny, drawn, technical), before making anything. Nine dark portraits are one picture. If they like something but it doesn't excite them, drop that kind and search somewhere else: "Which numbers pull you in? Which push you away?" Reacting to a picture takes them two seconds and tells you more than any answer in words. Write what the ones they chose have in common, as a reason. If they send a picture of their own, it outranks everything here.
+2. **Show one round at a time**: three to six numbered pictures from that gallery, from different worlds. "Which one pulls you in, or shall I look somewhere else?" Reacting to a picture takes them two seconds and tells you more than any answer in words. Not the right thing? Open the next gallery. Write what the ones they chose have in common, as a reason. If they send a picture of their own, it outranks everything here. The design system and the font are chosen the same way (`SKILL.md`, step 3).
 3. **Invent freely.** Close the galleries and write at least twelve moments that could give that feeling (`references/spark.md`, step 4). Only the brief, the user's own words and choices, and their "never" list apply. Don't look up rules yet, don't check whether it's hard, and don't rebuild one of the pictures.
 4. **Make three to five quick takes** of the best, each a few seconds of one moment, live and moving, rough everywhere else. No menus, no other sections, one real line of text. They must differ in *feeling*, not only in look. Say in one line which feeling each is after.
 5. **Write down which one you expect them to pick, and why** (`references/taste.md`, "Predict, then check"). Don't tell them.

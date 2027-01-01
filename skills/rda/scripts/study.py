@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
-"""Go to the source first: every search ready to open, and what was learned last time.
+"""Where to look next: the gallery that suits this job best and hasn't been tried, ready to open.
 
 Usage:
     python3 study.py "portfolio website" --feeling "one light carving a face"
     python3 study.py "portfolio website" --keep .rda/learned.md
 
-The first form
- 1. looks in the library (~/.rda/library) for notes from earlier studies of the same kind of thing,
-    so nobody pays for the same lesson twice;
- 2. prints, for each site people really use for design inspiration, one search for the subject and one
-    for the feeling, to open in a browser tool;
- 3. starts the "Where I looked" table in .rda/research.md, which looked.py checks later. It never
-    changes rows that are already there.
+The first form shows notes from earlier projects of the same kind, then the next three galleries, best first, with
+one search for the subject and one for the feeling. Open ONE, show the user three to six pictures from it, and
+write the round in .rda/rounds.md. Not the right thing? Run it again: galleries already shown are left out.
 
-The second form keeps your notes in the library for the next project. Notes are short on purpose: they
-cover dozens of pictures, so only the few you are really using have to stay open while you build.
+The second form is optional. It keeps what you learned in the library (~/.rda/library) for the next project, in
+under 700 words.
 
 Options:
     --feeling "..."    the feeling in words you could photograph (light, gesture, material, space)
-    --research PATH    default .rda/research.md
+    --all              every gallery, tried or not
+    --dir PATH         default .rda
     --keep PATH        check the notes at PATH and keep them under this subject
 
 Your words go to these sites as searches, so leave out names and anything private.
 RDA_LIBRARY changes where the library lives. Standard library only.
-Exit codes: 0 done, 1 the notes can't be kept as they are, 2 usage.
+Exit codes: 0 done, 1 the notes can't be kept as they are, or no gallery is left, 2 usage.
 """
 import argparse
 import os
@@ -31,6 +28,8 @@ import re
 import sys
 import time
 import urllib.parse
+
+from rounds import shown
 
 # What opened, and what each is good for, was checked in a visible browser in December 2026.
 # {q} is the search, {d} the search with dashes. A site that can't be searched by address has one address.
@@ -51,26 +50,20 @@ SITES = [
     ("Designspiration", ["https://www.designspiration.com/search/saves/?q={q}"], "print, posters, identity and type: ideas from outside the web"),
     ("Mobbin", ["https://mobbin.com/explore/web/screens"], "how shipped products solve a screen. Searching may need an account: ask the user once"),
     ("Figma Community", ["https://www.figma.com/community/search?query={q}&resource_type=files"], "mostly templates: shows what everybody already has"),
+    ("Liquid Glass Design", ["https://liquidglassdesign.com/ui", "https://liquidglassdesign.com/llms-full.txt"], "glass only: 190+ interfaces. The second address is the whole list as text, each with its maker and original page. Every picture belongs to its maker"),
 ]
 HEADINGS = ["What pulls people in", "How it's made", "Seen everywhere", "Worth borrowing"]
 MAX_WORDS, OLD_DAYS = 700, 30
-# Galleries of real, live sites. The best site from each is gone through to the end, because a cover hides the idea.
-LIVE = ["Awwwards", "CSS Design Awards", "The FWA", "Framer Gallery", "Recent", "Minimal Gallery", "Httpster", "One Page Love"]
-INSIDE = len(LIVE)
+# Which to open first. An app is learned from shipped screens, a page from live, judged sites.
+FIRST = {"app": ["Mobbin", "Refero", "Awwwards", "Dribbble", "Behance"],
+         "page": ["Awwwards", "Framer Gallery", "Recent", "CSS Design Awards", "One Page Love", "Minimal Gallery", "Httpster", "The FWA", "Behance", "Pinterest", "Cosmos", "Refero"]}
+APP = re.compile(r"\b(apps?|dashboards?|admin|saas|crm|tools?|settings|checkout|onboarding|software|portal)\b", re.I)
+GLASS, GLASS_SITE = re.compile(r"\b(glass\w*|frosted|translucent)\b", re.I), "Liquid Glass Design"
+AT_ONCE, MANY_ROUNDS = 3, 3
 COMMON = set("a an the of for and or with in on to my our your website websites site sites web app apps page pages design".split())
 
 
-REAL_REASON = re.compile(r"\b(40[134]|429|45\d|5\d\d|captcha|sign[- ]?in|log[- ]?in|account|blocked|blocks|refus\w*|rate.?limit\w*|forbidden|paywall|bot check|human check|shut down|offline)\b", re.I)
 LAZY = re.compile(r"\b(not needed|no need|unnecessary|skip(ped)?|no time|not relevant|too slow|slow (connection|network|internet)|enough( \w+)? already|enough references|later|n/a)\b", re.I)
-
-
-def is_lazy(reason, least=3):
-    """Whether a reason is no reason. A real refusal counts, however few words it takes."""
-    if LAZY.match(reason.strip()):
-        return True
-    if REAL_REASON.search(reason):
-        return False
-    return len(reason.split()) < least or bool(LAZY.search(reason))
 
 
 def read(path):
@@ -108,27 +101,12 @@ def earlier_notes(subject):
     return sorted(found, key=lambda f: f[1])
 
 
-def start_table(path):
-    """Create the table, or add only the sites it doesn't mention yet."""
-    text = ""
-    if os.path.isfile(path):
-        text = read(path)
-    rows = ["| %s | | | | |" % name for name, _, _ in SITES if not re.search(r"^\|\s*%s\s*\|" % re.escape(name), text, re.M)]
-    rows += ["| Inside: the best of %s | the whole site | | | |" % LIVE[n] for n in range(len(re.findall(r"^\|\s*Inside:", text, re.M)), INSIDE)]
-    if not rows:
-        return
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    head = "| Source | Searched for | Result | Picture | What I saw |\n|---|---|---|---|---|\n"
-    if "| Source |" in text:
-        lines = text.splitlines()
-        last = next(i for i, line in enumerate(lines) if line.strip().startswith("| Source |"))
-        while last + 1 < len(lines) and lines[last + 1].strip().startswith("|"):
-            last += 1
-        text = "\n".join(lines[: last + 1] + rows + lines[last + 1:]) + "\n"
-    else:
-        text = (text.rstrip() + "\n\n" if text else "# Research\n") + "## Where I looked\n" + head + "\n".join(rows) + "\n"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+def order(subject, feeling):
+    """Every gallery, best for this job first. The glass gallery is for glass jobs only: seen every time, it would turn everything into glass."""
+    first = FIRST["app" if APP.search(subject) else "page"]
+    glass = bool(GLASS.search(subject + " " + feeling))
+    place = lambda name: -1 if name == GLASS_SITE else first.index(name) if name in first else len(first)
+    return sorted([s for s in SITES if glass or s[0] != GLASS_SITE], key=lambda s: place(s[0]))
 
 
 def main(argv):
@@ -138,7 +116,8 @@ def main(argv):
     ap = argparse.ArgumentParser(description="Prepare a visit to the sources, using what was learned before.")
     ap.add_argument("subject")
     ap.add_argument("--feeling", default="")
-    ap.add_argument("--research", default=os.path.join(".rda", "research.md"))
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--dir", default=".rda")
     ap.add_argument("--keep", metavar="PATH")
     args = ap.parse_args(argv)
 
@@ -161,23 +140,28 @@ def main(argv):
 
     for path, age in earlier_notes(args.subject):
         text = read(path).strip()
-        state = "%d days old: visit every site again, then update it" % age if age > OLD_DAYS else "%d days old, still fresh: use it, and visit the sites for something new, not to learn it again" % age
+        state = "%d days old: taste may have moved since" % age if age > OLD_DAYS else "%d days old, still fresh: start from it, and look for something new" % age
         print("ALREADY LEARNED  %s (%s)\n\n%s\n" % (path, state, text))
 
-    print("VISIT, in a browser tool the user can see. Loading is the slow part, so open several tabs at once and\n"
-          "come back to them. Decline optional cookies. If a site shows a check or a sign-in, don't get around it.\n")
-    for name, addresses, good_for in SITES:
+    tried, every = shown(args.dir, "feel"), order(args.subject, args.feeling)
+    left = every if args.all else [s for s in every if s[0].lower() not in tried][:AT_ONCE]
+    if len(tried) >= MANY_ROUNDS:
+        print("%d rounds and nothing landed. Before another, ask what is missing in them: the mood, the colour, the movement, or the kind of site.\n" % len(tried))
+    if not left:
+        print("Every gallery was shown. Ask the user for one site, app, film or place they love, and start from that.")
+        return 1
+    print("OPEN THE FIRST ONE, in a browser tool the user can see. The others are for when it refuses, or for the next round.\n"
+          "Give a page 30 seconds. Decline optional cookies. If a site shows a check or a sign-in, don't get around it: take the next.\n")
+    for name, addresses, good_for in left:
         print("%s: %s" % (name, good_for))
         for address in addresses:
             searches = [args.subject] + ([args.feeling] if args.feeling else []) if "{" in address else [""]
             for words in searches:
                 print("  " + address.format(q=urllib.parse.quote(words), d=slug(words)))
-    start_table(args.research)
-    folder = os.path.dirname(args.research) or "."
-    print("\nTHEN\n1. Keep a picture of each page and fill in its row in %s.\n2. Write %s, under %d words, with these parts: %s.\n"
-          "   Name the source of each point.\n3. Go through the best site of each live gallery (%d of them), to its end, and name it in its row.\n4. Run looked.py on %s, and show the user a wall of the best.\n"
-          "5. While you build, keep the pictures you are using open beside the work, compare each part with\n   its picture (pair.mjs), fix, compare again, and keep the record in %s."
-          % (args.research, os.path.join(folder, "learned.md"), MAX_WORDS, "; ".join(HEADINGS), INSIDE, args.research, os.path.join(folder, "inspired.md")))
+    print("\nTHEN\n1. Save three to six pictures, as different from each other as you can, with their addresses.\n"
+          "2. Show them numbered, and ask: which one, or shall I look somewhere else? Wait.\n"
+          "3. Write the round in %s, with their words. \"Somewhere else\" means: run this again.\n"
+          "4. When one lands, go through that site to its end, and take it apart (dissect.mjs)." % os.path.join(args.dir, "rounds.md"))
     return 0
 
 

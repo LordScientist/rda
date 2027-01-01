@@ -22,6 +22,11 @@
     {
       "id": "anthropics/skills/frontend-design",
       "for": "a distinct direction for type, colour and composition"
+    },
+    {
+      "id": "mankidev/antialgorithm/antialgorithm",
+      "for": "noticing the first, most average idea and moving away from it, for a reason that comes from this project",
+      "note": "all three of its security checks passed (December 2026). Its scripts stay on this computer, and keep a list of past moves in ~/.local/state/antialgorithm so that it doesn't repeat itself"
     }
   ],
   "designs_note": "Independent studies of public websites (MIT licence), not affiliated with either company. Borrow the reasons, never the logo, fonts, pictures or words.",

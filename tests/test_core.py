@@ -7,8 +7,8 @@ import tempfile
 import unittest
 
 SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
-SKILLS = ("find-skills", "apple-design", "impeccable", "frontend-design")
-IDS = {"find-skills": "vercel-labs/skills/find-skills", "apple-design": "emilkowalski/skills/apple-design", "impeccable": "pbakaus/impeccable/impeccable", "frontend-design": "anthropics/skills/frontend-design"}
+SKILLS = ("find-skills", "apple-design", "impeccable", "frontend-design", "antialgorithm")
+IDS = {"find-skills": "vercel-labs/skills/find-skills", "apple-design": "emilkowalski/skills/apple-design", "impeccable": "pbakaus/impeccable/impeccable", "frontend-design": "anthropics/skills/frontend-design", "antialgorithm": "mankidev/antialgorithm/antialgorithm"}
 STUDIES = {"voltagent/awesome-design-md/spacex": "spacex.md", "voltagent/awesome-design-md/meta": "meta.md"}
 MCP = {"mcpServers": {"playwright": {"command": "npx", "args": ["@playwright/mcp@latest"], "env": {"TOKEN": "do-not-print-me"}}}}
 
@@ -60,7 +60,7 @@ class Core(unittest.TestCase):
     def test_an_empty_computer_is_told_exactly_what_to_install(self):
         code, out = self.run_()
         self.assertEqual(code, 1)
-        for want in ("npx -y skills add emilkowalski/skills --skill apple-design -g", "npx -y skills add pbakaus/impeccable --skill impeccable -g", "npx -y skills add anthropics/skills --skill frontend-design -g",
+        for want in ("npx -y skills add emilkowalski/skills --skill apple-design -g", "npx -y skills add pbakaus/impeccable --skill impeccable -g", "npx -y skills add anthropics/skills --skill frontend-design -g", "npx -y skills add mankidev/antialgorithm --skill antialgorithm -g",
                      "claude mcp add -s user playwright", "Antigravity", '"@playwright/mcp@latest"'):
             self.assertIn(want, out)
         self.assertIn("warning", out.lower(), "what the security checks say is not hidden")
@@ -168,10 +168,10 @@ class Core(unittest.TestCase):
     def test_the_gate_asks_for_them_first_and_only_the_user_can_let_go(self):
         code, out = self.run_("gate.py", "start")
         self.assertEqual(code, 1)
-        self.assertLess(out.index("apple-design"), out.index("research.md"), "the tools come before the sources")
+        self.assertLess(out.index("apple-design"), out.index("rounds.md"), "the tools come before the choices")
         self.assertIn("GATE CLOSED: core", out)
         with open(os.path.join(self.project, ".rda", "waived.md"), "w") as f:
-            f.write("".join('- %s: cannot. User: "go on"\n' % n for n in ("core Playwright", "sources", "tools", "target")))
+            f.write("".join('- %s: cannot. User: "go on"\n' % n for n in ("core Playwright", "rounds", "tools", "target", "system", "font")))
         code, out = self.run_("gate.py", "start")
         self.assertEqual(code, 1, "letting go of one tool is not letting go of all")
         self.assertIn("apple-design", out)

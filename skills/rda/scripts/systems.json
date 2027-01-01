@@ -1,0 +1,225 @@
+{
+ "_readme": [
+  "Design systems to choose between, three at a time. Read by systems.py.",
+  "'components' are open source code: buttons, forms, tables. Versions and licences were read from npm on 1 January 2027; check them again before installing.",
+  "'studies' are independent written studies of public websites (MIT, VoltAgent/awesome-design-md): colours, type scale, spacing, rules. They aren't published by those companies. Borrow the reasons and the scale, never the logo, pictures, words or a paid typeface.",
+  "'fits' is what each is good for, in words a brief would use.",
+  "Only studies with a token block (colors, typography) at the top can be drawn, so only those are listed."
+ ],
+ "studies_url": "https://cdn.jsdelivr.net/npm/getdesign@0.6.27/templates/{id}.md",
+ "studies_catalogue": "https://getdesign.md/design-md",
+ "components": [
+  {
+   "name": "Astryx",
+   "for": "Meta's own design system, made for people and agents: 150+ components and themes",
+   "licence": "MIT",
+   "react": "19 or newer",
+   "docs": "https://astryx.atmeta.com",
+   "install": "npm i @astryxdesign/core",
+   "note": "still in beta; starts pages from its own templates, so give it the chosen feel, not its default",
+   "fits": "dashboard admin app saas social large"
+  },
+  {
+   "name": "shadcn/ui",
+   "for": "components copied into your project, so every line can be restyled",
+   "licence": "MIT",
+   "react": "any the project uses, with Tailwind",
+   "docs": "https://ui.shadcn.com",
+   "install": "npx shadcn@latest init",
+   "note": "its defaults are everywhere, and it ships Lucide icons, which RDA never uses: change both",
+   "fits": "app saas dashboard startup flexible custom website"
+  },
+  {
+   "name": "Carbon",
+   "for": "IBM's system: dense data, tables, charts, strict grid",
+   "licence": "Apache-2.0",
+   "react": "16.8 to 19",
+   "docs": "https://carbondesignsystem.com",
+   "install": "npm i @carbon/react",
+   "note": "looks like IBM until its theme is changed",
+   "fits": "dashboard data enterprise table admin finance"
+  },
+  {
+   "name": "Radix Themes",
+   "for": "calm, accessible components with good defaults and few decisions",
+   "licence": "MIT",
+   "react": "16.8 to 19",
+   "docs": "https://www.radix-ui.com/themes",
+   "install": "npm i @radix-ui/themes",
+   "note": "last release January 2026",
+   "fits": "app settings calm simple tool website"
+  },
+  {
+   "name": "Primer",
+   "for": "GitHub's system: compact, quiet, made for working all day",
+   "licence": "MIT",
+   "react": "18 or 19",
+   "docs": "https://primer.style",
+   "install": "npm i @primer/react",
+   "note": "looks like GitHub until its tokens are changed",
+   "fits": "developer tool code dense technical"
+  },
+  {
+   "name": "Fluent 2",
+   "for": "Microsoft's system: familiar office software",
+   "licence": "MIT",
+   "react": "16.14 to 19",
+   "docs": "https://fluent2.microsoft.design",
+   "install": "npm i @fluentui/react-components",
+   "note": "looks like Microsoft 365 until its theme is changed",
+   "fits": "office enterprise productivity windows forms"
+  },
+  {
+   "name": "HeroUI",
+   "for": "soft, rounded, lively components",
+   "licence": "Apache-2.0",
+   "react": "19 or newer",
+   "docs": "https://heroui.com",
+   "install": "npm i @heroui/react",
+   "note": "needs Tailwind",
+   "fits": "app friendly playful consumer mobile startup website"
+  }
+ ],
+ "studies": [
+  {
+   "id": "linear.app",
+   "for": "Project management. Ultra-minimal, precise, purple accent.",
+   "fits": "dark precise product software calm technical minimal"
+  },
+  {
+   "id": "stripe",
+   "for": "Payment infrastructure. Signature purple gradients, weight-300 elegance.",
+   "fits": "elegant light finance trust product gradient"
+  },
+  {
+   "id": "vercel",
+   "for": "Frontend deployment. Black and white precision, Geist font.",
+   "fits": "black white precise developer technical minimal"
+  },
+  {
+   "id": "apple",
+   "for": "Consumer electronics. Premium white space, SF Pro, cinematic imagery.",
+   "fits": "white space product premium cinematic calm"
+  },
+  {
+   "id": "notion",
+   "for": "All-in-one workspace. Off-white canvas, near-black Inter type, one confident blue.",
+   "fits": "calm light writing workspace warm simple"
+  },
+  {
+   "id": "spacex",
+   "for": "Space technology. Stark black and white, full-bleed imagery, futuristic.",
+   "fits": "dark cinematic photography bold futuristic showpiece"
+  },
+  {
+   "id": "nike",
+   "for": "Athletic retail. Monochrome UI, massive uppercase type, full-bleed photography.",
+   "fits": "bold sport loud photography uppercase energy"
+  },
+  {
+   "id": "ferrari",
+   "for": "Luxury automotive. Chiaroscuro editorial, Ferrari Red accents, cinematic black.",
+   "fits": "dark luxury cinematic red editorial showpiece"
+  },
+  {
+   "id": "bugatti",
+   "for": "Hypercar brand. Cinema-black canvas, monochrome austerity, monumental display type.",
+   "fits": "dark luxury cinematic monumental showpiece"
+  },
+  {
+   "id": "resend",
+   "for": "Email API. Near-black canvas, oversized editorial serif headlines.",
+   "fits": "dark serif editorial developer portfolio"
+  },
+  {
+   "id": "suno",
+   "for": "AI music creation. Near-black listening room, ivory pill buttons, Editorial New serif.",
+   "fits": "dark music serif night portfolio"
+  },
+  {
+   "id": "raycast",
+   "for": "Productivity launcher. Near-black canvas, hairline borders, command-palette cards.",
+   "fits": "dark product precise developer software"
+  },
+  {
+   "id": "superhuman",
+   "for": "Fast email client. Premium dark UI, keyboard-first, purple glow.",
+   "fits": "dark premium purple product software"
+  },
+  {
+   "id": "elevenlabs",
+   "for": "AI voice platform. Off-white editorial canvas, soft pastel gradient orbs.",
+   "fits": "light editorial voice audio soft ai"
+  },
+  {
+   "id": "runwayml",
+   "for": "AI video generation. Cinematic photo heroes, paper-white monochrome editorial.",
+   "fits": "cinematic photography editorial film ai portfolio"
+  },
+  {
+   "id": "oura",
+   "for": "Smart ring wellness brand. Warm paper cream, editorial serif.",
+   "fits": "warm serif calm health wellness editorial"
+  },
+  {
+   "id": "sketch",
+   "for": "Mac design tool. Reckless serif over Inter, soft grey canvases, glossy black pills with pastel halos.",
+   "fits": "serif light design studio portfolio soft"
+  },
+  {
+   "id": "svelte",
+   "for": "Web framework. Editorial near-white paper, DM Serif Display headlines, manual-like reading pages.",
+   "fits": "light serif editorial paper reading portfolio blog"
+  },
+  {
+   "id": "wired",
+   "for": "Tech magazine. Paper-white broadsheet density, custom serif display, mono kickers, ink-blue links.",
+   "fits": "magazine editorial dense serif news blog"
+  },
+  {
+   "id": "figma",
+   "for": "Collaborative design tool. Black-and-white editorial frame, pastel color blocks.",
+   "fits": "playful colour editorial design studio portfolio"
+  },
+  {
+   "id": "clay",
+   "for": "GTM data platform. Claymation illustrations, saturated single-color cards.",
+   "fits": "playful illustration colour friendly fun"
+  },
+  {
+   "id": "airbnb",
+   "for": "Travel marketplace. Warm coral accent, photography-driven, rounded UI.",
+   "fits": "warm friendly photography travel booking rounded"
+  },
+  {
+   "id": "deepseek",
+   "for": "Open-weight LLM lab. Glass prompt box in a pale blue sky, thin Montserrat headlines.",
+   "fits": "glass sky blue pale soft ai"
+  },
+  {
+   "id": "midjourney",
+   "for": "AI image generation. Midnight-indigo landing in JetBrains Mono, glass pill buttons, near-white app shell.",
+   "fits": "glass night mono ai art"
+  },
+  {
+   "id": "posthog",
+   "for": "Product analytics. Warm cream canvas, hand-drawn hedgehogs, yellow-orange CTA.",
+   "fits": "playful warm hand-drawn friendly fun"
+  },
+  {
+   "id": "wise",
+   "for": "Money transfer. Bright green accent, friendly and clear.",
+   "fits": "friendly green clear finance money"
+  },
+  {
+   "id": "mercury",
+   "for": "Startup banking platform. Ink-violet night, indigo action pill.",
+   "fits": "finance night calm trust banking"
+  },
+  {
+   "id": "ysl",
+   "for": "Luxury fashion house. Severe black-on-white storefront, small uppercase Helvetica, square corners.",
+   "fits": "fashion severe black white shop luxury"
+  }
+ ]
+}

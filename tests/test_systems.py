@@ -1,0 +1,96 @@
+"""systems.py: three systems at a time, never the same three twice, and the user's words drawn in each."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
+sys.path.insert(0, SCRIPTS)
+import systems  # noqa: E402
+
+STUDY = """---
+version: alpha
+name: Night
+colors:
+  primary: "#000000"   # the same as the ground
+  canvas: "#000000"
+  ink: "#111111"
+  hairline: "#333333"
+typography:
+  display:
+    fontFamily: "Domaine Display, serif"
+    fontSize: 96px
+    fontWeight: 400
+  body-md:
+    fontFamily: Inter
+    fontSize: 16px
+rounded:
+  md: 8px
+---
+## Overview
+colors: not these
+"""
+
+
+class Systems(unittest.TestCase):
+    def run_(self, *args, rounds="", studies=""):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "rounds.md"), "w") as f:
+                f.write(rounds)
+            with open(os.path.join(d, "night.md"), "w") as f:
+                f.write(studies or STUDY)
+            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "systems.py"), *args, "--dir", d], capture_output=True, text=True, env={**os.environ, "RDA_STUDIES": d})
+            self.assertNotIn("Traceback", r.stderr)
+            page = os.path.join(d, "systems", "night.html")
+            return r.returncode, r.stdout, systems.read(page)
+
+    def names(self, out):
+        return [line.split(None, 1)[1].split(":")[0] for line in out.splitlines() if line.startswith(("STUDY", "COMPONENTS"))]
+
+    def test_a_portfolio_gets_studies_and_an_app_gets_real_components(self):
+        out = self.run_("portfolio, dark, cinematic")[1]
+        self.assertEqual(out.count("STUDY  "), 3)
+        out = self.run_("admin dashboard with tables")[1]
+        self.assertTrue(out.startswith("COMPONENTS"))
+        self.assertIn("licence", out)
+        self.assertEqual(self.run_("portfolio", "--parts")[1].count("COMPONENTS  "), 3)
+
+    def test_what_was_shown_is_left_out_until_none_is_left(self):
+        shown, before = "| For | Where | Pictures | User said |\n|---|---|---|---|\n", set()
+        for _ in range(40):
+            code, out, _page = self.run_("dark portfolio", rounds=shown)
+            if code:
+                break
+            names = set(self.names(out))
+            self.assertFalse(names & before)
+            before |= names
+            shown += '| system | %s | x.png, y.png | "no" |\n' % ", ".join(names)
+        self.assertEqual(len(before), len(systems.ALL["studies"]))
+        self.assertIn("Ask what was missing", out)
+
+    def test_draws_their_words_and_keeps_them_readable(self):
+        code, out, page = self.run_("--draw", "night", "--headline", "Ama <builds> things", "--button", "Look")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Ama &lt;builds&gt; things", page)
+        self.assertIn("'Domaine Display', serif", page)
+        self.assertIn("color:#ffffff", page, "ink that can't be read on its ground is replaced")
+        self.assertIn("border:1px solid #ffffff", page, "a button the colour of the page gets an edge")
+
+    def test_a_study_that_is_not_there_is_named(self):
+        for name in ("nowhere", "../night"):
+            code, out, _ = self.run_("--draw", name)
+            self.assertEqual(code, 1)
+            self.assertIn(name, out)
+
+    def test_the_list_is_complete(self):
+        with open(os.path.join(SCRIPTS, "systems.json"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertNotIn("\u2014", text)
+        for c in json.loads(text)["components"]:
+            self.assertTrue(all(c.get(k) for k in ("name", "for", "licence", "react", "docs", "install", "note", "fits")), c)
+
+
+if __name__ == "__main__":
+    unittest.main()

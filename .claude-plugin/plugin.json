@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "rda",
   "displayName": "RDA: Reverse Design Anything",
-  "version": "0.4.0",
-  "description": "A design-first way to make websites, app screens and logos. Studies real work, shows a few directions to choose from plus an idea of its own, builds the one you pick, then checks it with screenshots, scripts and reviewers.",
+  "version": "0.5.0",
+  "description": "A design-first way to make websites, app screens and logos. You choose the feel, the design system and the font from pictures, then pick from four versions of the first screen, one of them its own idea. It finishes the one you pick and checks it with screenshots, scripts and reviewers.",
   "author": {
     "name": "LordScientist",
     "url": "https://github.com/LordScientist"
