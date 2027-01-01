@@ -55,7 +55,7 @@ class Core(unittest.TestCase):
         code, out = self.run_()
         self.assertEqual(code, 1)
         for want in ("npx -y skills add emilkowalski/skills --skill apple-design -g", "npx -y skills add pbakaus/impeccable --skill impeccable -g", "npx -y skills add anthropics/skills --skill frontend-design -g", "npx -y skills add mankidev/antialgorithm --skill antialgorithm -g",
-                     "claude mcp add -s user playwright", "Antigravity", '"@playwright/mcp@latest"'):
+                     "claude mcp add -s user playwright -- npx --prefer-offline @playwright/mcp@latest", "Antigravity", '"--prefer-offline", "@playwright/mcp@latest"'):
             self.assertIn(want, out)
         self.assertIn("warning", out.lower(), "what the security checks say is not hidden")
         self.assertIn("restart", out)
@@ -64,6 +64,14 @@ class Core(unittest.TestCase):
         self.assertNotIn("-g -y", out, "--yes would also override the installer's security block")
         with open(self.table) as f:
             self.assertIn("| emilkowalski/skills/apple-design |", f.read())
+
+    def test_a_browser_that_checks_the_internet_at_every_start_is_pointed_out(self):
+        self.put(".claude.json", json.dumps(MCP))
+        self.assertIn("--prefer-offline", self.run_()[1].partition("For the core tools")[2])
+        self.put(".claude.json", json.dumps(MCP).replace('"@playwright', '"--prefer-offline", "@playwright'))
+        out = self.run_()[1]
+        self.assertIn("playwright is in", out)
+        self.assertNotIn("--prefer-offline", out)
 
     def test_installed_read_and_connected_passes(self):
         paths = self.install(*SKILLS)

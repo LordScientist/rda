@@ -1,6 +1,7 @@
 """systems.py: three systems at a time, never the same three twice, and the user's words drawn in each."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -61,13 +62,41 @@ class Systems(unittest.TestCase):
     def names(self, out):
         return [line.split(None, 1)[1].split(":")[0] for line in out.splitlines() if line.startswith(("STUDY", "COMPONENTS"))]
 
+    def rest(self, out):
+        """The names in the list to choose the others from, by feeling."""
+        return [line.strip().split(":")[0] for line in out.partition("BY FEELING")[2].partition("DRAW THEM")[0].splitlines()[1:] if re.match(r"  [\w.]+: ", line)]
+
     def test_a_portfolio_gets_studies_and_an_app_gets_real_components(self):
         out = self.run_("portfolio, dark, cinematic")[1]
-        self.assertEqual(out.count("STUDY  "), 3)
+        self.assertEqual(out.count("STUDY  "), 2, "two that fit, and a place for a surprise")
+        self.assertIn("surprise", out)
         out = self.run_("admin dashboard with tables")[1]
         self.assertTrue(out.startswith("COMPONENTS"))
         self.assertIn("licence", out)
         self.assertEqual(self.run_("portfolio", "--libraries")[1].count("COMPONENTS  "), 3)
+
+    def test_the_feeling_counts_more_than_the_kind_of_site(self):
+        brief = "portfolio for a developer"
+        self.assertEqual(self.names(self.run_(brief)[1])[0], "resend")
+        self.assertEqual(self.names(self.run_(brief, "--feeling", "warm, hand-drawn, playful")[1])[0], "posthog")
+
+    def test_says_which_words_it_went_by(self):
+        line = next(l for l in self.run_("a perfume", "--feeling", "severe luxury")[1].splitlines() if l.startswith("STUDY"))
+        self.assertTrue(line.startswith("STUDY       ysl"), line)
+        self.assertIn("luxury", line)
+        self.assertIn("severe", line)
+
+    def test_a_word_from_a_description_is_not_a_match(self):
+        """"First Rain" got Meta for "photography-first", and a landing page got Midjourney for "midnight-indigo landing"."""
+        for brief in ("a perfume called First Rain", "restaurant landing page"):
+            self.assertEqual(self.names(self.run_(brief)[1]), [], brief)
+
+    def test_when_no_word_fits_it_offers_everything_by_feeling_and_guesses_nothing(self):
+        code, out, _ = self.run_("church website")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.names(out), [])
+        self.assertEqual(sorted(self.rest(out)), sorted(s["id"] for s in systems.ALL["studies"]))
+        self.assertIn("--draw <one> <two> <surprise>", out)
 
     def test_what_was_shown_is_left_out_until_none_is_left(self):
         shown, before = "| For | Where | Pictures | User said |\n|---|---|---|---|\n", set()
@@ -75,7 +104,7 @@ class Systems(unittest.TestCase):
             code, out, _page = self.run_("dark portfolio", rounds=shown)
             if code:
                 break
-            names = set(self.names(out))
+            names = set((self.names(out) + self.rest(out))[:3])
             self.assertFalse(names & before)
             before |= names
             shown += '| system | %s | x.png, y.png | "no" |\n' % ", ".join(names)
