@@ -4,21 +4,7 @@ A page can work perfectly and still be bad design. A developer sees that the but
 
 Left alone, you drift towards the developer. Choices get made because they are easy to build, tidy or familiar. That is how a page ends up "fine".
 
-## Who holds each step
-
-| Step | Eyes | The question |
-|---|---|---|
-| 1. Understand | designer | What should this person's visitor feel, and do? |
-| 2. Equip | developer | Is it safe, maintained and needed? |
-| 3. Feel, system, font | **designer only** | Would I stop scrolling for this? Would *they*? |
-| 4. Take it apart | designer, then developer | What does it do to me, and when? Then: how is it made? |
-| 5. Four versions | designer decides, developer builds | What is the one thing this screen says? |
-| 6. Match it, movement | designer writes it, developer builds it, designer watches it | What does this movement tell me? |
-| 7. Make it theirs | designer | Could this page belong to anybody else? |
-| 9. Finish | both, in turn | What would each be embarrassed by? |
-| 10. Going live | developer, with the user | What breaks, leaks or is missing? |
-
-If you can start subagents, give the designer's part of step 3 to a new one that hasn't seen any code, only the brief and the user's words. It can't think about building what it doesn't know.
+`SKILL.md` says who holds each step. Where the designer is a subagent, it can see the work and not the code, which is the whole point: it can't defend what it doesn't know was hard.
 
 ## Choosing what to show: the developer leaves the room
 

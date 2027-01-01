@@ -45,7 +45,7 @@
       "id": "microsoft/playwright-mcp",
       "name": "playwright",
       "package": "@playwright/mcp",
-      "for": "a real browser: visiting the sources, saving pictures, and testing what was built",
+      "for": "the designer's eyes, in a real browser: visiting the sources, watching them move, saving pictures, and judging and testing what was built",
       "setup": {
         "Claude Code": "claude mcp add -s user playwright npx @playwright/mcp@latest",
         "Codex": "codex mcp add playwright npx \"@playwright/mcp@latest\"",

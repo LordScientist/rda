@@ -82,7 +82,7 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 
 ## Designer first, then developer
 
-A page can work perfectly and still be bad design. So RDA changes hats: it chooses references, composes screens and writes movement as a designer, and only then builds as a developer. While it looks for the feel, "easy to build" is not allowed as a reason.
+A page can work perfectly and still be bad design. So RDA changes hats: it chooses references, composes screens and writes movement as a designer, and only then builds as a developer. The designer is a separate helper when your setup allows it: it sees everything through a real browser, and never the code. While it looks for the feel, "easy to build" is not allowed as a reason, and a script checks that.
 
 ## What happens, step by step
 
@@ -188,7 +188,7 @@ An audit can't judge taste. It catches what can be measured; you and the agent s
 
 ## Contributing
 
-Issues and pull requests are welcome. The skill is in [`skills/rda`](skills/rda): start with [`SKILL.md`](skills/rda/SKILL.md), which links to a guide for each step. The scripts have tests, which need Chrome and Python 3.11 or newer, but no packages and no internet. Run both, then check the plugin files:
+Issues and pull requests are welcome. The skill is in [`skills/rda`](skills/rda): start with [`SKILL.md`](skills/rda/SKILL.md), which opens one short file for each step, and links to a guide for each step. The scripts have tests, which need Chrome and Python 3.11 or newer, but no packages and no internet. Run both, then check the plugin files:
 
 ```bash
 node --test

@@ -211,12 +211,12 @@ def main(argv):
                 print("  " + address.format(q=urllib.parse.quote(words), d=slug(words)))
     print("\nTHEN\n1. Look as a designer: what it does to you in three seconds, never how it was built. Look at about twelve, and rank them: does it fit this job; does it match what this user loves (their own words, then .rda/taste.md and\n"
           "   ~/.rda/taste.md); do people admire it (awards, likes, saves, as the page shows them). Keep one that their taste would NOT predict.\n"
-          "2. Save the best three to six, as different from each other as you can, with their addresses.\n"
+          "2. Save the best three to six, as different from each other as you can, with the reason for each in %s.\n"
           "3. Show them numbered, best first, each with one line on why it's for them, and ask. They can answer in four ways:\n"
           "     a number (or parts of several)  |  \"somewhere else\": run this again\n"
           "     \"let me look\": leave the browser open for them, and take the page they stop on  |  a link or a screenshot of their own\n"
           "4. Write the round in %s, with their words. What they found themselves is a round too: Where is \"found by the user\".\n"
-          "5. When one lands, go through that site to its end, and take it apart (dissect.mjs)." % os.path.join(args.dir, "rounds.md"))
+          "5. When one lands, go through that site to its end, and take it apart (dissect.mjs)." % (os.path.join(args.dir, "designer.md"), os.path.join(args.dir, "rounds.md")))
     return 0
 
 

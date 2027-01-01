@@ -19,6 +19,8 @@ One round is one place, one visit, a few pictures, one answer. Write each in .rd
 - "For" is feel, system, part, font or version. A part (one card, one button) is optional, and one sheet is enough. Paths start from .rda.
 - Every round needs new pictures and the user's own words. There is no fixed number of rounds: one is
   enough when the first one lands.
+- Pictures for the feel need the designer's reason, in .rda/designer.md, one line each: what it does to you, never how it's built.
+      - refs/aww-1.png: the page holds its breath, then one line of light finds the name | borrow: the silence | https://...
 - When the user looked around themselves, or sent a link, write "found by the user" under Where. One picture is enough.
 - A gallery that refuses isn't a round. Go to the next one.
 
@@ -34,6 +36,8 @@ import time
 PICTURE_BYTES = 5000
 LEAST = {"feel": 3, "system": 2, "part": 1, "font": 1, "version": 4}  # pictures in a round, so there is something to choose between
 OWN_FIND = re.compile(r"(found|sent|brought|shared) by (the user|them)", re.I)
+# Words that tell how a page was made. In a reason for choosing it, they mean a developer was looking.
+BUILT = re.compile(r"\b(gsap|framer motion|next\.?js|tailwind|webgl|three\.?js|css|javascript|typescript|librar(y|ies)|framework|codebase|code|coded|npm|lighthouse|responsive|components?|(easy|hard|simple|quick) to (build|make|code|implement)|implement\w*|tech stack)\b", re.I)
 WHAT = {"feel": "Open one gallery (study.py), and show three to six pictures from it",
         "system": "Show two or three design systems (systems.py)",
         "font": "Show fonts on one sheet (specimen.mjs), or write in target.md that the font comes with the system",
@@ -88,6 +92,12 @@ def not_needed(folder, kind):
     return kind == "font" and bool(re.match(r"(it )?comes with the system", line_of(folder, "font"), re.I))
 
 
+def reasons(folder):
+    """What the designer wrote about each picture: {"refs/a.png": "..."}, without what to borrow and the address."""
+    found = re.findall(r"^\s*[-*] `?([^\s:`]+\.(?:png|jpe?g|webp|avif))`?: *(.*)$", read(os.path.join(folder, "designer.md")), re.M | re.I)
+    return {name: why.split("|")[0].strip() for name, why in found}
+
+
 def check(folder, kinds):
     """What still has to be done, as plain sentences."""
     todo, seen = [], set()
@@ -106,6 +116,14 @@ def check(folder, kinds):
         least = 1 if kind == "feel" and OWN_FIND.match(where) else LEAST[kind]
         if new < least:
             todo.append("%s, %s: %d new pictures on disk; a round for the %s needs %d." % (kind, where or "no place named", new, kind, least))
+        if kind == "feel" and not OWN_FIND.match(where):
+            why = reasons(folder)
+            bare = [n for n in pictures if len(why.get(n, "").split()) < 5]
+            built = [(n, BUILT.search(why[n]).group(0)) for n in pictures if n in why and BUILT.search(why[n])]
+            if bare:
+                todo.append("%s, %s: designer.md doesn't say what these do to you, in five words or more: %s." % (kind, where, ", ".join(bare)))
+            for n, word in built:
+                todo.append('%s, %s: "%s" in the reason for %s is how it was built. Look again as a designer: what does it do to you?' % (kind, where, word, n))
         if not re.search(r"\w", said):
             todo.append("%s, %s: show it to the user, wait, and write down what they said." % (kind, where or "no place named"))
     for kind in kinds:

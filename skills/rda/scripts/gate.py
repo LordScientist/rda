@@ -12,7 +12,7 @@ Usage:
 launch is optional: ask the user first. When they want no policies, "- policies: none. User: "just the check"" is enough, and
 nothing more is asked about them. Otherwise it reads .rda/launch.md: who, visitors, collects, sells, children, policies and live (references/launch.md shows them).
     python3 gate.py where      any time, and first of all when .rda already exists: what was chosen, what comes next,
-                               and which steps took longest. It never blocks anything
+                               (the one file to open), and which steps took longest. It never blocks anything
 
 What was shown, and what they said, goes in .rda/rounds.md (rounds.py --help). What they chose goes in .rda/target.md:
 
@@ -183,15 +183,16 @@ def agreed(folder, name, question):
 
 
 STEPS = [  # (what is missing, what to do, how to tell that it's done)
-    ("1. Understand", "ask the two to four questions, and write .rda/brief.md", lambda d: os.path.isfile(os.path.join(d, "brief.md"))),
-    ("3. The feel", "study.py: one gallery, three to six pictures, ask", lambda d: chosen(d, "target")[0]),
-    ("3. The design system", "systems.py: three at a time, drawn", lambda d: chosen(d, "system")[0]),
-    ("3. The font", "ask whether the system's font stays", lambda d: chosen(d, "font")[0]),
-    ("2. The tools", "scout.py if it hasn't run, core.py, then gate.py start", lambda d: os.path.isfile(os.path.join(d, "scout.json"))),
-    ("4. Take it apart", "dissect.mjs on the chosen site, then DESIGN.md", lambda d: os.path.isfile(os.path.join(d, "match", "build-sheet.md")) or os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(d)), "DESIGN.md"))),
-    ("5. Four versions", "build the first screen four ways, show them together, ask, then gate.py build", lambda d: chosen(d, "version")[0]),
-    ("6. Match it", "pair.mjs, and the table in inspired.md", lambda d: os.path.isfile(os.path.join(d, "inspired.md"))),
-    ("9. Finish", "audit_page.mjs, the reviewers, then gate.py finish", lambda d: os.path.isdir(os.path.join(d, "reviews"))),
+    ("steps/1-understand.md", "ask the two to four questions, and write .rda/brief.md", lambda d: os.path.isfile(os.path.join(d, "brief.md"))),
+    ("steps/3-choose.md, the feel", "study.py: one gallery, three to six pictures, ask", lambda d: chosen(d, "target")[0]),
+    ("steps/3-choose.md, the design system", "systems.py: three at a time, drawn", lambda d: chosen(d, "system")[0]),
+    ("steps/3-choose.md, the font", "ask whether the system's font stays", lambda d: chosen(d, "font")[0]),
+    ("steps/2-equip.md", "scout.py if it hasn't run, core.py, then gate.py start", lambda d: os.path.isfile(os.path.join(d, "scout.json"))),
+    ("steps/4-take-apart.md", "dissect.mjs on the chosen site, then DESIGN.md", lambda d: os.path.isfile(os.path.join(d, "match", "build-sheet.md")) or os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(d)), "DESIGN.md"))),
+    ("steps/5-four-versions.md", "build the first screen four ways, show them together, ask, then gate.py build", lambda d: chosen(d, "version")[0]),
+    ("steps/6-match.md", "pair.mjs, and the table in inspired.md", lambda d: os.path.isfile(os.path.join(d, "inspired.md"))),
+    ("steps/7-theirs.md", "same.mjs, and show it live", lambda d: os.path.isfile(os.path.join(d, "same.json"))),
+    ("steps/9-finish.md", "audit_page.mjs, the reviewers, then gate.py finish", lambda d: os.path.isdir(os.path.join(d, "reviews"))),
 ]
 
 
@@ -202,7 +203,7 @@ def minutes(seconds):
 def where(folder):
     """Where this project stands, for a new chat, a dropped connection, or the next morning."""
     if not os.path.isdir(folder):
-        print("No .rda folder here: a new project. Start with step 1.")
+        print("No .rda folder here: a new project. Open steps/1-understand.md.")
         return 0
     print("CHOSEN")
     picks = [(m.group(1), m.group(2)) for m in re.finditer(r"^\s*[-*] ([\w -]+): *(\S.*)$", rounds.read(os.path.join(folder, "target.md")), re.M)]
@@ -211,7 +212,7 @@ def where(folder):
     if every:
         print("LAST SHOWN\n  %s from %s. They said: %s" % (every[-1][0], every[-1][1], every[-1][3] or "nothing yet: show it again and ask"))
     todo = next(((name, how) for name, how, done in STEPS if not done(folder)), None)
-    print("NEXT\n  %s" % ("%s: %s" % todo if todo else "Everything was started. Run gate.py finish to see what is left. Going live comes after that, and is optional."))
+    print("NEXT\n  %s" % ("open %s: %s" % todo if todo else "Everything was started. Run gate.py finish to see what is left. Going live comes after that, and is optional."))
     marks = [line.split("\t", 1) for line in rounds.read(os.path.join(folder, "times.tsv")).splitlines() if re.match(r"\d+\t", line)]
     gaps = sorted(((int(b[0]) - int(a[0]), a[1], b[1]) for a, b in zip(marks, marks[1:])), reverse=True)[:3]
     if gaps and gaps[0][0] >= 60:

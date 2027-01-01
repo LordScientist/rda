@@ -14,12 +14,12 @@ VERSION = '| version | our page | g.png, h.png, i.png, j.png | "two" |\n'
 
 
 class Rounds(unittest.TestCase):
-    def run_(self, table, *kinds, target="", pictures="abcdefghij", small=""):
+    def run_(self, table, *kinds, target="", pictures="abcdefghij", small="", why=None):
         with tempfile.TemporaryDirectory() as d:
             for i, name in enumerate(pictures):
                 with open(os.path.join(d, name + ".png"), "wb") as f:
                     f.write(b"\x89PNG" + bytes([i]) * (10 if name in small else 6000))
-            for name, text in (("rounds.md", table), ("target.md", target)):
+            for name, text in (("rounds.md", table), ("target.md", target), ("designer.md", "".join("- %s.png: the page holds its breath, then light | borrow: silence | https://x.com\n" % n for n in "abcdefghij") if why is None else why)):
                 with open(os.path.join(d, name), "w") as f:
                     f.write(text)
             r = subprocess.run([sys.executable, SCRIPT, d, *kinds], capture_output=True, text=True)
@@ -61,6 +61,16 @@ class Rounds(unittest.TestCase):
     def test_a_part_is_optional_and_needs_one_sheet(self):
         part = '| part | card: spacex, meta | %s | "meta" |\n'
         self.assertEqual(self.run_(HEAD + FEEL + SYSTEM + FONT + part % "h.png")[0], 0)
+
+    def test_the_feel_is_chosen_with_a_designers_eyes(self):
+        good = "- a.png: the page holds its breath, then light\n- b.png: one loud word and then nothing\n"
+        code, out = self.run_(HEAD + FEEL + SYSTEM + FONT, why=good)
+        self.assertEqual(code, 1)
+        self.assertIn("c.png", out, "every picture needs its reason")
+        code, out = self.run_(HEAD + FEEL + SYSTEM + FONT, why=good + "- c.png: a clean layout with smooth GSAP movement\n")
+        self.assertEqual(code, 1)
+        self.assertIn("GSAP", out)
+        self.assertEqual(self.run_(HEAD + FEEL + SYSTEM + FONT, why=good + "- c.png: it feels like walking into a dark room | borrow: the hero component | https://css.com\n")[0], 0, "only the reason is judged")
 
     def test_four_versions_before_the_rest_is_built(self):
         self.assertEqual(self.run_(HEAD + VERSION, "version")[0], 0, "only the versions are looked at here")

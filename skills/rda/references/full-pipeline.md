@@ -54,7 +54,7 @@ Content: <what real content exists, or what you'll write>
 Constraints: <brand colours, fonts, framework, deadlines>
 ```
 
-3. **Go to the source, never to your memory.** Show pictures one gallery at a time until the user finds the feel, then choose the design system and the font the same way (`SKILL.md`, step 3). No takes, boards or code before this gate opens.
+3. **Go to the source, never to your memory.** Show pictures one gallery at a time until the user finds the feel, then choose the design system and the font the same way (`steps/3-choose.md`). No takes, boards or code before this gate opens.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
@@ -130,7 +130,7 @@ node scripts/icons.mjs home,house search calendar "<the project's own subjects>"
 
 ### 6. Directions
 
-**Start from the takes that landed, not from a layout.** Give each direction its moment (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make three genuinely different directions, all inside the feel, system and font the user chose (`SKILL.md`, step 5): fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, meet one of its reasons in a form they haven't seen, and take at least one direction outside it: never the same look again (`references/taste.md`). Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
+**Start from the takes that landed, not from a layout.** Give each direction its moment (`references/spark.md`, step 4), and write them in `.rda/directions/moments.md`. Then make three genuinely different directions, all inside the feel, system and font the user chose (`steps/5-four-versions.md`): fonts, a 4-6 colour palette with hex values, icon family, layout idea, one signature move, one-line reason. A direction with photos or art says where they sit and how they're treated, with real candidate images found on Pinterest first (`references/imagery.md`). If there's a taste profile, meet one of its reasons in a form they haven't seen, and take at least one direction outside it: never the same look again (`references/taste.md`). Build each as an HTML board in `.rda/directions/` (`references/directions.md`), then render and check it:
 
 ```bash
 node scripts/audit_page.mjs .rda/directions/a.html --board --fonts "Display Font,Body Font" --out .rda/directions/a

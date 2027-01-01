@@ -2,6 +2,8 @@
 
 One reviewer looking for everything finds the obvious things. A reviewer who has just read closely about one subject, and looks for nothing else, finds what the others miss. So RDA sends out a few specialists. Each one **studies first**, turns what it read into a short card of rules it can check, and only then looks at the work. When their findings are fixed, one last auditor checks the result against every rule on every card.
 
+These are never the project's designer (`steps/3-choose.md`): it chose this direction, and would defend it.
+
 Scripts come first, because they're cheap and exact: don't start this until `audit_page.mjs` reports 0 FAIL. Specialists are for what a script can't judge.
 
 ## 1. Choose the specialists

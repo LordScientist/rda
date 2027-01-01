@@ -79,11 +79,11 @@ class Gate(unittest.TestCase):
 
     def test_where_says_what_was_chosen_and_what_comes_next(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertIn("1. Understand", self.gate(d, "where")[1])
+            self.assertIn("steps/1-understand.md", self.gate(d, "where")[1])
             code, out = self.gate(d, "where", brief="a portfolio", target='- target: https://example.com, its light. User: "number two"\n', rounds='| feel | Awwwards | a.png | "number two" |\n',
                                   times="1000\tstudy.py\n")
             self.assertEqual(code, 0)
-            for want in ("number two", "3. The design system", "Awwwards"):
+            for want in ("number two", "steps/3-choose.md, the design system", "Awwwards"):
                 self.assertIn(want, out)
             with open(os.path.join(d, "times.tsv"), "w") as f:
                 f.write("1000\tstudy.py\n1120\tsystems.py\n8320\tgate.py start\n")
@@ -155,10 +155,12 @@ class Gate(unittest.TestCase):
             self.assertIn(word, r.stdout, name)
 
     def test_the_instructions_are_well_formed(self):
-        with open(os.path.join(SCRIPTS, "..", "SKILL.md"), encoding="utf-8") as f:
-            fences = [line.rstrip("\n") for line in f if line.startswith("```")]
-        self.assertEqual(len(fences) % 2, 0)
-        self.assertEqual(set(fences[1::2]), {"```"}, "a closing fence stands alone")
+        steps = os.path.join(SCRIPTS, "..", "steps")
+        for path in [os.path.join(SCRIPTS, "..", "SKILL.md")] + [os.path.join(steps, n) for n in os.listdir(steps)]:
+            with open(path, encoding="utf-8") as f:
+                fences = [line.rstrip("\n") for line in f if line.startswith("```")]
+            self.assertEqual(len(fences) % 2, 0, path)
+            self.assertLessEqual(set(fences[1::2]), {"```"}, "a closing fence stands alone: " + path)
 
     def test_a_missing_folder_name_is_not_a_crash(self):
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "gate.py"), "start", "--dir"], capture_output=True, text=True)
