@@ -10,7 +10,7 @@ import unittest
 
 SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
 
-CORE = "".join('- core %s: no npx here. User: "ok"\n' % n for n in ("find-skills", "apple-design", "impeccable", "frontend-design", "antialgorithm", "playwright", "spacex", "meta"))
+CORE = "".join('- core %s: no npx here. User: "ok"\n' % n for n in ("find-skills", "apple-design", "impeccable", "frontend-design", "antialgorithm", "playwright"))
 
 
 class Gate(unittest.TestCase):
@@ -41,7 +41,7 @@ class Gate(unittest.TestCase):
             waived = CORE + "".join('- %s: cannot. User: "fine"\n' % n for n in ("rounds", "target", "system", "font", "tools"))
             code, out = self.gate(d, "start", waived=waived)
             self.assertEqual(code, 0, out)
-            self.assertIn("OPEN, but the user let go of: core find-skills, core apple-design, core impeccable, core frontend-design, core antialgorithm, core playwright, core spacex, core meta, rounds, target, system, font, tools", out)
+            self.assertIn("OPEN, but the user let go of: core find-skills, core apple-design, core impeccable, core frontend-design, core antialgorithm, core playwright, rounds, target, system, font, tools", out)
             self.assertEqual(self.gate(d, "start", waived=waived.replace('"', "'").replace("- rounds", "- **rounds**"))[0], 0)
             self.assertIn("can't be read", self.gate(d, "start", waived="- rounds are hard\n")[1])
             self.assertIn('User: "', self.gate(d, "start", waived="")[1], "a closed gate shows how to record it")
@@ -76,6 +76,20 @@ class Gate(unittest.TestCase):
             self.assertEqual(self.gate(d, "build", rounds=row, target="")[0], 1, "shown, not chosen")
             self.assertEqual(self.gate(d, "build", rounds="", target=pick)[0], 1, "chosen, not shown")
             self.assertEqual(self.gate(d, "build", rounds=row, target=pick)[0], 0)
+
+    def test_where_says_what_was_chosen_and_what_comes_next(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIn("1. Understand", self.gate(d, "where")[1])
+            code, out = self.gate(d, "where", brief="a portfolio", target='- target: https://example.com, its light. User: "number two"\n', rounds='| feel | Awwwards | a.png | "number two" |\n',
+                                  times="1000\tstudy.py\n")
+            self.assertEqual(code, 0)
+            for want in ("number two", "3. The design system", "Awwwards"):
+                self.assertIn(want, out)
+            with open(os.path.join(d, "times.tsv"), "w") as f:
+                f.write("1000\tstudy.py\n1120\tsystems.py\n8320\tgate.py start\n")
+            out = self.gate(d, "where")[1]
+            self.assertIn("2 h 00 min between systems.py and gate.py start", out)
+            self.assertEqual(self.gate(os.path.join(d, "nothing"), "where")[0], 0)
 
     def test_launch_day(self):
         facts = "- who: Ama, ama@bread.com\n- visitors: Ghana\n- collects: email, to answer, 12 months\n- sells: nothing\n- children: no\n"

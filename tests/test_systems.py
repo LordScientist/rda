@@ -28,6 +28,18 @@ typography:
     fontSize: 16px
 rounded:
   md: 8px
+components:
+  button-primary-hover:
+    backgroundColor: "{colors.ink}"
+  button-primary:
+    backgroundColor: "{colors.hairline}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.md}"
+    padding: 9px 17px
+  pricing-card:
+    backgroundColor: "url(javascript:alert(1))"
+    padding: 24px
 ---
 ## Overview
 colors: not these
@@ -55,7 +67,7 @@ class Systems(unittest.TestCase):
         out = self.run_("admin dashboard with tables")[1]
         self.assertTrue(out.startswith("COMPONENTS"))
         self.assertIn("licence", out)
-        self.assertEqual(self.run_("portfolio", "--parts")[1].count("COMPONENTS  "), 3)
+        self.assertEqual(self.run_("portfolio", "--libraries")[1].count("COMPONENTS  "), 3)
 
     def test_what_was_shown_is_left_out_until_none_is_left(self):
         shown, before = "| For | Where | Pictures | User said |\n|---|---|---|---|\n", set()
@@ -77,6 +89,24 @@ class Systems(unittest.TestCase):
         self.assertIn("'Domaine Display', serif", page)
         self.assertIn("color:#ffffff", page, "ink that can't be read on its ground is replaced")
         self.assertIn("border:1px solid #ffffff", page, "a button the colour of the page gets an edge")
+
+    def test_compares_one_part_from_its_own_numbers(self):
+        with tempfile.TemporaryDirectory() as d:
+            for n in ("night", "day"):
+                with open(os.path.join(d, n + ".md"), "w") as f:
+                    f.write(STUDY)
+            run = lambda *a: subprocess.run([sys.executable, os.path.join(SCRIPTS, "systems.py"), *a, "--dir", d], capture_output=True, text=True, env={**os.environ, "RDA_STUDIES": d})
+            r = run("--compare", "night", "day", "--part", "button", "input", "pricing", "--button", "Look")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            page = systems.read(os.path.join(d, "systems", "compare-button-input-pricing.html"))
+            self.assertEqual(page.count("<section"), 2)
+            self.assertIn("corners 8px, padding 9px 17px", page)
+            self.assertIn("doesn't describe one", page)
+            self.assertNotIn("javascript", page)
+            self.assertEqual(run("--compare", "a", "b", "c", "d", "e").returncode, 2)
+            r = run("--take", "night", "--part", "button")
+            self.assertIn("padding: 9px 17px", r.stdout)
+            self.assertLess(len(r.stdout.split()), 80, "a part is a few lines")
 
     def test_a_study_that_is_not_there_is_named(self):
         for name in ("nowhere", "../night"):

@@ -112,6 +112,11 @@
    "fits": "dark cinematic photography bold futuristic showpiece"
   },
   {
+   "id": "meta",
+   "for": "Tech retail store. Photography-first, binary light/dark surfaces, Meta Blue CTAs.",
+   "fits": "white product calm shop photography clean store"
+  },
+  {
    "id": "nike",
    "for": "Athletic retail. Monochrome UI, massive uppercase type, full-bleed photography.",
    "fits": "bold sport loud photography uppercase energy"

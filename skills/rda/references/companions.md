@@ -77,9 +77,9 @@ These serve every design job, so the scout doesn't decide on them and neither do
 | **frontend-design** (`anthropics/skills`) | a distinct direction for type, colour and composition |
 | **antialgorithm** (`mankidev/antialgorithm`) | naming the average answer, and leaving it for a reason from this project |
 | **Playwright MCP** (`microsoft/playwright-mcp`) | a real browser: visit the sources, save pictures, use the finished page like a person |
-| **spacex** and **meta** (studies from `voltagent/awesome-design-md`) | two opposite ways to be confident: full-screen photographs and few words, or products first in calm white space |
 
-- **The studies are texts to learn from, not styles to put on.** Fetch them with the `curl` line `core.py` prints, not the collection's own installer, which reports usage. Take the reason (one button because there is one next step), never the logo, typeface, pictures or words. RDA's taboos still win: Meta puts gradients behind products, and we don't. If neither suits the project, say why under "Used for". For another brand the user loves, the collection has over a hundred more.
+- **Read each one when its step comes**, not all at the start: `core.py` says when. Together they are about eight thousand words.
+- **Design systems aren't core tools.** SpaceX, Meta, Apple and the others used to be read before every project, and pulled every project towards them. Now `systems.py` draws them for the user to choose from, and you read only what was chosen.
 - Run `core.py` first to see what is missing, then the scout. Name all of it in one message, with what their security checks say, and wait for the yes. They are required for RDA, but it's the user's computer: **never install before the yes**, and never use a flag that skips security checks.
 - An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`. Then take one picture with it, which shows that it works in this agent.
 - The browser follows RDA's rules: decline optional cookies, never get around a bot check, never sign in or buy for the user.

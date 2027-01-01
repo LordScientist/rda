@@ -60,6 +60,26 @@ class Study(unittest.TestCase):
         self.assertEqual(self.first("budget app"), "Mobbin")
         self.assertEqual(self.first("bakery website"), "Awwwards")
 
+    def test_where_they_found_something_before_climbs(self):
+        sys.path.insert(0, os.path.dirname(SCRIPT))
+        import study
+        before, folder = os.environ.get("RDA_LIBRARY"), os.path.join(self.tmp.name, ".rda")
+        os.environ["RDA_LIBRARY"] = self.library
+        self.addCleanup(lambda: os.environ.__setitem__("RDA_LIBRARY", before) if before else os.environ.pop("RDA_LIBRARY"))
+        os.makedirs(folder)
+        self.run_("portfolio website")
+        for _ in range(2):  # opening the gate twice counts once
+            study.remember(folder, ["Awwwards", "found by the user", "Httpster"])
+        self.assertEqual(study.past("portfolio"), {"Awwwards": [0, 1], "Httpster": [1, 0]})
+        self.assertEqual(self.first("portfolio for a photographer"), "Httpster")
+        self.assertIn("1 of 1 times before", self.run_("portfolio website")[1])
+        self.assertEqual(self.first("budget app"), "Mobbin", "another kind of job is another question")
+
+    def test_they_can_look_for_themselves(self):
+        out = self.run_("portfolio website")[1]
+        self.assertIn("let me look", out)
+        self.assertIn("a link or a screenshot", out)
+
     def test_the_glass_gallery_is_for_glass(self):
         self.assertEqual(self.first("music player", "--feeling", "frosted glass over a city"), "Liquid Glass Design")
         self.assertNotIn("liquidglassdesign", self.run_("music player", "--all")[1])

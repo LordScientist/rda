@@ -12,12 +12,14 @@ One round is one place, one visit, a few pictures, one answer. Write each in .rd
     | feel | Mobbin | refs/mobbin-1.png, refs/mobbin-2.png, refs/mobbin-3.png | "too plain, show me more" |
     | feel | Awwwards | refs/aww-1.png, refs/aww-2.png, refs/aww-3.png | "number 2" |
     | system | Linear, Stripe, Notion | systems/linear.png, systems/stripe.png, systems/notion.png | "Linear" |
+    | part | card: spacex, meta, apple | systems/compare-card.png | "apple's card" |
     | font | specimen | fonts/specimen.png | "the third one" |
     | version | our page | versions/1.png, versions/2.png, versions/3.png, versions/4.png | "two, with the type from four" |
 
-- "For" is feel, system, font or version. Paths start from .rda.
+- "For" is feel, system, part, font or version. A part (one card, one button) is optional, and one sheet is enough. Paths start from .rda.
 - Every round needs new pictures and the user's own words. There is no fixed number of rounds: one is
   enough when the first one lands.
+- When the user looked around themselves, or sent a link, write "found by the user" under Where. One picture is enough.
 - A gallery that refuses isn't a round. Go to the next one.
 
 What was finally chosen goes in .rda/target.md (gate.py --help shows how).
@@ -27,9 +29,11 @@ import hashlib
 import os
 import re
 import sys
+import time
 
 PICTURE_BYTES = 5000
-LEAST = {"feel": 3, "system": 2, "font": 1, "version": 4}  # pictures in a round, so there is something to choose between
+LEAST = {"feel": 3, "system": 2, "part": 1, "font": 1, "version": 4}  # pictures in a round, so there is something to choose between
+OWN_FIND = re.compile(r"(found|sent|brought|shared) by (the user|them)", re.I)
 WHAT = {"feel": "Open one gallery (study.py), and show three to six pictures from it",
         "system": "Show two or three design systems (systems.py)",
         "font": "Show fonts on one sheet (specimen.mjs), or write in target.md that the font comes with the system",
@@ -41,6 +45,16 @@ def read(path):
         return ""
     with open(path, encoding="utf-8", errors="replace") as f:
         return f.read().replace("**", "")
+
+
+def mark(folder, what):
+    """Note when this happened, so that gate.py where can say what took long. Never in the way: a failure is ignored."""
+    try:
+        if os.path.isdir(folder):
+            with open(os.path.join(folder, "times.tsv"), "a", encoding="utf-8") as f:
+                f.write("%d\t%s\n" % (time.time(), " ".join(what.split())))
+    except OSError:
+        pass
 
 
 def rounds(folder):
@@ -89,8 +103,9 @@ def check(folder, kinds):
                 seen.add(print_)
         if kind not in kinds:
             continue
-        if new < LEAST[kind]:
-            todo.append("%s, %s: %d new pictures on disk; a round for the %s needs %d." % (kind, where or "no place named", new, kind, LEAST[kind]))
+        least = 1 if kind == "feel" and OWN_FIND.match(where) else LEAST[kind]
+        if new < least:
+            todo.append("%s, %s: %d new pictures on disk; a round for the %s needs %d." % (kind, where or "no place named", new, kind, least))
         if not re.search(r"\w", said):
             todo.append("%s, %s: show it to the user, wait, and write down what they said." % (kind, where or "no place named"))
     for kind in kinds:

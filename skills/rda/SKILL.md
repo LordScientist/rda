@@ -19,8 +19,8 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 | The user chooses the feel, the design system and the font from pictures, in as many rounds as it takes | `gate.py start` |
 | The user sees the first screen made four ways, and chooses, before the rest is built | `gate.py build` |
 | Go back to what inspired each part while building | `gate.py finish` |
-| Have the core tools: apple-design, impeccable, frontend-design, antialgorithm, the Playwright browser, find-skills, and the SpaceX and Meta studies | `core.py`, inside `start` and `finish` |
-| Install what the job needs, read it, and use it | `gate.py start`, then `finish` |
+| Have the core tools: apple-design, impeccable, frontend-design, antialgorithm, the Playwright browser, find-skills | `core.py`, inside `start` and `finish` |
+| Install what the job needs, and use it | `gate.py start`, then `finish` |
 | Subagents who didn't make it check the work before the user sees it | `gate.py finish` |
 | Hold up beside a great target | `dissect.mjs --beside` |
 | Real content and true claims. No gradients on cards, coloured edge stripes, em dashes or generic icons | `audit_page.mjs` |
@@ -31,6 +31,10 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 **No gate, no work.** Run `python3 scripts/gate.py start` before you make anything, `gate.py build` before you go past the first screen, and `gate.py finish` before you call it finished, and paste what each one prints into your message. A closed gate lists what's missing: do it, don't explain it away. If something truly can't be done, tell the user and let them decide; `gate.py` shows how to record it in their own words. A precise change or a known job doesn't need the gates.
 
 **Quick.** The user should see the first pictures within minutes, not after an hour. Never make them wait for something they haven't asked to see: one gallery, show it, listen. Let slow work (the scout, `dissect.mjs`) run in the background while they look. If a step takes more than ten minutes with nothing to show, stop and say what is holding it up.
+
+**Light.** What you read at the start, you carry to the end. Open a guide or a skill when its step comes, not before, and never read design systems: scripts draw them, the user chooses, and you read the few lines that were chosen. If your setup has a smaller, faster model, let it open galleries and take pictures; keep the strongest one for designing.
+
+**If `.rda/` already exists, start with `python3 scripts/gate.py where`.** It says what was chosen, what comes next, and what took long. A new chat or a lost connection never starts again from nothing.
 
 **Free.** Everything else: the idea, composition, colour, type, motion, how you build it, in what order. The guides in `references/` are help for when you're stuck, not rules to obey. Open one when you need it. If your judgement says otherwise, follow it and say why in a line. You know a great deal; use all of it.
 
@@ -47,7 +51,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 
 **1. Understand.** Ask the two to four questions that would change the design, in one message: what people should feel, what has moved them, how far to go, and any example they love (`references/questions.md`). Say back what you understood. Open what they already have, past its entrance screen, and write down the one thing people remember about it and what they want to keep. If they bring an example, it is the target: skip the gallery rounds, put `- wall: they brought it` in `.rda/target.md`, and go on with the design system.
 
-**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: find-skills, apple-design, impeccable, frontend-design, antialgorithm, Microsoft's Playwright browser, and two studies to learn from, SpaceX and Meta. This says which are missing and how to install each:
+**2. Equip.** **The core tools come first, before anything else, and they aren't yours to drop**: find-skills, apple-design, impeccable, frontend-design, antialgorithm, and Microsoft's Playwright browser. This says which are missing and how to install each:
 
 ```bash
 python3 scripts/core.py .rda/skills.md
@@ -61,11 +65,11 @@ python3 scripts/scout.py --brief "<the request>" --save .rda/scout.json
 
 It searches skills.sh, awesomeclaudeplugins.com, Anthropic's official and community directories, and GitHub. It also looks for **code libraries**, which those directories don't list, and always names five: `paper-design/liquid-logo`, `meta/astryx`, `vercel-labs/skills`, `ruucm/shadergradient` and `dashersw/liquid-glass-js`. Those that fit the brief need a decision like any other pick.
 
-Open the picks, drop the misfits, ask for one yes to everything (the picks, and any core tool still missing, with anything their security checks warn about), install them yourself, and read their instructions **before** you build. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
+Open the picks, drop the misfits, ask for one yes to everything (the picks, and any core tool still missing, with anything their security checks warn about), and install them yourself. Read each one **just before the step it serves**: `core.py` says which step that is. In the same message, tell the user you'll send subagents to check the work, and ask if your setup needs their yes for that. If you can't install one, bring the user the exact commands. If a tool needs an account or credits, ask (`references/companions.md`).
 
 **3. Choose, in rounds.** Three choices, each made from pictures: the feel, the design system, the font. One round is: look in one place, show a few pictures, ask, wait. If nothing lands, look somewhere else and show new ones, as often as it takes. Write every round in `.rda/rounds.md` (`rounds.py --help`) and every choice in `.rda/target.md` (`gate.py --help`), in the user's own words. They may mix: "the light of this one, the menu of that one". "Surprise me" or "continue", said before they saw pictures, isn't a choice.
 
-*The feel.* `study.py` names the gallery that suits this job best. You choose where to look; you don't visit them all. Open it in the Playwright browser or another the user can see (many refuse a hidden one), save three to six pictures in `.rda/refs/`, and show them numbered with their addresses. When one lands, open that site, go through it to its end, and start step 4 in the background.
+*The feel.* `study.py` ranks the galleries for this job: what suits this kind of site, and where this user chose something before. Open the first in the Playwright browser or another the user can see (many refuse a hidden one). Look at about twelve designs there and rank those too: does it fit the job, does it match what they love (their words, `.rda/taste.md`, `~/.rda/taste.md`), do people admire it (awards, likes, saves). Save the best three to six in `.rda/refs/`, and show them numbered, best first, each with a line on why it's for them. They can pick, mix, say "somewhere else" for the next gallery, **take the browser and look for themselves**, or send a link or a picture. When one lands, open that site, go through it to its end, and start step 4 in the background.
 
 ```bash
 python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, space>"
@@ -77,6 +81,14 @@ python3 scripts/study.py "<the subject>" --feeling "<light, gesture, material, s
 python3 scripts/systems.py "<the brief>"
 python3 scripts/systems.py --draw <one> <two> <three> --headline "<theirs>" --text "<theirs>" --button "<theirs>"
 node scripts/look.mjs .rda/systems/*.html --widths 1440 --parts 0 --out .rda/systems
+```
+
+*One part at a time, if they like.* "How does SpaceX make a card, next to Meta and Apple?" puts the same part from up to four systems on one sheet, from their real numbers. They may take the card of one and the button of another: one system stays the base for colour and type, the others lend shape, spacing and arrangement. Offer it when the page is mostly cards, prices or forms.
+
+```bash
+python3 scripts/systems.py --compare spacex meta apple --part card button --headline "<theirs>"
+python3 scripts/systems.py --take <chosen>                  # the system in short, instead of thousands of words
+python3 scripts/systems.py --take apple --part card         # only that part
 ```
 
 *The font.* It usually comes with the system: ask whether to keep it. A typeface that isn't free, or one they don't love, gets a round of its own with `specimen.mjs` (`references/typography.md`).

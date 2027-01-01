@@ -5,8 +5,8 @@ Usage:
     python3 core.py .rda/skills.md            before anything else: installed, connected and read
     python3 core.py .rda/skills.md --final    before you finish: each one was used
 
-The list is in core_tools.json. Tools for 3D scenes aren't here: that is another plugin's work. For each skill: ask the user once for all that are missing, install, open its
-SKILL.md, and put that path in the table. For the Playwright browser: connect it to the agent you are running
+The list is in core_tools.json. Tools for 3D scenes aren't here: that is another plugin's work. For each skill: ask the user once for all that are missing, install, and put the
+path of its SKILL.md in the table. For the Playwright browser: connect it to the agent you are running
 in, ask the user to restart the agent or open a new chat, because it only appears after that, then open any page
 with it, take a picture, and put the picture's path under Read. That shows it really works here.
 
@@ -15,7 +15,7 @@ with it, take a picture, and put the picture's path under Read. That shows it re
     | emilkowalski/skills/apple-design | installed | ~/.agents/skills/apple-design/SKILL.md | springs and drag on the gallery |
     | microsoft/playwright-mcp | installed | refs/pinterest-1.png | visited the sources and tested the menu |
 
-spacex and meta are texts to learn from, kept in ~/.rda/designs. Read them for their reasons; using them is up to you.
+Put the path in now and open each skill when its step comes, which this says too. Don't read them all at the start.
 
 "dropped" and "declined" don't count here. Only the user can let one go, by name, in .rda/waived.md (see gate.py).
 It looks for names in the agents' skill folders and MCP settings, and never prints what the settings hold.
@@ -84,9 +84,9 @@ def main(argv):
     final, table = "--final" in argv, next(a for a in argv if not a.startswith("--"))
     os.makedirs(os.path.dirname(os.path.abspath(table)), exist_ok=True)
     keep = lambda tools: [t for t in tools if (t.get("name") or t["id"].rpartition("/")[2]) not in without]
-    skills, mcp, designs = keep(CORE["skills"]), keep(CORE["mcp"]), keep(CORE["designs"])
+    skills, mcp = keep(CORE["skills"]), keep(CORE["mcp"])
     missing, gone, todo = [], set(), []
-    equipped.start_table(table, [(t["id"], False) for t in skills + designs + mcp])
+    equipped.start_table(table, [(t["id"], False) for t in skills + mcp])
     rows = equipped.rows(table)
 
     def lacks(tool, text):
@@ -102,13 +102,7 @@ def main(argv):
         if not path:
             lacks(tool, "%s: %s.%s\n      npx -y skills add %s --skill %s -g" % (name, tool["for"], " Note: %s." % tool["note"] if tool.get("note") else "", source, name))
         elif not opened(read, "%s/SKILL.md" % name):
-            todo.append("%s is installed. Open %s, and put that path under Read." % (name, path))
-    for tool in designs:
-        path = os.path.join(HOME, ".rda", "designs", tool["name"] + ".md")
-        if not os.path.isfile(path) or os.path.getsize(path) < 2000:
-            lacks(tool, '%s (text to learn from): %s.\n      curl -fsSL --create-dirs -o "%s" %s' % (tool["name"], tool["for"], path, tool["url"]))
-        elif not opened(rows[tool["id"]][1], "designs/%s.md" % tool["name"]):
-            todo.append("%s is here. Open %s, and put that path under Read." % (tool["name"], path))
+            todo.append("%s is installed. Put this path under Read: %s. Open it %s." % (name, path, tool["when"]))
     for tool in mcp:
         read = os.path.expanduser(rows[tool["id"]][1])  # a path from .rda, or from the project
         if read.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) and (os.path.isfile(read) or os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(table)), read))):
@@ -119,20 +113,18 @@ def main(argv):
                         "If its tools aren't there, ask the user to restart the agent or open a new chat. In another agent, connect it there too." % (tool["name"], settings))
         else:
             lacks(tool, "%s (MCP): %s.\n%s" % (tool["name"], tool["for"], "\n".join("      %s: %s" % s for s in tool["setup"].items())))
-    for tool in skills + designs + mcp:
+    for tool in skills + mcp:
         decision, _, used = rows[tool["id"]]
         if tool["id"] in gone:
             continue  # said above; its row comes after the install
         if not decision.lower().startswith(("installed", "already here")):
             todo.append('%s: its decision has to be "installed" or "already here". It is not yours to drop.' % tool["id"])
         elif final and len(used.split()) < 4:
-            todo.append("%s: say what you used it for, in four words or more%s." % (tool["id"], ", or why it didn't suit this project" if tool in designs else ""))
+            todo.append("%s: say what you used it for, in four words or more." % tool["id"])
     if missing:
         print("NOT YET. These come before any design work. Name them to the user together with the scout's picks, wait for one yes, then install:")
         for m in missing:
             print("  - " + m)
-        if any(t["id"] in gone for t in designs):
-            print(CORE["designs_note"])
         print("If the installer reports a security problem, show it to the user and let them decide; don't add --yes or --bypass-audit yourself.")
         print("Then fill in their rows in %s. The MCP browser appears only after the agent is restarted or a new chat is opened: ask the user to do that once." % table)
     if todo:
@@ -141,7 +133,9 @@ def main(argv):
             print("  - " + t)
     if missing or todo:
         return 1
-    print("CORE: %s, installed%s." % (", ".join([t["id"].rpartition("/")[2] for t in skills] + [t["name"] for t in designs + mcp]), " and used" if final else ""))
+    if not final:
+        print("OPEN EACH WHEN ITS STEP COMES: %s." % "; ".join("%s %s" % (t["id"].rpartition("/")[2], t["when"]) for t in skills))
+    print("CORE: %s, installed%s." % (", ".join([t["id"].rpartition("/")[2] for t in skills] + [t["name"] for t in mcp]), " and used" if final else ""))
     return 0
 
 

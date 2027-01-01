@@ -455,7 +455,7 @@ class Pacing(unittest.TestCase):
     def test_never_more_than_the_directory_allows_in_a_minute(self):
         clock = [1000.0]
         starts = []
-        with mock.patch("time.monotonic", lambda: clock[0]), mock.patch("time.sleep", lambda s: clock.__setitem__(0, clock[0] + s)):
+        with mock.patch.object(scout, "DEADLINE", [float("inf")]), mock.patch("time.monotonic", lambda: clock[0]), mock.patch("time.sleep", lambda s: clock.__setitem__(0, clock[0] + s)):
             scout._search_times.clear()
             for _ in range(70):
                 self.assertTrue(scout._wait_for_search_slot())

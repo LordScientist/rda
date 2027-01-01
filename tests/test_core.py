@@ -9,7 +9,6 @@ import unittest
 SCRIPTS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "skills", "rda", "scripts"))
 SKILLS = ("find-skills", "apple-design", "impeccable", "frontend-design", "antialgorithm")
 IDS = {"find-skills": "vercel-labs/skills/find-skills", "apple-design": "emilkowalski/skills/apple-design", "impeccable": "pbakaus/impeccable/impeccable", "frontend-design": "anthropics/skills/frontend-design", "antialgorithm": "mankidev/antialgorithm/antialgorithm"}
-STUDIES = {"voltagent/awesome-design-md/spacex": "spacex.md", "voltagent/awesome-design-md/meta": "meta.md"}
 MCP = {"mcpServers": {"playwright": {"command": "npx", "args": ["@playwright/mcp@latest"], "env": {"TOKEN": "do-not-print-me"}}}}
 
 
@@ -38,16 +37,11 @@ class Core(unittest.TestCase):
             f.write(b"\x89PNG" + b"1" * 6000)
         return path
 
-    def studies(self):
-        return {i: self.put(".rda/designs/" + f, "---\nname: study\n---\n" + "x" * 3000) for i, f in STUDIES.items()}
-
-    def rows(self, paths, used="", browser=True, studies=True, extra=()):
+    def rows(self, paths, used="", browser=True, extra=()):
         with open(self.table, "w") as f:
             f.write("| Name | Decision | Read | Used for |\n|---|---|---|---|\n")
             for n, p in paths.items():
                 f.write("| %s | installed | %s | %s |\n" % (IDS[n], p, used))
-            for i, p in (self.studies() if studies else {}).items():
-                f.write("| %s | installed | %s | %s |\n" % (i, p, used))
             for i, p in extra:
                 f.write("| %s | installed | %s | %s |\n" % (i, p, used))
             f.write("| microsoft/playwright-mcp | installed | %s | %s |\n" % (self.picture() if browser else "", used))
@@ -101,18 +95,15 @@ class Core(unittest.TestCase):
         self.put(".claude.json", json.dumps({"projects": {self.project: MCP}}))
         self.assertNotIn("claude mcp add", self.run_()[1])
 
-    def test_the_brand_studies_are_fetched_as_plain_text_and_read(self):
+    def test_each_skill_is_opened_when_its_step_comes(self):
         self.put(".claude.json", json.dumps(MCP))
-        self.rows(self.install(*SKILLS), studies=False)
+        self.install(*SKILLS)
+        self.assertIn("Open it before the finish", self.run_()[1])
+        self.rows(self.install(*SKILLS))
         code, out = self.run_()
-        self.assertEqual(code, 1)
-        for want in ("curl -fsSL --create-dirs", os.path.join(".rda", "designs", "spacex.md"), "templates/meta.md", "not affiliated"):
-            self.assertIn(want, out)
-        self.assertNotIn("npx getdesign", out, "its installer reports usage; the text alone is enough")
-        self.studies()
-        self.assertIn("put that path under Read", self.run_()[1], "there, but nobody opened it")
-        self.put(".rda/designs/spacex.md", "404 not found")
-        self.assertIn("templates/spacex.md", self.run_()[1], "an error page is not a study")
+        self.assertEqual(code, 0, out)
+        self.assertIn("frontend-design before the four versions", out)
+        self.assertNotIn("spacex", out, "design systems are shown, not read")
 
     def test_a_skill_only_listed_in_a_marketplace_is_not_installed(self):
         self.install(*SKILLS, where=".claude/plugins/marketplaces/m/skills")

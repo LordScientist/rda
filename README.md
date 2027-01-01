@@ -83,9 +83,9 @@ Everything it finds and makes goes in a `.rda/` folder in your project: captures
 ## What happens, step by step
 
 1. **Understand.** Asks the two to four questions that change the design, such as what people should feel in the first ten seconds. A plain job, like a shopping cart, gets none or one.
-2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. A core set comes first in every project: find-skills, apple-design, impeccable, Anthropic's frontend-design, antialgorithm, Microsoft's Playwright browser, and studies of how SpaceX and Meta design. It also searches GitHub for code libraries, and always knows five: liquid-logo, Astryx, skills, ShaderGradient and Liquid Glass JS. It asks once, installs what you approve, and a script checks that everything it installed was really used.
-3. **Feel.** Opens the gallery that suits the job best and shows you three to six pictures. You pick one, mix parts of several, or ask for another gallery. When one lands, RDA opens that site, goes through it to the end, and measures how it's built. For a redesign, it also lists and captures every screen, so none gets forgotten.
-4. **Design system.** Draws your own words in three systems at a time, so you compare systems and not famous websites. For an app, these are open source component libraries such as Meta's Astryx, shadcn/ui and IBM's Carbon. For a portfolio or a landing page, they are written studies of type, colour and spacing. One system for each project.
+2. **Scout.** Searches [skills.sh](https://skills.sh) for the best design skills available today, and [awesomeclaudeplugins.com](https://awesomeclaudeplugins.com), Anthropic's own directories and GitHub for plugins. Skills are scored by relevance, use, updates and security audits; plugins have no install counts or audits, so by relevance, stars and updates. A core set comes first in every project: find-skills, apple-design, impeccable, Anthropic's frontend-design, antialgorithm, and Microsoft's Playwright browser. It also searches GitHub for code libraries, and always knows five: liquid-logo, Astryx, skills, ShaderGradient and Liquid Glass JS. It asks once, installs what you approve, and a script checks that everything it installed was really used.
+3. **Feel.** Ranks the galleries for your kind of project, opens the first, and shows you the three to six designs that fit you best. You pick one, mix parts of several, ask for another gallery, take the browser and look yourself, or send your own link. It remembers which galleries worked for you. When one lands, RDA opens that site, goes through it to the end, and measures how it's built. For a redesign, it also lists and captures every screen, so none gets forgotten.
+4. **Design system.** Draws your own words in three systems at a time, so you compare systems and not famous websites. For an app, these are open source component libraries such as Meta's Astryx, shadcn/ui and IBM's Carbon. For a portfolio or a landing page, they are written studies of type, colour and spacing. One system for each project. You can also compare a single part, such as the card of SpaceX, Meta and Apple side by side, and take the one you like.
 5. **Font and icons.** The font usually comes with the system. If you don't love it, or it isn't free, you choose another from pictures. Icon families are compared the same way.
 6. **Four versions.** Builds the first screen four ways: as you chose it, with more of the feel, with more of the system, and **"My imagination"**, the agent's own idea. Before each open choice, [antialgorithm](https://github.com/mankidev/antialgorithm) makes it name the average answer and move away from it for a reason that fits you. A script checks that they aren't one layout in different colours.
 7. **You pick.** Your choice is written down in `DESIGN.md`, and the one you picked is built beside the site that inspired it until the two hold up next to each other. It never takes someone's logo, words, pictures or code.
@@ -117,6 +117,7 @@ python3 scripts/study.py "portfolio website" --feeling "one light carving a face
 ```bash
 python3 scripts/systems.py "dark portfolio"
 python3 scripts/systems.py --draw resend suno runwayml --headline "Your headline here"
+python3 scripts/systems.py --compare spacex meta apple --part card
 ```
 
 **Before real visitors come**, look at your own site the way a stranger does: trackers that start by themselves, a missing privacy page, leftover text, keys in the code, a forgotten `noindex`, the 404 page and more:
@@ -126,6 +127,12 @@ node scripts/launch.mjs https://your-site.com
 ```
 
 It is a careful check, not legal advice.
+
+**Pick up where you left off**, in a new chat or after losing the connection. It also shows which steps took longest:
+
+```bash
+python3 scripts/gate.py where
+```
 
 **Take a great site apart**, and put yours beside it:
 

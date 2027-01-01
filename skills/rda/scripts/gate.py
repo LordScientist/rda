@@ -10,6 +10,9 @@ Usage:
                                FAIL (launch.mjs), the policies read by the user, and their yes. It needs no other gate
 
 launch reads .rda/launch.md: who, visitors, collects, sells, children, policies and live (references/launch.md shows them).
+    python3 gate.py where      any time, and first of all when .rda already exists: what was chosen, what comes next,
+                               and which steps took longest. It never blocks anything
+
 What was shown, and what they said, goes in .rda/rounds.md (rounds.py --help). What they chose goes in .rda/target.md:
 
     - have: https://their-current-site.com, a dark page, remembered for the face inside a hat   (or: nothing yet)
@@ -51,7 +54,7 @@ import equipped
 import looked
 import reviewed
 import rounds
-from study import read
+from study import read, remember
 
 
 def have(path):
@@ -169,15 +172,59 @@ def agreed(folder, name, question):
     return 0
 
 
+STEPS = [  # (what is missing, what to do, how to tell that it's done)
+    ("1. Understand", "ask the two to four questions, and write .rda/brief.md", lambda d: os.path.isfile(os.path.join(d, "brief.md"))),
+    ("3. The feel", "study.py: one gallery, three to six pictures, ask", lambda d: chosen(d, "target")[0]),
+    ("3. The design system", "systems.py: three at a time, drawn", lambda d: chosen(d, "system")[0]),
+    ("3. The font", "ask whether the system's font stays", lambda d: chosen(d, "font")[0]),
+    ("2. The tools", "scout.py if it hasn't run, core.py, then gate.py start", lambda d: os.path.isfile(os.path.join(d, "scout.json"))),
+    ("4. Take it apart", "dissect.mjs on the chosen site, then DESIGN.md", lambda d: os.path.isfile(os.path.join(d, "match", "build-sheet.md")) or os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(d)), "DESIGN.md"))),
+    ("5. Four versions", "build the first screen four ways, show them together, ask, then gate.py build", lambda d: chosen(d, "version")[0]),
+    ("6. Match it", "pair.mjs, and the table in inspired.md", lambda d: os.path.isfile(os.path.join(d, "inspired.md"))),
+    ("9. Finish", "audit_page.mjs, the reviewers, then gate.py finish", lambda d: os.path.isdir(os.path.join(d, "reviews"))),
+]
+
+
+def minutes(seconds):
+    return "%d h %02d min" % (seconds // 3600, seconds % 3600 // 60) if seconds >= 3600 else "%d min" % round(seconds / 60)
+
+
+def where(folder):
+    """Where this project stands, for a new chat, a dropped connection, or the next morning."""
+    if not os.path.isdir(folder):
+        print("No .rda folder here: a new project. Start with step 1.")
+        return 0
+    print("CHOSEN")
+    picks = [(m.group(1), m.group(2)) for m in re.finditer(r"^\s*[-*] ([\w -]+): *(\S.*)$", rounds.read(os.path.join(folder, "target.md")), re.M)]
+    print("\n".join("  %s: %s" % p for p in picks) or "  nothing yet")
+    every = rounds.rounds(folder)
+    if every:
+        print("LAST SHOWN\n  %s from %s. They said: %s" % (every[-1][0], every[-1][1], every[-1][3] or "nothing yet: show it again and ask"))
+    todo = next(((name, how) for name, how, done in STEPS if not done(folder)), None)
+    print("NEXT\n  %s" % ("%s: %s" % todo if todo else "Everything was started. Run gate.py finish to see what is left."))
+    marks = [line.split("\t", 1) for line in rounds.read(os.path.join(folder, "times.tsv")).splitlines() if re.match(r"\d+\t", line)]
+    gaps = sorted(((int(b[0]) - int(a[0]), a[1], b[1]) for a, b in zip(marks, marks[1:])), reverse=True)[:3]
+    if gaps and gaps[0][0] >= 60:
+        print("TOOK LONGEST (waiting for answers counts too)")
+        for seconds, a, b in gaps:
+            if seconds >= 60:
+                print("  %s between %s and %s" % (minutes(seconds), a, b))
+        print("  %s in all, so far" % minutes(int(marks[-1][0]) - int(marks[0][0])))
+    return 0
+
+
 def main(argv):
     if "--help" in argv or "-h" in argv:
         print(__doc__.strip())
         return 0
     folder = (argv + [""])[argv.index("--dir") + 1] if "--dir" in argv else ".rda"
-    if not argv or argv[0] not in ("start", "build", "finish", "launch") or not folder:
+    if not argv or argv[0] not in ("start", "build", "finish", "launch", "where") or not folder:
         print(__doc__.strip())
         return 1
     finish, build, at = argv[0] == "finish", argv[0] == "build", lambda name: os.path.join(folder, name)
+    rounds.mark(folder, "gate.py %s" % argv[0])
+    if argv[0] == "where":
+        return where(folder)
     waived = {}
     for line in read(at("waived.md")).splitlines() if os.path.isfile(at("waived.md")) else []:
         m = re.match(r"^\s*[-*] (core [\w-]+|rounds|target|system|font|version|inspired|tools|reviewers|blend|facts|measured|policies): (.+? User: [\"'\u201c\u2018].{2,})$", line.replace("**", ""), re.I)
@@ -206,6 +253,8 @@ def main(argv):
         print("Do what is listed. If something truly can't be done, ask the user. Only if they let it go, write in %s:\n"
               '  - %s: <what happened>. User: "<their own words>"' % (at("waived.md"), next(("core <tool>" if n == "core" else n) for n in closed if n not in waived and n not in ("secrets", "live"))))
         return 1
+    if argv[0] == "start" and "target" not in closed:
+        remember(folder, [where_ for kind, where_, _, _ in rounds.rounds(folder) if kind == "feel"])
     print("\nGATE OPEN" + (", but the user let go of: %s\n%s" % (", ".join(let_go), "\n".join("  %s: %s" % (n, waived[n]) for n in let_go)) if let_go else "."))
     return 0
 

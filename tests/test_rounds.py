@@ -53,6 +53,15 @@ class Rounds(unittest.TestCase):
         self.assertEqual(self.run_(HEAD + FEEL + SYSTEM, target='- font: comes with the system. User: "keep it"\n')[0], 0)
         self.assertEqual(self.run_(HEAD + FEEL + FONT, target='- system: they already use Carbon. User: "stay with it"\n')[0], 0)
 
+    def test_one_picture_is_enough_for_what_they_found_themselves(self):
+        own = '| feel | found by the user | g.png | "this one, I found it" |\n'
+        self.assertEqual(self.run_(HEAD + FEEL.replace('"number 2"', '"let me look"') + own + SYSTEM + FONT)[0], 0)
+        self.assertEqual(self.run_(HEAD + own.replace("g.png", "gone.png") + SYSTEM + FONT)[0], 1)
+
+    def test_a_part_is_optional_and_needs_one_sheet(self):
+        part = '| part | card: spacex, meta | %s | "meta" |\n'
+        self.assertEqual(self.run_(HEAD + FEEL + SYSTEM + FONT + part % "h.png")[0], 0)
+
     def test_four_versions_before_the_rest_is_built(self):
         self.assertEqual(self.run_(HEAD + VERSION, "version")[0], 0, "only the versions are looked at here")
         self.assertEqual(self.run_(HEAD + VERSION.replace(", j.png", ""), "version")[0], 1)
