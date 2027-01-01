@@ -2,11 +2,15 @@
 """Design systems to choose between, drawn and never read: you see pictures, the agent reads only what was chosen.
 
 Usage:
-    python3 systems.py "portfolio, dark, cinematic"                     three that fit and haven't been shown yet
+    python3 systems.py "perfume shop" --feeling "severe, quiet, dark"   two that fit, and the rest to find a surprise in
     python3 systems.py "admin dashboard for a clinic" --libraries       only open source component libraries
     python3 systems.py --draw resend suno spacex --headline "Ama builds things" --text "..." --button "See the work"
     python3 systems.py --compare spacex meta apple --part card button   how each one makes that part, side by side
     python3 systems.py --take apple --part card                         after the choice: the few lines worth reading
+
+A system is chosen for the feeling it carries, not for the business it comes from: a car maker can be right for a perfume.
+So --feeling (the user's own words, and what they loved in the feel) counts double. The words that matched are printed.
+Words only go so far: when they match nothing, nothing is guessed, and you choose by feeling from the short list.
 
 Two kinds, in systems.json:
     components   open source code: buttons, forms, tables. For an app, choose one of these, and only one.
@@ -49,20 +53,27 @@ def words(text):
     return {w.rstrip("s") for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2}
 
 
-def fitting(kind, brief, skip):
-    """Those not shown yet, best fit first. The order in systems.json settles a tie."""
-    wanted = words(brief)
+def matched(system, brief, feeling):
+    """The words of the request this system answers to. Only "fits" counts: in the description, "first" and "landing" mean something else."""
+    fits = words(system["fits"])
+    return fits & words(feeling), fits & words(brief) - words(feeling)
+
+
+def fitting(kind, brief, feeling, skip):
+    """Those not shown yet, best fit first. The feeling counts double, and the order in systems.json settles a tie."""
     left = [s for s in ALL[kind] if not {s.get("name", "").lower(), s.get("id", "").lower()} & skip]
-    return sorted(left, key=lambda s: -(2 * len(wanted & words(s["fits"])) + len(wanted & words(s["for"]))))
+    return sorted(left, key=lambda s: -sum(n * len(m) for n, m in zip((2, 1), matched(s, brief, feeling))))
 
 
-def choose(brief, parts, skip):
-    components, studies = fitting("components", brief, skip), fitting("studies", brief, skip)
+def choose(brief, feeling, parts, skip):
+    """(what to show, what is left to choose from by feeling)."""
+    components, studies = fitting("components", brief, feeling, skip), fitting("studies", brief, feeling, skip)
     if parts:
-        return components[:AT_ONCE]
+        return components[:AT_ONCE], []
     if APP.search(brief):
-        return (components[:2] + studies + components[2:])[:AT_ONCE]
-    return studies[:AT_ONCE]
+        return (components[:2] + studies + components[2:])[:AT_ONCE], []
+    sure = [s for s in studies if any(matched(s, brief, feeling))][:AT_ONCE - 1]
+    return sure, [s for s in studies if s not in sure]
 
 
 def tokens(text):
@@ -283,6 +294,7 @@ def main(argv):
         return 0
     ap = argparse.ArgumentParser(description="Design systems to choose between.")
     ap.add_argument("brief", nargs="*")
+    ap.add_argument("--feeling", default="")
     ap.add_argument("--libraries", action="store_true")
     ap.add_argument("--compare", nargs="+", metavar="STUDY")
     ap.add_argument("--take", metavar="STUDY")
@@ -330,16 +342,24 @@ def main(argv):
     if not brief.strip():
         print(__doc__.strip())
         return 2
-    picks = choose(brief, args.libraries, set() if args.again else shown(args.dir, "system"))
-    if not picks:
+    picks, rest = choose(brief, args.feeling, args.libraries, set() if args.again else shown(args.dir, "system"))
+    if not picks and not rest:
         print("All of these were shown. Ask what was missing in them, then look through %s, or use the chosen reference's own scale." % ALL["studies_catalogue"])
         return 1
     for s in picks:
         if "id" in s:
-            print("STUDY       %s: %s" % (s["id"], s["for"]))
+            why = sorted(set().union(*matched(s, brief, args.feeling)))
+            print("STUDY       %s: %s%s" % (s["id"], s["for"], " (matches: %s)" % ", ".join(why) if why else ""))
         else:
             print("COMPONENTS  %s: %s\n            %s licence. React %s. Know first: %s.\n            %s   |   %s" % (s["name"], s["for"], s["licence"], s["react"], s["note"], s["docs"], s["install"]))
     studies = [s["id"] for s in picks if "id" in s]
+    if rest:
+        open_places = min(AT_ONCE - len(studies), len(rest))
+        print("%sCHOOSE %d MORE BY FEELING. What should this person feel? Any world will do. Make the last one a surprise: one they wouldn't\n"
+              "expect, when you can say in a line what feeling it brings." % ("\n" if picks else "No word of the request fits a system, so nothing is guessed.\n", open_places))
+        for s in rest:
+            print("  %s: %s" % (s["id"], s["fits"]))
+        studies += (["<one>", "<two>"][:open_places - 1]) + ["<surprise>"]
     if studies:
         print('\nDRAW THEM, don\'t read them\n  python3 systems.py --draw %s --headline "<theirs>" --text "<theirs>" --button "<theirs>"' % " ".join(studies))
     print("\nShow all of them together, ask which one, and write the round in %s. Install nothing before a yes." % os.path.join(args.dir, "rounds.md"))

@@ -116,10 +116,10 @@ node scripts/look.mjs http://localhost:3000 http://localhost:3000/about \
 python3 scripts/study.py "portfolio website" --feeling "one light carving a face"
 ```
 
-**Compare design systems.** Names three that fit, then draws your words in them:
+**Compare design systems.** Finds the ones that carry the feeling, leaves room for a surprise, then draws your words in them:
 
 ```bash
-python3 scripts/systems.py "dark portfolio"
+python3 scripts/systems.py "portfolio" --feeling "dark, cinematic"
 python3 scripts/systems.py --draw resend suno runwayml --headline "Your headline here"
 python3 scripts/systems.py --compare spacex meta apple --part card
 ```

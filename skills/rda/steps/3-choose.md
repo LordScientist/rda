@@ -32,10 +32,10 @@ Show the user its pictures numbered, best first, each with its line. They can pi
 
 ## The design system
 
-The feel says how it looks; the system gives the parts a steady hand: type scale, spacing, buttons, fields, access. `systems.py` names three that suit the job, and draws the user's own headline in each, so they compare systems and not famous websites. An app chooses one library of real components (Astryx, shadcn/ui, Carbon and others), a portfolio or a landing page usually needs only a written study. **One system for each project**: feels can be mixed, two component libraries clash.
+The feel says how it looks; the system gives the parts a steady hand: type scale, spacing, buttons, fields, access. Choose them by the **feeling** they carry, not by their business: a car maker can be right for a perfume. `systems.py` finds two that match the words, and lists the rest: **you choose the third, a surprise**, and say in one line what feeling it brings. Then it draws the user's own headline in each, so they compare systems and not famous websites. An app chooses one library of real components (Astryx, shadcn/ui, Carbon and others), a portfolio or a landing page usually needs only a written study. **One system for each project**: feels can be mixed, two component libraries clash.
 
 ```bash
-python3 scripts/systems.py "<the brief>"
+python3 scripts/systems.py "<the brief>" --feeling "<their words, and what they loved in the feel>"
 python3 scripts/systems.py --draw <one> <two> <three> --headline "<theirs>" --text "<theirs>" --button "<theirs>"
 node scripts/look.mjs .rda/systems/*.html --widths 1440 --parts 0 --out .rda/systems
 ```

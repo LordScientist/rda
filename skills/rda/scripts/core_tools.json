@@ -47,10 +47,10 @@
       "package": "@playwright/mcp",
       "for": "the designer's eyes, in a real browser: visiting the sources, watching them move, saving pictures, and judging and testing what was built",
       "setup": {
-        "Claude Code": "claude mcp add -s user playwright npx @playwright/mcp@latest",
-        "Codex": "codex mcp add playwright npx \"@playwright/mcp@latest\"",
-        "VS Code": "code --add-mcp '{\"name\":\"playwright\",\"command\":\"npx\",\"args\":[\"@playwright/mcp@latest\"]}'",
-        "Antigravity, Cursor, Gemini CLI and others": "add this to the agent's MCP settings: {\"mcpServers\": {\"playwright\": {\"command\": \"npx\", \"args\": [\"@playwright/mcp@latest\"]}}}"
+        "Claude Code": "claude mcp add -s user playwright -- npx --prefer-offline @playwright/mcp@latest",
+        "Codex": "codex mcp add playwright -- npx --prefer-offline \"@playwright/mcp@latest\"",
+        "VS Code": "code --add-mcp '{\"name\":\"playwright\",\"command\":\"npx\",\"args\":[\"--prefer-offline\", \"@playwright/mcp@latest\"]}'",
+        "Antigravity, Cursor, Gemini CLI and others": "add this to the agent's MCP settings: {\"mcpServers\": {\"playwright\": {\"command\": \"npx\", \"args\": [\"--prefer-offline\", \"@playwright/mcp@latest\"]}}}"
       }
     }
   ]

@@ -76,6 +76,13 @@ def find_mcp(package):
     return next((path for path in SETTINGS for s in servers(path) if package in json.dumps([s.get("command"), s.get("args")])), None)
 
 
+def online_every_time(package):
+    """Started by npx in a way that asks the internet first, every time. On a slow connection that takes longer than an agent waits."""
+    found = [[str(s.get("command"))] + [str(a) for a in s.get("args") or []] for path in SETTINGS for s in servers(path)]
+    mine = [" ".join(c) for c in found if package in " ".join(c)]
+    return any("npx" in c and "offline" not in c for c in mine)
+
+
 def main(argv):
     if "--help" in argv or "-h" in argv or not [a for a in argv if not a.startswith("--")]:
         print(__doc__.strip())
@@ -109,8 +116,9 @@ def main(argv):
             continue  # it has taken a picture, so it works in this agent, however it was added
         settings = find_mcp(tool["package"])
         if settings:
+            slow = " It asks the internet for updates at every start, and can time out on a slow connection: if it does, and the user agrees, put \"--prefer-offline\" before \"%s@latest\" in its args." % tool["package"]
             todo.append("%s is in %s. If that is the agent you are in, open any page with it, take a picture, and put its path under Read. "
-                        "If its tools aren't there, ask the user to restart the agent or open a new chat. In another agent, connect it there too." % (tool["name"], settings))
+                        "If its tools aren't there, ask the user to restart the agent or open a new chat. In another agent, connect it there too.%s" % (tool["name"], settings, slow if online_every_time(tool["package"]) else ""))
         else:
             lacks(tool, "%s (MCP): %s.\n%s" % (tool["name"], tool["for"], "\n".join("      %s: %s" % s for s in tool["setup"].items())))
     for tool in skills + mcp:

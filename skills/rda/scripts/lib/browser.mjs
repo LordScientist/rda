@@ -89,8 +89,12 @@ async function connect(kind, onEvent) {
     "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
   running.set(proc, profile);
   const portFile = join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
-  if (!existsSync(portFile)) { dispose(proc); throw new Error("The browser did not start."); }
+  // The first start on a computer, or a start on a busy one, can take well over ten seconds. A browser that quit won't come back.
+  let quit = "";
+  proc.on("error", (e) => { quit = e.message; });
+  proc.on("exit", (code, signal) => { if (code || signal) quit = `it quit with ${signal || "code " + code}`; });
+  for (let i = 0; i < 450 && !quit && !existsSync(portFile); i++) await sleep(100);
+  if (!existsSync(portFile)) { dispose(proc); throw new Error(`The browser did not start: ${quit || "no answer in 45 seconds"}. (${bin})`); }
   // The port file appears a moment before the browser answers on it, longer on a busy computer.
   let webSocketDebuggerUrl;
   for (let i = 0; !webSocketDebuggerUrl; i++) {
