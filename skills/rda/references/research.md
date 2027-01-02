@@ -12,7 +12,7 @@ Research starts from the feeling the user chose and the takes that landed (stage
 
 **When two or three rounds miss**, more of the same won't help. Ask what was missing, then change the kind of place: **the niche's own leaders** (`references/niche.md`), or **the user's world**, such as archives, museums, street and print design from where the audience lives. For an app, show real app screens.
 
-**Liquid Glass Design** is offered only when the brief or the feeling asks for glass. Seen every time, it would turn everything into glass. Its list names the maker of each piece; the pictures stay theirs.
+**Liquid Glass Design** is offered only when the brief or the feeling asks for glass, or the user said yes to it (`references/glass.md`). Seen every time, it would turn everything into glass. Its list names the maker of each piece; the pictures stay theirs.
 
 Write each round in `.rda/rounds.md`:
 

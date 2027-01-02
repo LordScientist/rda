@@ -706,8 +706,8 @@ function judgePage(name, r, isMobile) {
 
 // Never acceptable, whoever had the idea. Any one of these fails the page by itself.
 const TABOO = {
-  "card-gradient": "use a flat colour from DESIGN.md",
-  "accent-stripe": "name the category in words, or leave the card plain",
+  "card-gradient": "use a flat colour from DESIGN.md; for glass over something worth seeing, see references/glass.md",
+  "accent-stripe": "name the category in words, or leave the card plain; stripes from the subject's own culture need the user's yes",
   "em-dash": "write two sentences, or use a comma, a colon or brackets",
   "generic-icons": "compare families with scripts/icons.mjs and choose one that suits the type",
 };
@@ -734,7 +734,7 @@ const SLOP_LABELS = {
 function judgeSlop(tells) {
   const ids = Object.keys(tells), active = ids.filter((id) => !allowed.includes(id)), accepted = ids.filter((id) => allowed.includes(id));
   for (const id of active) add("page", "slop", "WARN", `${id}: ${SLOP_LABELS[id] || id}`, tells[id]);
-  for (const id of active.filter((x) => TABOO[x])) add("page", "slop", "FAIL", `taboo, ${id}: ${TABOO[id]}. Only the user can lift this, by asking for it themselves (then record "rda-allow: ${id}")`, tells[id]);
+  for (const id of active.filter((x) => TABOO[x])) add("page", "slop", "FAIL", `taboo, ${id}: ${TABOO[id]}. Only the user can lift this (references/senior-review.md; then record "rda-allow: ${id}")`, tells[id]);
   if (active.length >= 3) add("page", "slop", "FAIL", `${active.length} tells of generic, generated design (${active.join(", ")}). Rework them, or record the ones the user accepts with "rda-allow:" in DESIGN.md`);
   else if (!active.length) add("page", "slop", "PASS", accepted.length ? `no tells beyond those the user accepted (${accepted.join(", ")})` : "no generic-design tells found");
 }

@@ -144,7 +144,7 @@ python3 scripts/gate.py where
 node scripts/dissect.mjs https://an-award-site.com --beside http://localhost:3000
 ```
 
-**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 29 signs of generic design. Four are never allowed: gradients on cards, coloured stripes on card edges, em dashes and generic icons:
+**Audit a page.** Checks contrast, fonts, tap targets, overflow, headings, icons and more, plus 29 signs of generic design. Four fail on their own unless you say yes: gradients on cards, coloured stripes on card edges, em dashes and generic icons. RDA may offer two of them once, with a picture: glass over something worth seeing, and stripes from your own culture:
 
 ```bash
 node scripts/audit_page.mjs http://localhost:3000

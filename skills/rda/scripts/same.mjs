@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // Is the new page a blend, or one of its sources again?
 //
-//   node same.mjs http://localhost:3000 --with https://their-current-site.com --with https://the-target.com
+//   node same.mjs http://localhost:3000 --own https://their-current-site.com --with https://the-target.com
 //
-// Give it what the user already has first, then the references you leaned on most. It scores what a visitor
+// Give it what the user already has first, with --own, then the references you leaned on most. It scores what a visitor
 // would recognise: the same picture (2), background, accent colour, typeface, small code-style labels, whole
 // phrases, and the arrangement of the first screen (1 each). White or black pages and everybody's fonts don't
 // count. At 4 points with the SAME source people will say "I've seen this one". Half of the text word for word
-// is a copy, whatever the score.
+// is a copy, whatever the score. Only the user's own site is different: their facts and sentences are theirs to
+// keep, so with --own shared words are named and not counted. The old look still counts.
 //
 // It can't see an idea. Open both and ask: what is the one thing people remember about theirs, and what about ours?
 //
 // Options:
 //   --with URL   a source to compare with; repeat it for several
+//   --own URL    the site this user already has. Never use it for somebody else's
 //   --out FILE   default .rda/same.json, which gate.py finish reads
 //   --wait MS    extra time after loading (default 2500)
 //
@@ -23,12 +25,12 @@ import { dirname } from "node:path";
 import { evaluate, launch, open, sleep } from "./lib/browser.mjs";
 import { openable } from "./lib/local.mjs";
 
-const args = process.argv.slice(2), VALUED = ["--with", "--out", "--wait"], LIMIT = 4;
+const args = process.argv.slice(2), VALUED = ["--with", "--own", "--out", "--wait"], LIMIT = 4;
 const opt = (n, d) => { const i = args.indexOf(n); return i === -1 ? d : args[i + 1]; };
 const [mine] = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]));
 const web = (u) => (/^[a-z]+:\/\//i.test(u) || existsSync(u) ? u : /^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(u) ? "http://" + u : /^([\w-]+\.)+[a-z]{2,}(:\d+)?(\/|$)/i.test(u) && !/\.html?$/i.test(u) ? "https://" + u : u);
-const sources = args.filter((a, i) => args[i - 1] === "--with").map(web), out = opt("--out", ".rda/same.json"), wait = Number(opt("--wait", 2500));
-if (!mine || !sources.length) { console.error("Usage: node same.mjs <new page> --with <their current site> [--with <a reference>] [--out FILE]"); process.exit(2); }
+const named = (n) => args.filter((a, i) => args[i - 1] === n).map(web), own = named("--own"), sources = [...new Set([...own, ...named("--with")])], out = opt("--out", ".rda/same.json"), wait = Number(opt("--wait", 2500));
+if (!mine || !sources.length) { console.error("Usage: node same.mjs <new page> [--own <their current site>] [--with <a reference>] [--out FILE]"); process.exit(2); }
 
 /** In the page: what a visitor would recognise again. */
 async function look() {
@@ -90,7 +92,7 @@ function phrases(a, b) {
 const COMMON = /^(inter|inter variable|roboto|arial|helvetica|helvetica neue|system-ui|-apple-system|segoe ui|sans-serif|serif|times|times new roman|open sans|poppins|geist|ui-sans-serif)$/;
 const plain = ([r, g, b]) => (Math.min(r, g, b) >= 244 || Math.max(r, g, b) <= 18) && Math.max(r, g, b) - Math.min(r, g, b) <= 1;
 
-function compare(a, b) {
+function compare(a, b, theirOwn) {
   const same = [], add = (points, text) => same.push({ points, text });
   const far = Math.hypot(...a.ground.map((v, i) => v - b.ground[i]));
   if (far <= 14 && !plain(a.ground) && !plain(b.ground)) add(1, `background: ${hex(a.ground)}, theirs ${hex(b.ground)}`);
@@ -101,7 +103,8 @@ function compare(a, b) {
   const shared = a.pictures.filter((p) => b.pictures.some((q) => [...p].filter((v, i) => v !== q[i]).length <= 8)).length;
   if (shared) add(2, `same picture: ${shared}`);
   const said = phrases(a.words, b.words), total = list(a.words).length, share = total >= 20 ? said.reduce((n, s) => n + s.split(" ").length, 0) / total : 0;
-  if (share >= 0.5) add(LIMIT, `text: ${Math.round(share * 100)}% of it is theirs, word for word, such as "${said[0]}"`);
+  if (theirOwn) { if (share >= 0.1) add(0, `words: ${Math.round(share * 100)}% are kept from their own site, which is theirs to decide, so it isn't counted`); }
+  else if (share >= 0.5) add(LIMIT, `text: ${Math.round(share * 100)}% of it is theirs, word for word, such as "${said[0]}"`);
   else if (said.length >= 2 || said[0]?.split(" ").length >= 8) add(1, `words: ${said.slice(0, 3).map((s) => `"${s}"`).join(", ")}`);
   if (a.screen && a.screen === b.screen) add(1, `first screen: ${a.screen}`);
   return same;
@@ -145,9 +148,9 @@ try {
   await readElsewhere([ours, ...theirs.map((t) => t.page)]);
   await b.close();
   for (const { url, page } of theirs) {
-    if (page.eye || ours.eye) { results.push({ url, same: [], points: 0, close: false, eye: true }); console.log(`BY EYE: ${url} or your page is drawn on a canvas, so there is nothing to measure. Put pictures of both side by side (pair.mjs).`); continue; }
-    const same = compare(ours, page), points = same.reduce((n, s) => n + s.points, 0), close = points >= LIMIT;
-    results.push({ url, same: same.map((s) => s.text), points, close });
+    if (page.eye || ours.eye) { results.push({ url, own: own.includes(url), same: [], points: 0, close: false, eye: true }); console.log(`BY EYE: ${url} or your page is drawn on a canvas, so there is nothing to measure. Put pictures of both side by side (pair.mjs).`); continue; }
+    const same = compare(ours, page, own.includes(url)), points = same.reduce((n, s) => n + s.points, 0), close = points >= LIMIT;
+    results.push({ url, own: own.includes(url), same: same.map((s) => s.text), points, close });
     console.log(`${close ? "TOO CLOSE to" : "Beside"} ${url}: ${points} points in common${close ? "" : `, ${LIMIT} is too many`}${same.map((s) => `\n  - ${s.text}`).join("")}`);
     if (ours.unread + page.unread) console.log(`  (${ours.unread + page.unread} pictures couldn't be read: compare those by eye)`);
   }

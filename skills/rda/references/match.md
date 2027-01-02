@@ -25,11 +25,11 @@ This is how designers learn. One case isn't proof, but it is what this guide is 
 ## Blending, in this order
 
 1. **The references first.** One target gives the bones: the order of moments, the distances, the movement. Two or three others give one part each, such as a menu or a way of showing projects.
-2. **Then what the user already has.** Keep one thing, the best one, and make it better. Ask which. Everything else on the old site is what they came to you to leave: its background, accent, typefaces, photo treatment, section order and sentences.
+2. **Then what the user already has.** Keep one thing, the best one, and make it better. Ask which. Everything else on the old site is what they came to you to leave: its background, accent, typefaces, photo treatment and section order. **On a redesign their facts stay**: names, dates, prices, stories and the sentences that carry them are theirs, and reusing them isn't copying. Headlines and sales lines are still written fresh.
 3. **Then the idea none of them had**, from this person's own subject.
 4. **Then look for the joins.** One light, one type system, one speed of movement. A blend reads as one hand; a mix reads as five sites taped together.
 
-`same.mjs` measures the result beside each source. It catches colours, typefaces, labels, pictures, phrases and the first screen, not ideas. In December 2026 two agents were asked for something entirely different from a person's current site. One came back with the same background to the digit, the same accent and one of the same sentences: 6 of 8. The other changed every colour and scored 1 of 8, and its owner still saw the old site in it: the same photo as the hero, the same message, the same stacked cards. Both had left out the old site's best idea. So look, too.
+`same.mjs` measures the result beside each source. It catches colours, typefaces, labels, pictures, phrases and the first screen, not ideas. Give it the user's own site with `--own`: their own words are then named but not counted, while the old look still is. In December 2026 two agents were asked for something entirely different from a person's current site. One came back with the same background to the digit, the same accent and one of the same sentences: 6 of 8. The other changed every colour and scored 1 of 8, and its owner still saw the old site in it: the same photo as the hero, the same message, the same stacked cards. Both had left out the old site's best idea. So look, too.
 
 ## Working beside it
 
