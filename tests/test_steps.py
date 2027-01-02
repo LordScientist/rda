@@ -32,6 +32,13 @@ class Steps(unittest.TestCase):
                 if path not in ("scripts/seed.py", "scripts/moves.py"):  # antialgorithm's own
                     self.assertTrue(os.path.exists(os.path.join(ROOT, path)), "%s names %s" % (place, path))
 
+    def test_the_glass_guide_comes_with_its_picture(self):
+        self.assertIn("../assets/glass.png", text("references", "glass.md"))
+        for name in ("glass.png", "glass.html"):
+            self.assertTrue(os.path.getsize(os.path.join(ROOT, "assets", name)))
+        for place in (("references", "senior-review.md"), ("references", "anti-slop.md")):
+            self.assertIn("references/glass.md", text(*place))
+
     def test_the_designer_sees_and_never_reads_code(self):
         step = text("steps", "3-choose.md")
         self.assertIn("Playwright browser", step)

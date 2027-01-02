@@ -46,6 +46,18 @@ describe("same", { concurrency: 2 }, () => {
     assert.match(copy.stdout, /text/i);
   });
 
+  test("a redesign may keep the user's own words, but not the old look, and nobody else's words", async (t) => {
+    const at = await serve(t, { "/mine": site({ ...plain, h1: "Bread at dawn", words: story, seed: 3 }), "/retyped": site({ ...fresh, h1: "Bread at dawn", words: story }), "/old": site(old), "/again": site({ ...again, words: old.words }) }), out = join(folder(t).dir, "same.json");
+    const kept = await run("same.mjs", at + "/retyped", "--own", at + "/mine", "--out", out);
+    assert.equal(kept.code, 0, kept.stdout + kept.stderr);
+    assert.match(kept.stdout, /kept from their own site/);
+    assert.equal(JSON.parse(readFileSync(out, "utf8")).sources[0].own, true);
+    const look = await run("same.mjs", at + "/again", "--own", at + "/old", "--out", out);
+    assert.equal(look.code, 1, "the old look still counts: " + look.stdout);
+    const both = await run("same.mjs", at + "/retyped", "--own", at + "/old", "--with", at + "/mine", "--out", out);
+    assert.equal(both.code, 1, "a reference's words are still a copy: " + both.stdout);
+  });
+
   test("a picture kept on another server is still recognised", async (t) => {
     const png = readFileSync(new URL("../.claude-plugin/icon.png", import.meta.url));
     const cdn = await serve(t, { "/a.png": (res) => { res.writeHead(200, { "content-type": "image/png" }); res.end(png); }, "/b.png": (res) => { res.writeHead(200, { "content-type": "image/png" }); res.end(png); } });

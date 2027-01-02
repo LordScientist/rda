@@ -5,7 +5,7 @@ Usage:
     python3 gate.py start      the core tools installed; the feel, the design system and the font chosen; every tool decided on
     python3 gate.py build      the user saw the first screen made four ways, and chose
     python3 gate.py finish     all of that, what inspired each part, what each tool did, who else has checked it, and that
-                               the result is a blend: not their old site again, nor the target's twin (same.mjs)
+                               the result is a blend: not their old look again, nor the target's twin (same.mjs)
     python3 gate.py launch     only before real visitors come: the facts behind the policies, a check of the site without a
                                FAIL (launch.mjs), the policies read by the user, and their yes. It needs no other gate
 
@@ -91,12 +91,13 @@ def blend(path, report):
     needed = [a for a in (address(theirs), address(pick.group(1) if pick else "")) if a]
     try:
         with open(report, encoding="utf-8") as f:
-            seen = {plain(s["url"]): s["close"] for s in json.load(f)["sources"]}
+            # --own leaves shared words out of the count, so it only holds for the site the user really has
+            seen = {plain(s["url"]): s["close"] for s in json.load(f)["sources"] if not s.get("own") or plain(s["url"]) == plain(address(theirs) or "")}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         seen = {}
     missing, close = [u for u in needed if plain(u) not in seen], [u for u, near in seen.items() if near]
     if missing:
-        print("NOT YET. Put the result beside its sources: node scripts/same.mjs <your page> %s" % " ".join("--with " + u for u in needed))
+        print("NOT YET. Put the result beside its sources: node scripts/same.mjs <your page> %s" % " ".join(("--own " if u == address(theirs) else "--with ") + u for u in needed))
     elif close:
         print("NOT YET. It is too close to %s. Change what same.mjs listed, then run it again." % ", ".join(close))
     else:

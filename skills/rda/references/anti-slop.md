@@ -16,18 +16,18 @@ The opposite failure is real too: white background, thin grey borders, one defau
 
 ## 2. Measure: the slop parser
 
-`scripts/audit_page.mjs` checks every page and board for these measurable tells. Three or more fail the audit; any one is a warning to fix or justify. **The four taboos fail on their own**, whoever had the idea, and only the user can lift one by asking for it (`references/senior-review.md`).
+`scripts/audit_page.mjs` checks every page and board for these measurable tells. Three or more fail the audit; any one is a warning to fix or justify. **The four taboos fail on their own**, whoever had the idea, and only the user can lift one. Glass and stripes from the subject's own culture may be offered once, with a picture (`references/senior-review.md`).
 
 | Tell (id) | What it detects | Usual fix |
 |---|---|---|
 | `card-gradient` | **Taboo.** Any visible gradient, in any colour, on a card, panel or button, or a gradient line or sheen inside one | A flat colour from DESIGN.md. Depth from surface steps, borders or a real shadow; richness from a photo, texture or drawing |
 | `em-dash` | **Taboo.** An em dash in any visible text, field hint or page title, or a spaced short dash or double hyphen used the same way | Two sentences, a comma, a colon or brackets |
 | `generic-icons` | **Taboo.** Lucide, Heroicons, Feather, Material, Font Awesome or Bootstrap Icons; emoji used as icons in navigation, buttons, headings | A family chosen by comparing many (`references/icons.md`), or words |
-| `accent-stripe` | **Taboo.** Coloured stripes along the top or left edge of two or more cards | A label, a small mark, or the category's name; or nothing |
+| `accent-stripe` | **Taboo.** Coloured stripes along the top or left edge of two or more cards | A label, a small mark, or the category's name; or nothing. Woven or painted stripes from the subject's own culture can stay, with the user's yes |
 | `ai-gradient` | Blue, purple or pink gradient fills on page-wide bands or headings | A palette from DESIGN.md; a gradient only when it is real light (a sky, a scene) |
 | `gradient-text` | Text filled with a gradient | Solid text in an ink colour |
 | `glow` | Coloured glows on three or more elements | Depth from surface steps, borders, real shadows |
-| `glass` | Frosted-glass blur on three or more surfaces | Solid surfaces; glass on one element at most, if any |
+| `glass` | Frosted-glass blur on three or more surfaces | Solid surfaces, or one pane over something worth seeing (`references/glass.md`) |
 | `blobs` | Blurred blobs or orbs behind content | Remove; or one real visual of the product or its world |
 | `background-grid` | Decorative grid or dot pattern behind the page | Remove, or a texture that comes from the brand's world |
 | `pill-everything` | Nearly every box a pill or bubble | Two or three radii, used by size and role |
@@ -52,7 +52,7 @@ The opposite failure is real too: white background, thin grey borders, one defau
 
 The audit also catches the same failures from other angles: off-palette colours, too many font sizes, animation that ignores reduced motion, and icons that don't belong together.
 
-**No gradients on cards, buttons or panels.** Not purple, not gold, not a faint one. The one way in is glass the user chose as the feel (`references/senior-review.md`, "Taboos"). It's the first thing people name when they call a design "vibe coded", and a flat colour does the job every time. What isn't a gradient here: shading that keeps text readable over a photo, two flat colours meeting at a hard edge, the light in a photo or 3D scene, and a loading shimmer. The audit allows those.
+**No gradients on cards, buttons or panels.** Not purple, not gold, not a faint one. The one way in is glass the user chose, as the feel or from your one offer (`references/glass.md`). It's the first thing people name when they call a design "vibe coded", and a flat colour does the job every time. What isn't a gradient here: shading that keeps text readable over a photo, two flat colours meeting at a hard edge, the light in a photo or 3D scene, and a loading shimmer. The audit allows those.
 
 ## 3. Look: what measurement can't catch
 

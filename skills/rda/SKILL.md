@@ -46,7 +46,7 @@ Run the scripts **from the project root**, with the full path to this folder (`p
 
 **Quick.** The user sees the first pictures within minutes. Never make them wait for something they haven't asked to see. Slow work (the scout, `dissect.mjs`) runs in the background while they look. If a step takes more than ten minutes with nothing to show, stop and say what is holding it up. If your setup has a smaller, faster model, let it open galleries and take pictures; keep the strongest for designing.
 
-**Real.** Real content and true claims, always. No gradients on cards, coloured edge stripes, em dashes or generic icons (`audit_page.mjs` checks). The user's old site doesn't come back, nor does the target's twin. Never read design systems: scripts draw them, the user chooses, and you read the few lines that were chosen.
+**Real.** Real content and true claims, always. No gradients on cards, coloured edge stripes, em dashes or generic icons (`audit_page.mjs` checks); glass or stripes from their own culture may be offered once (`references/senior-review.md`). The user's old look doesn't come back, though their facts may, nor does the target's twin. Never read design systems: scripts draw them, the user chooses, and you read the few lines that were chosen.
 
 **Theirs.** Ask before installing, paying, publishing or deleting. Write down what they say in their own words, and never words they didn't say.
 

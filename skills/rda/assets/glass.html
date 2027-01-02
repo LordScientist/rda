@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>When glass is right</title>
+<!-- The source of glass.png, and a working recipe. Open it in Chrome: only Chrome and its relatives bend what lies behind the rim. -->
+<style>
+*{box-sizing:border-box}body{margin:0;width:1600px;background:#fff;color:#10241f;font:500 22px/1.4 Onest,system-ui,sans-serif}
+main{display:grid;grid-template-columns:1060px 1fr;gap:36px;padding:36px}section{position:relative}.small{display:grid;gap:30px}
+h2{font-size:30px;line-height:1.15;margin:18px 0 6px}p{margin:0}.scene{position:relative;overflow:hidden;height:800px;background:#0e4a43}.small .scene{height:318px}
+.small h2{font-size:25px;margin-top:12px}.small p{font-size:19px}svg.fruit{position:absolute;inset:0;width:100%;height:100%}
+/* Right. 1: hardly any blur, so that the fruit stays fruit. 2: a dark tint behind the words, and almost none beside them. 3: a bright rim. 4: a real shadow */
+.glass{position:absolute;left:190px;top:205px;width:680px;height:390px;padding:44px 46px;color:#fff;border-radius:34px;
+ background:linear-gradient(100deg,#04201cc7 20%,#04201c9e 52%,#04201c1a 82%);
+ -webkit-backdrop-filter:blur(1.5px) saturate(1.35);backdrop-filter:var(--bend,) blur(1.5px) saturate(1.35);
+ box-shadow:inset 0 0 0 1px #ffffff4d,inset 2px 3px 2px -1px #fffffff2,inset -2px -3px 2px -1px #ffffff99,0 30px 70px #00000073}
+.glass b{display:block;font:700 62px/1 Onest,system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:18px}.glass p{font-size:25px;max-width:15em}
+.glass i{position:absolute;left:46px;bottom:42px;padding:15px 28px;border-radius:14px;background:#ffb52e;color:#2b1500;font:700 23px Onest,system-ui,sans-serif}
+.fog{position:absolute;border-radius:16px;background:#ffffff5c;border:1px solid #ffffffb3;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px #0000001f;padding:18px 20px;font-size:19px}
+.fog b{display:block;font-size:25px}
+</style>
+<main><section><div class="scene" id="right"></div><h2>Right: the fruit is the star, and the glass lets you keep looking at it</h2><p>One pane. You can still tell what is behind it, the rim bends it, and every word is easy to read.</p></section>
+<div class="small"><section><div class="scene" style="background:#f2f3f5"><div class="fog" style="left:84px;top:62px;width:300px;height:194px"><b>Blood orange</b>Sweet, with a little raspberry at the end.</div></div><h2>Wrong: glass over nothing</h2><p>There is nothing to see through it. It is a grey box.</p></section>
+<section><div class="scene" id="all"></div><h2>Wrong: everything is glass</h2><p>Nothing leads, and the fruit has turned to fog.</p></section></div></main>
+<template id="pane"><div class="glass"><b>Blood orange</b><p>Sweet, with a little raspberry at the end. Pressed when you order it.</p><i>Order a glass</i></div></template>
+<script>
+// A cut fruit: peel, pith, and segments
+const cut = (x, y, r, peel, flesh, dark, turn = 0) => { let s = ''; const n = 10;
+  for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI + .05, b = (i + 1) / n * 2 * Math.PI - .05, m = (a + b) / 2, at = (q, k) => `${(Math.cos(q) * r * k).toFixed(1)} ${(Math.sin(q) * r * k).toFixed(1)}`;
+    s += `<path d="M${at(m, .1)}L${at(a, .74)}Q${at(a, .84)} ${at(a + .1, .84)}A${r * .84} ${r * .84} 0 0 1 ${at(b - .1, .84)}Q${at(b, .84)} ${at(b, .74)}Z" fill="${flesh}"/>`;
+    for (const [o, k, e] of [[-.13, .42, .66], [.02, .5, .76], [.15, .44, .6]]) s += `<path d="M${at(m + o, k)}L${at(m + o, e)}" stroke="${dark}" stroke-width="${r * .035}" stroke-linecap="round"/>`; }
+  return `<g transform="translate(${x} ${y}) rotate(${turn})"><circle r="${r}" fill="${peel}"/><circle r="${r * .93}" fill="#fff1d6"/>${s}</g>`; };
+const leaf = (x, y, w, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 0Q${w * .5} ${-w * .36} ${w} 0Q${w * .5} ${w * .36} 0 0Z" fill="#2f8f5b"/><path d="M0 0H${w * .92}" stroke="#0e4a43" stroke-width="5"/></g>`;
+const fruit = `<svg class="fruit" viewBox="0 0 1060 800" preserveAspectRatio="xMidYMid slice">${leaf(560, 130, 330, -28)}${leaf(120, 560, 300, 128)}${leaf(880, 560, 280, 30)}${leaf(420, 690, 260, 70)}${cut(250, 250, 250, '#e8641b', '#c8202f', '#8f0f22', 12)}${cut(800, 560, 290, '#f08a1d', '#ff9f1c', '#ffd06b', 4)}${cut(855, 130, 165, '#7fae2a', '#b5d645', '#e6f29a', 20)}${cut(330, 680, 190, '#f2c21a', '#ffe15a', '#fff3b0', 0)}</svg>`;
+right.innerHTML = fruit + pane.innerHTML;
+all.innerHTML = fruit + [[16, 14, 372, 48, '<b>Juice bar</b>'], [16, 78, 180, 130, '<b>Lime</b>Sharp'], [208, 78, 180, 130, '<b>Lemon</b>Sour'], [16, 220, 180, 84, '<b>Orange</b>Sweet'], [208, 220, 180, 84, '<b>Order</b>Now']].map(([x, y, w, h, t]) => `<div class="fog" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding-top:8px">${t}</div>`).join('');
+
+// The rim of a thick piece of glass: near the edge, what lies behind is pulled inwards
+function bend(pane, rim = 46, power = 120) {
+  if (!navigator.userAgentData?.brands.some((b) => b.brand === 'Chromium')) return; // the others say they can, and then show nothing
+  const w = pane.offsetWidth, h = pane.offsetHeight, c = document.createElement('canvas'), pen = c.getContext('2d'); c.width = w; c.height = h;
+  const map = pen.createImageData(w, h), edge = (q) => q < rim ? (1 - q / rim) ** 2 : 0;
+  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) map.data.set([128 + 127 * (edge(x) - edge(w - 1 - x)), 128 + 127 * (edge(y) - edge(h - 1 - y)), 128, 255], o);
+  pen.putImageData(map, 0, 0);
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bend" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="rim"/><feDisplacementMap in="SourceGraphic" in2="rim" scale="${power}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+  pane.style.setProperty('--bend', 'url(#bend)');
+}
+bend(document.querySelector('.glass'));
+</script></html>

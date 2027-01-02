@@ -15,7 +15,12 @@ These are never acceptable, in any direction, whoever had the idea. Imagination 
 | Em dashes in any text people read, or a spaced short dash or double hyphen in their place (`em-dash`) | two sentences, a comma, a colon or brackets |
 | Generic icons: the sets every generated page uses (Lucide, Heroicons, Feather, Material, Font Awesome, Bootstrap Icons), or emoji as icons (`generic-icons`) | a family chosen by comparing many (`references/icons.md`), adapted where it has gaps |
 
-Only the user can lift a taboo, by asking for it themselves, for this project. Never suggest it. If they do, record it in `DESIGN.md` with `rda-allow:`. **Choosing a glass reference as the feel counts as asking**, because light inside the surface is what makes glass look like glass: tell them so in a line, write `rda-allow: glass, card-gradient`, and keep it to the surfaces that are glass in that reference. Plain cards stay flat, and text on glass still has to pass contrast over everything that can scroll behind it. An existing product that already uses one of these icon sets is told so, and the choice to change is the user's.
+**Two have a place, so you may offer each of them once.** Say that RDA normally bans it, show a picture of it on their own screen beside one without it, and let the user decide. Everything else on the list is never offered.
+
+- **Glass, with its shine**, when something worth seeing stays behind it (`references/glass.md`).
+- **Stripes that belong to the subject's own culture or craft**: the woven ends of a kete cloth, a flag, a team's sleeve. Name the source in `DESIGN.md`, draw them as the real thing looks, and let them mean something. A plain coloured line on the edge of a card stays banned.
+
+Only the user can lift a taboo, for this project: by asking for it themselves, or by saying yes to one of these two. Silence isn't a yes. Record it in `DESIGN.md` with `rda-allow:`, their words, and what it covers; it lifts nothing else. **Choosing a glass reference as the feel counts as asking**, because light inside the surface is what makes glass look like glass: tell them so in a line, write `rda-allow: glass, card-gradient`, and keep it to the surfaces that are glass in that reference. Plain cards stay flat, and text on glass still has to pass contrast over everything that can scroll behind it. An existing product that already uses one of these icon sets is told so, and the choice to change is the user's.
 
 The user's own dislikes count as taboos too: everything under "never" in the taste profile, and anything they have turned down in this project.
 
@@ -53,7 +58,7 @@ Render and audit every board first, so nobody spends judgement on what a script 
 4. **Dropped** boards are replaced or left out. A dropped imagination board goes back to the list of ideas in `.rda/imagination.md` for the next best one. If that falls too, show none and say so.
 5. **Then show the user**, with one line on what the review changed: "A senior reviewer sent B back once: the prices were too small to read outdoors. Fixed." If something was left unfixed, say that too.
 
-A taboo is never shown to the user as an open question. It's fixed, or the board isn't shown.
+A taboo is never shown to the user as an open question. It's fixed, or the board isn't shown. The one exception is the single offer of glass or cultural stripes above, on its own picture and named as an offer.
 
 **If you may not start subagents without being asked**, ask in your first questions. Don't decide for the user that no review is needed.
 

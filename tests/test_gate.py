@@ -138,6 +138,8 @@ class Gate(unittest.TestCase):
             self.assertIn("blend", gate("https://old.example", {"sources": [old]}), "the target was left out")
             self.assertIn("blend", gate("https://old.example", {"sources": [{**old, "close": True}, ref]}))
             self.assertNotIn("blend", gate("https://old.example", {"sources": [old, ref]}))
+            self.assertNotIn("blend", gate("https://old.example", {"sources": [{**old, "own": True}, ref]}))
+            self.assertIn("blend", gate("https://old.example", {"sources": [old, {**ref, "own": True}]}), "the target passed off as their own site")
             self.assertNotIn("blend", gate("nothing yet", {"sources": [ref]}))
             self.assertIn("blend", gate("nothing yet", ["odd"]), "a broken report is not a pass")
             www = [{**old, "url": "HTTPS://www.Old.example"}, ref]

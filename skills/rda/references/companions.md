@@ -85,7 +85,7 @@ These serve every design job, so the scout doesn't decide on them and neither do
 - An MCP belongs to the agent you are running in, so connect Playwright there. It appears after a restart or in a new chat: ask for that once, before the design work starts, and carry on from `.rda/`. Then take one picture with it, which shows that it works in this agent.
 - The browser follows RDA's rules: decline optional cookies, never get around a bot check, never sign in or buy for the user.
 - **antialgorithm works only on what the user left open.** It loads by itself for creative choices, and its own rules say the user's come first, so hold it to that: the chosen feel, system and font stay. Its roughening script is for pictures that should look made by hand, never for an interface. On a page for a job (a cart, a form, a table), the familiar way is often the right one: say so and keep it.
-- When two of them disagree, or disagree with RDA, use the order under "When skills disagree". Apple's translucent materials don't lift the taboo on gradients on cards.
+- When two of them disagree, or disagree with RDA, use the order under "When skills disagree". Apple's translucent materials don't lift the taboo on gradients on cards; the user's yes does (`references/glass.md`).
 - To add one, edit `core_tools.json`. It should be widely used, maintained, useful in every project, and have **no failed security check**. In December 2026 that left out `design-taste-frontend`, one of the most installed: one of its three checks had failed. In January 2027 it left out LottieFiles' `motion-design` for the same reason. The scout can still suggest others.
 
 ## Code libraries
